@@ -1,4 +1,4 @@
-@page "/lista-compra"
+﻿@page "/lista-compra"
 @attribute [Authorize(Policy = Politicas.Trabajador)]
 @inject IProductoService ProductoService
 @inject IProveedorService ProveedorService
@@ -336,18 +336,10 @@ else
     }
 
     /// <summary>
-    /// Por cada producto con cantidad > 0 y precio introducido en el formulario > 0 (el precio
-    /// de referencia previo del producto, si no tenía, ya no bloquea que aparezca aquí — solo
-    /// se exige que se haya introducido uno válido en esta recepción), actualiza su stock
-    /// (ConfirmarRecepcionAsync, que ya soporta recepción parcial) y añade una línea a la
-    /// Compra que se registra al final. Los productos con cantidad 0 o sin precio introducido
-    /// se saltan sin bloquear el resto del grupo.
-    /// </summary>
-    /// <summary>
     /// Cantidad y precio unitario finales de un producto según lo que hay ahora mismo en el
     /// formulario. Si "Recibido en packs" está activo, se calculan a partir de Nº de packs/Precio
     /// del pack — a partir de ahí el flujo sigue exactamente igual que siempre
-    /// (ConfirmarRecepcionAsync, captura del excedente, LineaCompra), sin saber que el origen fue
+    /// (RecepcionarAsync, captura del excedente, LineaCompra), sin saber que el origen fue
     /// un pack en vez de unidades sueltas. Lo usan tanto la recepción como el total mostrado, para
     /// que ese total coincida siempre con lo que se va a registrar.
     /// </summary>
@@ -383,42 +375,22 @@ else
     // Nota por proveedor; 0 = "Sin proveedor asignado" (un Dictionary no admite clave null).
     private static int ClaveNota(int? proveedorId) => proveedorId ?? 0;
 
+    /// <summary>
+    /// Una línea por cada producto con cantidad > 0 y precio introducido > 0; los demás se saltan sin
+    /// bloquear el resto del grupo. La recepción entera (sumar el stock y registrar la compra, con la
+    /// captura del excedente) la hace CompraService.RecepcionarAsync en una sola transacción: o se
+    /// guarda todo o nada.
+    /// </summary>
     private async Task ProcesarRecepcionGrupoAsync(int? proveedorId, List<Producto> productosGrupo)
     {
         _confirmandoGrupo.Add(proveedorId);
         try
         {
-            var lineas = new List<LineaCompra>();
-            foreach (var producto in productosGrupo)
-            {
-                var (cantidad, precio) = CantidadYPrecio(producto);
-
-                if (cantidad <= 0 || precio <= 0)
-                    continue;
-
-                var resultado = await ProductoService.ConfirmarRecepcionAsync(producto.Id, cantidad);
-                if (resultado.IsSuccess)
-                {
-                    // Captura silenciosa del excedente sobre StockMaximo (si lo hay): los dos
-                    // valores en crudo, tal como quedan justo después de esta recepción — sin
-                    // bloquear ni avisar nada aquí, solo quedan guardados en la línea para poder
-                    // consultarlos más adelante (excedente = StockResultanteTrasRecepcion -
-                    // StockMaximoEnMomento). Ambos vienen del Producto ya actualizado que
-                    // devuelve ConfirmarRecepcionAsync, no de una consulta aparte.
-                    lineas.Add(new LineaCompra
-                    {
-                        ProductoId = producto.Id,
-                        Cantidad = cantidad,
-                        PrecioUnitario = precio,
-                        StockResultanteTrasRecepcion = resultado.Value.StockActual,
-                        StockMaximoEnMomento = resultado.Value.StockMaximo
-                    });
-                }
-                else
-                {
-                    Snackbar.Add($"{producto.Nombre}: {resultado.Error.Message}", Severity.Error);
-                }
-            }
+            var lineas = productosGrupo
+                .Select(producto => (producto, cp: CantidadYPrecio(producto)))
+                .Where(x => x.cp.Cantidad > 0 && x.cp.Precio > 0)
+                .Select(x => new LineaCompra { ProductoId = x.producto.Id, Cantidad = x.cp.Cantidad, PrecioUnitario = x.cp.Precio })
+                .ToList();
 
             if (!lineas.Any())
             {
@@ -429,7 +401,7 @@ else
             // La nota (si la hay) viaja en la propia compra, en Compra.Notas; no suma importe.
             var nota = _notas.GetValueOrDefault(ClaveNota(proveedorId))?.Trim() ?? string.Empty;
             var compra = new Compra { ProveedorId = proveedorId, Fecha = DateTime.Now, Lineas = lineas, Notas = nota };
-            var resultadoCompra = await CompraService.CreateAsync(compra);
+            var resultadoCompra = await CompraService.RecepcionarAsync(compra);
             if (resultadoCompra.IsSuccess)
             {
                 _notas[ClaveNota(proveedorId)] = string.Empty;
