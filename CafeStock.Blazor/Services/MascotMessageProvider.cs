@@ -1,4 +1,4 @@
-namespace CafeStock.Blazor.Services;
+﻿namespace CafeStock.Blazor.Services;
 
 /// <summary>
 /// Claves = ruta relativa EXACTA tal como la declara cada @page (verificado en el código, no
@@ -15,6 +15,9 @@ public class MascotMessageProvider : IMascotMessageProvider
         // Inicio (ruta vacía): el león con la bolsa de café, ya con el diseño definitivo.
         [""] = (MascotPose.Producto,
             "¡Bienvenido a CafeStock! Desde aquí gestionas proveedores, tu catálogo de productos, la reposición de stock y las ventas. Vamos paso a paso."),
+
+        ["hoy-toca"] = (MascotPose.Tablet,
+            "Esto es lo que toca hoy: qué llega, a quién hay que hacerle el stock y qué se ha agotado. Se va tachando solo a medida que lo hacéis."),
 
         ["facturas"] = (MascotPose.Albaranes,
             "Aquí consultas el historial de compras con su factura o albarán adjunto. Si buscas las de un proveedor concreto, entra en su ficha y toca 'Ver facturas'."),

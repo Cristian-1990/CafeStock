@@ -66,6 +66,7 @@
                enlace es comodidad; la protección real está en el atributo [Authorize] de cada página. *@
             <AuthorizeView Policy="@Politicas.Trabajador">
                 <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Inicio</MudNavLink>
+                <MudNavLink Href="hoy-toca" Icon="@Icons.Material.Filled.Checklist">Hoy toca</MudNavLink>
             </AuthorizeView>
             <AuthorizeView Policy="@Politicas.Encargado">
                 <MudNavLink Href="proveedores" Icon="@Icons.Material.Filled.LocalShipping">Proveedores</MudNavLink>
