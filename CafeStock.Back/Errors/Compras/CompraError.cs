@@ -14,7 +14,7 @@ public abstract record CompraError(string Message) : DomainError(Message)
         : CompraError($"Errores de validacion:{Environment.NewLine}• {string.Join($"{Environment.NewLine}•", Errors)}");
 
     public sealed record DatabaseError(string Details)
-        : CompraError($"Error de base de datos: {Details}");
+        : CompraError(MensajesError.BaseDeDatos);
 
     public sealed record ProductoNoEncontrado(int ProductoId)
         : CompraError("Uno de los productos de la recepción ya no existe; recarga la página y vuelve a intentarlo");

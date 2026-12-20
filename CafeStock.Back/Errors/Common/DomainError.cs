@@ -9,3 +9,16 @@ public abstract record DomainError
         Message = message;
     }
 }
+
+/// <summary>
+/// Textos de error comunes a todas las entidades.
+/// </summary>
+public static class MensajesError
+{
+    /// <summary>
+    /// Lo que ve el usuario cuando falla la base de datos. El detalle técnico (la excepción de SQLite) no se
+    /// enseña en pantalla: queda en el log, que es donde sirve, y en la propiedad Details del error.
+    /// </summary>
+    public const string BaseDeDatos =
+        "No se ha podido completar la operación en la base de datos. Inténtalo de nuevo y, si sigue fallando, avisa a un encargado.";
+}
