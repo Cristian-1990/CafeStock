@@ -1,0 +1,46 @@
+.dias {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+}
+
+.dias-titulo {
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.dias-botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dia {
+    width: var(--touch-min);
+    height: var(--touch-min);
+    border-radius: 50%;
+    border: 1px solid rgba(var(--rgb-borde), 0.45);
+    background: var(--bg-surface);
+    color: var(--text-espresso);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.dia:hover {
+    border-color: var(--color-primary);
+}
+
+.dia--marcado {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--text-on-dark);
+}
+
+.dias-ayuda {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}

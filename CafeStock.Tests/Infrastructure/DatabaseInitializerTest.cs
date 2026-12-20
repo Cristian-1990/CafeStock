@@ -1,4 +1,4 @@
-using CafeStock.Back.Entity;
+﻿using CafeStock.Back.Entity;
 using CafeStock.Back.Infrastructure;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.Productos.EfCore;
@@ -371,6 +371,45 @@ public class DatabaseInitializerTest
         while (await lector.ReadAsync())
             tablas.Add(lector.GetString(0));
         return tablas;
+    }
+
+    // ---------- Migración DiasPedidoYRepartoProveedor ----------
+
+    [TestCase("Martes, Miércoles y Jueves", DiasSemana.Martes | DiasSemana.Miercoles | DiasSemana.Jueves)]
+    [TestCase("lunes 9:00", DiasSemana.Lunes)]
+    [TestCase("SABADO", DiasSemana.Sabado)]
+    [TestCase("", DiasSemana.Ninguno)]
+    [TestCase("Cuando le llamas", DiasSemana.Ninguno)]
+    public async Task Migracion_DiasReparto_SeRellenaDesdeElTextoQueYaHabia(string texto, DiasSemana esperado)
+    {
+        // Arrange: base en la migración anterior, con un proveedor que solo tiene el texto libre
+        await using (var context = new AppDbContext(_connectionString))
+            await context.GetService<IMigrator>().MigrateAsync("20261126221632_AddHojasCafe");
+        await EjecutarSqlAsync(
+            "INSERT INTO Proveedores (Nombre, ImagenUrl, Telefono, PersonaContacto, Email, DiaReparto, Notas, " +
+            "Direccion, NifCif, EsSupermercadoGenerico, AgruparPorTipoUnidad, PrecioUnitarioAltaPrecision, Color) " +
+            "VALUES ('Priegola', '', '', '', '', $texto, '', '', '', 0, 0, 0, '')",
+            ("$texto", texto));
+
+        // Act
+        await DatabaseInitializer.EnsureInitializedAsync(_connectionString);
+
+        // Assert
+        var proveedor = (await new ProveedoresEfRepository(_connectionString).GetAllAsync()).Single();
+        proveedor.DiasReparto.Should().Be(esperado);
+        proveedor.DiasPedido.Should().Be(DiasSemana.Ninguno);
+        proveedor.DiaReparto.Should().Be(texto);
+    }
+
+    private async Task EjecutarSqlAsync(string sql, params (string Nombre, object Valor)[] parametros)
+    {
+        await using var conexion = new SqliteConnection(_connectionString);
+        await conexion.OpenAsync();
+        await using var comando = conexion.CreateCommand();
+        comando.CommandText = sql;
+        foreach (var (nombre, valor) in parametros)
+            comando.Parameters.AddWithValue(nombre, valor);
+        await comando.ExecuteNonQueryAsync();
     }
 
     /// <summary>Esquema como lista "Tabla.Columna:tipo:notnull:pk", sin el historial de migraciones.</summary>

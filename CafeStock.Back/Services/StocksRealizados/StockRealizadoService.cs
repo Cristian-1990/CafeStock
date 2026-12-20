@@ -1,4 +1,4 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.StocksRealizados.Base;
 using CSharpFunctionalExtensions;
@@ -24,6 +24,9 @@ public class StockRealizadoService : IStockRealizadoService
             .Select(m => m.ProveedorId == StockRealizado.SinProveedor ? (int?)null : m.ProveedorId)
             .ToHashSet();
     }
+
+    public async Task<IReadOnlyList<StockRealizado>> GetMarcasAsync() =>
+        (await _repository.GetAllAsync()).ToList();
 
     public async Task<Result<bool, DomainError>> MarcarAsync(int? proveedorId)
     {

@@ -1,0 +1,220 @@
+@page "/hoy-toca"
+@attribute [Authorize(Policy = Politicas.Trabajador)]
+@using CafeStock.Back.Models.Agenda
+@using CafeStock.Back.Services.Agenda
+@inject IAgendaService AgendaService
+
+<PageTitle>Hoy toca</PageTitle>
+
+@* Lista de lo que toca hoy, calculada de los datos de la app (ver CalculadoraAgenda): nadie marca nada a
+   mano, cada tarea se tacha sola cuando se hace el stock o se confirma la recepción. *@
+<div class="hoy">
+    @if (_agenda is null)
+    {
+        <MudProgressCircular Color="Color.Primary" Indeterminate="true"/>
+    }
+    else
+    {
+        <header class="hoy-cabecera">
+            <div>
+                <p class="hoy-fecha">@FechaLarga(_agenda.Fecha)</p>
+                <h1 class="hoy-titulo">@Titulo</h1>
+            </div>
+            @if (_agenda.Total > 0)
+            {
+                <div class="hoy-avance" aria-label="@($"{_agenda.Hechas} de {_agenda.Total} hechas")">
+                    <p class="hoy-avance-texto">@_agenda.Hechas de @_agenda.Total @(_agenda.Total == 1 ? "hecha" : "hechas")</p>
+                    <div class="hoy-avance-barra">
+                        <div class="hoy-avance-relleno" style="width:@(_agenda.Hechas * 100 / _agenda.Total)%"></div>
+                    </div>
+                </div>
+            }
+        </header>
+
+        @if (SinDiasConfigurados)
+        {
+            <div class="hoy-vacio">
+                <p class="hoy-vacio-titulo">Todavía no hay días de pedido ni de reparto</p>
+                <p class="hoy-vacio-texto">
+                    Marca en la ficha de cada proveedor qué días se le pide y qué días reparte, y aquí aparecerá
+                    lo que toca cada día.
+                </p>
+                <AuthorizeView Policy="@Politicas.Encargado">
+                    <MudButton Href="/proveedores" Variant="Variant.Outlined" Color="Color.Primary">Ir a Proveedores</MudButton>
+                </AuthorizeView>
+            </div>
+        }
+
+        @foreach (var grupo in Grupos)
+        {
+            <section class="hoy-grupo" aria-labelledby="@($"grupo-{grupo.Clave}")">
+                <h2 class="hoy-grupo-titulo" id="@($"grupo-{grupo.Clave}")">@grupo.Titulo</h2>
+                <ul class="hoy-lista">
+                    @foreach (var tarea in grupo.Tareas)
+                    {
+                        <li class="@ClaseFila(tarea)">
+                            <span class="hoy-marca" aria-hidden="true">
+                                <MudIcon Icon="@Icono(tarea)" Size="Size.Small"/>
+                            </span>
+                            <div class="hoy-texto">
+                                <p class="hoy-tarea">@TituloDe(tarea)</p>
+                                <p class="hoy-detalle">@DetalleDe(tarea)</p>
+                            </div>
+                            @if (!tarea.Hecha)
+                            {
+                                <MudButton Href="@EnlaceDe(tarea)"
+                                           Variant="@(tarea.Tipo == TipoTarea.Atrasado || tarea.Tipo == TipoTarea.Recepcionar ? Variant.Filled : Variant.Outlined)"
+                                           Color="Color.Primary"
+                                           Class="hoy-accion">
+                                    @AccionDe(tarea)
+                                </MudButton>
+                            }
+                            else
+                            {
+                                <span class="hoy-hecha">Hecho</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (_agenda.Proximos.Count > 0)
+        {
+            <section class="hoy-proximos" aria-labelledby="proximos-titulo">
+                <h2 class="hoy-grupo-titulo" id="proximos-titulo">Los próximos días</h2>
+                <div class="hoy-proximos-dias">
+                    @foreach (var dia in _agenda.Proximos.GroupBy(p => p.Fecha))
+                    {
+                        <div class="hoy-proximo">
+                            <p class="hoy-proximo-dia">@NombreDia(dia.Key)</p>
+                            @foreach (var aviso in dia)
+                            {
+                                <p class="hoy-proximo-aviso">
+                                    @(aviso.Tipo == TipoAviso.Llega ? $"Llega {aviso.ProveedorNombre}" : $"Pedir a {aviso.ProveedorNombre}")
+                                </p>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private AgendaDia? _agenda;
+
+    private static readonly string[] Meses =
+    [
+        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+
+    private sealed record Grupo(string Clave, string Titulo, IReadOnlyList<TareaDia> Tareas);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _agenda = await AgendaService.ObtenerHoyAsync();
+    }
+
+    private int Pendientes => _agenda!.Total - _agenda.Hechas;
+
+    private string Titulo => Pendientes switch
+    {
+        0 when _agenda!.Total > 0 => "Hoy está todo hecho",
+        0 => "Hoy no toca nada",
+        1 => "Hoy toca 1 cosa",
+        var n => $"Hoy toca {n} cosas"
+    };
+
+    // Sin tareas de proveedor ni avisos: lo más probable es que aún no se hayan marcado los días.
+    private bool SinDiasConfigurados =>
+        _agenda!.Proximos.Count == 0 && _agenda.Tareas.All(t => t.ProveedorId is null);
+
+    // Pendientes agrupadas por tipo (ya vienen en orden de urgencia) y, al final, lo ya hecho.
+    private IEnumerable<Grupo> Grupos
+    {
+        get
+        {
+            var tareas = _agenda!.Tareas;
+            var pendientes = tareas.Where(t => !t.Hecha)
+                .GroupBy(t => t.Tipo)
+                .Select(g => new Grupo(g.Key.ToString(), TituloGrupo(g.Key), g.ToList()));
+            var hechas = tareas.Where(t => t.Hecha).ToList();
+            return hechas.Count == 0 ? pendientes : pendientes.Append(new Grupo("hecho", "Hecho hoy", hechas));
+        }
+    }
+
+    private static string TituloGrupo(TipoTarea tipo) => tipo switch
+    {
+        TipoTarea.Atrasado => "Atrasado",
+        TipoTarea.Recepcionar => "Llega hoy",
+        TipoTarea.HacerStock => "Para pedir",
+        _ => "Reponer"
+    };
+
+    private static string TituloDe(TareaDia tarea) => (tarea.Tipo, tarea.Hecha) switch
+    {
+        (TipoTarea.Atrasado, _) => $"{tarea.ProveedorNombre} sin recepcionar",
+        (TipoTarea.Recepcionar, false) => $"Llega {tarea.ProveedorNombre}",
+        (TipoTarea.Recepcionar, true) => $"{tarea.ProveedorNombre} recepcionado",
+        (TipoTarea.HacerStock, false) => $"Hacer el stock de {tarea.ProveedorNombre}",
+        (TipoTarea.HacerStock, true) => $"Stock de {tarea.ProveedorNombre} hecho",
+        _ => tarea.Productos.Count == 1 ? "1 producto agotado" : $"{tarea.Productos.Count} productos agotados"
+    };
+
+    private string DetalleDe(TareaDia tarea) => (tarea.Tipo, tarea.Hecha) switch
+    {
+        (_, true) when tarea.Momento is not null => $"A las {tarea.Momento:HH:mm}",
+        (TipoTarea.Atrasado, _) => $"Stock hecho el {NombreDia(DateOnly.FromDateTime(tarea.Momento!.Value)).ToLowerInvariant()} y ya pasó su día de reparto",
+        (TipoTarea.Recepcionar, _) => "Reparte hoy y su pedido está pendiente",
+        (TipoTarea.HacerStock, _) => "Hoy es su día de pedido",
+        _ => ResumenProductos(tarea.Productos)
+    };
+
+    private static string ResumenProductos(IReadOnlyList<string> productos)
+    {
+        const int maximo = 4;
+        var visibles = string.Join(", ", productos.Take(maximo));
+        return productos.Count > maximo ? $"{visibles} y {productos.Count - maximo} más" : visibles;
+    }
+
+    private static string AccionDe(TareaDia tarea) => tarea.Tipo switch
+    {
+        TipoTarea.Atrasado or TipoTarea.Recepcionar => "Recepcionar",
+        TipoTarea.HacerStock => "Hacer stock",
+        _ => "Ver en Stock"
+    };
+
+    // Rutas actuales; /lista-compra y /productos siguen funcionando cuando pasen a /recepcionar y /stock.
+    private static string EnlaceDe(TareaDia tarea) => tarea.Tipo switch
+    {
+        TipoTarea.Atrasado or TipoTarea.Recepcionar => $"/lista-compra?abrir={tarea.ProveedorId}",
+        TipoTarea.HacerStock => $"/stock/realizar?proveedorId={tarea.ProveedorId}",
+        _ => "/productos?orden=urgencia"
+    };
+
+    private static string Icono(TareaDia tarea) => tarea switch
+    {
+        { Hecha: true } => Icons.Material.Filled.CheckCircle,
+        { Tipo: TipoTarea.Atrasado } => Icons.Material.Filled.WarningAmber,
+        _ => Icons.Material.Outlined.Circle
+    };
+
+    private static string ClaseFila(TareaDia tarea) => tarea switch
+    {
+        { Hecha: true } => "hoy-fila hoy-fila--hecha",
+        { Tipo: TipoTarea.Atrasado } => "hoy-fila hoy-fila--atrasada",
+        _ => "hoy-fila"
+    };
+
+    private string NombreDia(DateOnly fecha)
+    {
+        var hoy = _agenda?.Fecha ?? fecha;
+        return fecha == hoy.AddDays(1) ? "Mañana" : DiasSemanaExtensions.DiaDe(fecha).Nombre();
+    }
+
+    private static string FechaLarga(DateOnly fecha) =>
+        $"{DiasSemanaExtensions.DiaDe(fecha).Nombre()} {fecha.Day} de {Meses[fecha.Month - 1]}";
+}

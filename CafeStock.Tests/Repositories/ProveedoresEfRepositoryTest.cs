@@ -1,4 +1,4 @@
-using CafeStock.Back.Entity;
+﻿using CafeStock.Back.Entity;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.Productos.EfCore;
 using CafeStock.Back.Repositories.Proveedores.EfCore;
@@ -77,6 +77,42 @@ public class ProveedoresEfRepositoryTest
         // Assert
         resultado.IsSuccess.Should().BeTrue();
         resultado.Value.PrecioUnitarioAltaPrecision.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task CreateAsync_GuardaLosDiasDePedidoYReparto()
+    {
+        // Arrange
+        var proveedor = new Proveedor
+        {
+            Nombre = "Alcampo",
+            DiasPedido = DiasSemana.Lunes | DiasSemana.Miercoles,
+            DiasReparto = DiasSemana.Martes | DiasSemana.Jueves
+        };
+
+        // Act
+        var creado = await _repository.CreateAsync(proveedor);
+        var leido = await _repository.GetByIdAsync(creado.Value.Id);
+
+        // Assert
+        leido.Value.DiasPedido.Should().Be(DiasSemana.Lunes | DiasSemana.Miercoles);
+        leido.Value.DiasReparto.Should().Be(DiasSemana.Martes | DiasSemana.Jueves);
+    }
+
+    [Test]
+    public async Task UpdateAsync_ModificaLosDiasDePedidoYReparto()
+    {
+        // Arrange
+        var creado = await _repository.CreateAsync(new Proveedor { Nombre = "Alcampo", DiasReparto = DiasSemana.Martes });
+        var modificado = creado.Value with { DiasPedido = DiasSemana.Viernes, DiasReparto = DiasSemana.Lunes | DiasSemana.Sabado };
+
+        // Act
+        await _repository.UpdateAsync(creado.Value.Id, modificado);
+        var leido = await _repository.GetByIdAsync(creado.Value.Id);
+
+        // Assert
+        leido.Value.DiasPedido.Should().Be(DiasSemana.Viernes);
+        leido.Value.DiasReparto.Should().Be(DiasSemana.Lunes | DiasSemana.Sabado);
     }
 
     [Test]
