@@ -1,4 +1,4 @@
-using CafeStock.Back.Auth;
+﻿using CafeStock.Back.Auth;
 using CafeStock.Back.Infrastructure;
 using CafeStock.Back.Services.Usuarios;
 using CafeStock.Blazor.Endpoints;
@@ -146,6 +146,9 @@ try
 catch (Exception ex)
 {
     Log.Fatal(ex, "CafeStock ha terminado de forma inesperada durante el arranque");
+    // Código de salida distinto de 0: así systemd marca cafestock.service como fallido (y lo
+    // reinicia si tiene Restart=on-failure) en vez de darlo por terminado con normalidad.
+    Environment.ExitCode = 1;
 }
 finally
 {
