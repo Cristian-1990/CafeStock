@@ -1,4 +1,4 @@
-@page "/productos/nuevo"
+﻿@page "/productos/nuevo"
 @page "/productos/editar/{Id:int}"
 @attribute [Authorize(Policy = Politicas.Encargado)]
 @inject IProductoService ProductoService
@@ -50,31 +50,6 @@
                      AdornmentText="€"
                      Class="mb-4"/>
 
-    <MudNumericField T="int?" @bind-Value="_armario"
-                     Label="Armario (donde se guarda en el local; divide Realizar stock en los supermercados)"
-                     Variant="Variant.Outlined"
-                     Min="0"
-                     Clearable="true"
-                     Class="mb-4"/>
-
-    <MudNumericField T="int?" @bind-Value="_pasillo"
-                     Label="Pasillo (solo para ordenar la lista de la compra en supermercados)"
-                     Variant="Variant.Outlined"
-                     Min="0"
-                     Clearable="true"
-                     Class="mb-4"/>
-
-    <MudNumericField @bind-Value="_ordenEnPasillo"
-                     Label="Orden dentro del pasillo (solo para ordenar la lista de la compra)"
-                     Variant="Variant.Outlined"
-                     Min="0"
-                     Class="mb-4"/>
-
-    <MudCheckBox @bind-Value="_esFrontalPasillo"
-                 Label="Está en el frontal del pasillo (sale subrayado en la lista de la compra)"
-                 Color="Color.Primary"
-                 Class="mb-4"/>
-
     @* Café del tablero (pantalla Café): grupo y formato van juntos. El especial que rota solo puede entrar cuando
        el anterior del mismo formato se ha agotado (lo comprueba el servicio y avisa si no). *@
     <MudSelect @bind-Value="_grupoCafe"
@@ -95,16 +70,6 @@
         <MudSelectItem Value="FormatoCafe.SinFormato">Sin formato</MudSelectItem>
         <MudSelectItem Value="FormatoCafe.Paquete">Paquete (kilo, para el molino)</MudSelectItem>
         <MudSelectItem Value="FormatoCafe.Cuarto">Cuarto (250 g, para vender)</MudSelectItem>
-    </MudSelect>
-
-    <MudSelect @bind-Value="_seccion"
-               Label="Sección especial (colorea la fila en la lista de la compra)"
-               Variant="Variant.Outlined"
-               Class="mb-4">
-        @foreach (var seccion in Enum.GetValues<SeccionEspecial>())
-        {
-            <MudSelectItem Value="@seccion">@FormatearSeccion(seccion)</MudSelectItem>
-        }
     </MudSelect>
 
     <MudSelect @bind-Value="_unidad"
@@ -178,6 +143,47 @@
         </MudSelect>
     }
 
+    @* Solo para supermercados genéricos (Proveedor.EsSupermercadoGenerico, p.ej. Alcampo): armario, pasillo,
+       orden, frontal y sección sirven para ordenar la lista de la compra y dividir Realizar stock. Para el
+       resto de proveedores no significan nada, así que no se muestran (los valores guardados se conservan). *@
+    @if (_esSupermercado)
+    {
+        <MudNumericField T="int?" @bind-Value="_armario"
+                         Label="Armario (donde se guarda en el local; divide Realizar stock en los supermercados)"
+                         Variant="Variant.Outlined"
+                         Min="0"
+                         Clearable="true"
+                         Class="mb-4"/>
+
+        <MudNumericField T="int?" @bind-Value="_pasillo"
+                         Label="Pasillo (solo para ordenar la lista de la compra en supermercados)"
+                         Variant="Variant.Outlined"
+                         Min="0"
+                         Clearable="true"
+                         Class="mb-4"/>
+
+        <MudNumericField @bind-Value="_ordenEnPasillo"
+                         Label="Orden dentro del pasillo (solo para ordenar la lista de la compra)"
+                         Variant="Variant.Outlined"
+                         Min="0"
+                         Class="mb-4"/>
+
+        <MudCheckBox @bind-Value="_esFrontalPasillo"
+                     Label="Está en el frontal del pasillo (sale subrayado en la lista de la compra)"
+                     Color="Color.Primary"
+                     Class="mb-4"/>
+
+        <MudSelect @bind-Value="_seccion"
+                   Label="Sección especial (colorea la fila en la lista de la compra)"
+                   Variant="Variant.Outlined"
+                   Class="mb-4">
+            @foreach (var seccion in Enum.GetValues<SeccionEspecial>())
+            {
+                <MudSelectItem Value="@seccion">@FormatearSeccion(seccion)</MudSelectItem>
+            }
+        </MudSelect>
+    }
+
     <div class="d-flex gap-2">
         <MudButton Variant="Variant.Filled"
                    Color="Color.Primary"
@@ -187,7 +193,7 @@
         </MudButton>
         <MudButton Variant="Variant.Outlined"
                    Color="Color.Secondary"
-                   Href="/lista-detallada">
+                   Href="/catalogo">
             Cancelar
         </MudButton>
         @if (!_esNuevo)
@@ -246,6 +252,9 @@
     /// activo (p.ej. Priegola), "F2" (los 2 habituales) para el resto (p.ej. Alcampo) o
     /// mientras no haya proveedor elegido.
     /// </summary>
+    private bool _esSupermercado =>
+        _proveedores.FirstOrDefault(p => p.Id == _proveedorId)?.EsSupermercadoGenerico == true;
+
     private string _formatoPrecio =>
         _proveedores.FirstOrDefault(p => p.Id == _proveedorId)?.PrecioUnitarioAltaPrecision == true
             ? "F4"
@@ -344,7 +353,7 @@
             : await ProductoService.UpdateAsync(Id!.Value, producto);
 
         if (resultado.IsSuccess)
-            Navigation.NavigateTo("/lista-detallada");
+            Navigation.NavigateTo("/catalogo");
         else
         {
             _error = resultado.Error.Message;
@@ -374,7 +383,7 @@
         if (resultado.IsSuccess)
         {
             Snackbar.Add($"Producto '{_nombre}' eliminado correctamente", Severity.Success);
-            Navigation.NavigateTo("/lista-detallada");
+            Navigation.NavigateTo("/catalogo");
         }
         else
         {

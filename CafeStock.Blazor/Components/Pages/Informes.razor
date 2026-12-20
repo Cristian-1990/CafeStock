@@ -1,4 +1,4 @@
-@page "/informes"
+﻿@page "/informes"
 @attribute [Authorize(Policy = Politicas.Encargado)]
 @using System.Globalization
 @using ApexCharts
@@ -74,7 +74,7 @@ else
                     <p class="kpi-detalle">Stock actual a precio de referencia</p>
                 </article>
 
-                <a class="kpi kpi--enlace" href="/productos">
+                <a class="kpi kpi--enlace" href="/stock">
                     <p class="kpi-etiqueta">Productos sin stock</p>
                     <p class="@($"kpi-valor {(_resumen.ProductosAgotados > 0 ? "kpi-valor--alerta" : string.Empty)}")">@_resumen.ProductosAgotados</p>
                     <p class="kpi-detalle">@(_resumen.ProductosAgotados == 0 ? "Todo con existencias" : "Ver el stock")</p>

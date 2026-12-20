@@ -1,11 +1,9 @@
-namespace CafeStock.Blazor.Services;
+﻿namespace CafeStock.Blazor.Services;
 
 /// <summary>
-/// Claves = ruta relativa EXACTA tal como la declara cada @page (verificado en el código, no
-/// asumido — ver MainLayout.razor para el mapeo etiqueta de menú → ruta real). Dos casos no
-/// intuitivos: la etiqueta de menú "Productos" apunta a la ruta "lista-detallada", y la
-/// etiqueta "Stock" apunta a la ruta "productos" — al revés de lo que sonaría lógico por
-/// nombre. Rutas de detalle/edición (p.ej. "productos/5", "productos/nuevo") no están aquí a
+/// Claves = ruta relativa EXACTA tal como la declara cada @page. Stock, Catálogo y Recepcionar
+/// tienen ruta nueva ("stock", "catalogo", "recepcionar") y conservan la antigua como alias
+/// ("productos", "lista-detallada", "lista-compra"): ver RutasAntiguas. Rutas de detalle/edición (p.ej. "productos/5", "productos/nuevo") no están aquí a
 /// propósito: no tienen mensaje propio, Get() devuelve null para ellas.
 /// </summary>
 public class MascotMessageProvider : IMascotMessageProvider
@@ -22,15 +20,13 @@ public class MascotMessageProvider : IMascotMessageProvider
         ["vender"] = (MascotPose.Celebracion,
             "¡Un café más! Toca un recuadro del mapa cuando uses o vendas un paquete: queda marcado con tu nombre y así sabemos cuánto se ha consumido de cada uno."),
 
-        ["lista-compra"] = (MascotPose.Recepcion,
+        ["recepcionar"] = (MascotPose.Recepcion,
             "Aquí confirmas lo que ha llegado del pedido. Marca las cantidades recibidas y el stock se actualiza solo. Si algo no llega completo, no pasa nada: queda pendiente para la próxima entrega."),
 
-        // Ruta real de la etiqueta de menú "Stock".
-        ["productos"] = (MascotPose.Caja,
+        ["stock"] = (MascotPose.Caja,
             "Esta es tu lista de reposición: la columna 'Necesario' te dice qué falta comprar según el máximo de cada producto. Toca el logo de un proveedor para hacer su stock; al terminar podrás generar su pedido."),
 
-        // Ruta real de la etiqueta de menú "Catálogo".
-        ["lista-detallada"] = (MascotPose.Producto,
+        ["catalogo"] = (MascotPose.Producto,
             "Este es tu catálogo: cada producto con su foto, proveedor y precio de referencia. Toca uno para ver o editar sus datos."),
 
         ["proveedores"] = (MascotPose.Telefono,
@@ -40,6 +36,14 @@ public class MascotMessageProvider : IMascotMessageProvider
             "Aquí analizas cómo va el negocio: gasto por proveedor, evolución de precios y comparativas mes a mes."),
     };
 
+    // Rutas antiguas que siguen abriendo la misma página (enlaces y marcadores guardados).
+    private static readonly Dictionary<string, string> RutasAntiguas = new()
+    {
+        ["productos"] = "stock",
+        ["lista-detallada"] = "catalogo",
+        ["lista-compra"] = "recepcionar",
+    };
+
     public (MascotPose Pose, string Mensaje)? Get(string relativePath) =>
-        Mensajes.TryGetValue(relativePath, out var entry) ? entry : null;
+        Mensajes.TryGetValue(RutasAntiguas.GetValueOrDefault(relativePath, relativePath), out var entry) ? entry : null;
 }

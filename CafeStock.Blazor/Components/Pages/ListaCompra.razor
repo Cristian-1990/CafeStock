@@ -1,4 +1,6 @@
-﻿@page "/lista-compra"
+﻿@page "/recepcionar"
+@* Ruta antigua: se mantiene para enlaces y marcadores guardados. *@
+@page "/lista-compra"
 @attribute [Authorize(Policy = Politicas.Trabajador)]
 @inject IProductoService ProductoService
 @inject IProveedorService ProveedorService
@@ -227,7 +229,7 @@ else
     private string UrlFicha(int productoId)
     {
         var abiertos = string.Join(',', _expandidos.Select(id => id ?? 0).OrderBy(id => id));
-        var volver = abiertos.Length == 0 ? "/lista-compra" : $"/lista-compra?abrir={abiertos}";
+        var volver = abiertos.Length == 0 ? "/recepcionar" : $"/recepcionar?abrir={abiertos}";
         return $"/productos/{productoId}?volver={Uri.EscapeDataString(volver)}";
     }
 
