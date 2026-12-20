@@ -37,9 +37,9 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
     /// Al eliminar un Proveedor, los productos que lo tenían asignado quedan con
     /// ProveedorId = null en vez de eliminarse (o de bloquear el borrado por FK). Igual para
     /// las Compras: el histórico se conserva sin proveedor asignado.
-    /// Las líneas de una Compra se eliminan con ella (son de su propiedad). Si se elimina un
-    /// producto que ya tiene líneas de compra, esas líneas históricas se eliminan también
-    /// (cascade) en vez de bloquear el borrado del producto.
+    /// Las líneas de una Compra se eliminan con ella (son de su propiedad). Un producto que ya
+    /// tiene líneas de compra o registros de venta NO se puede eliminar (Restrict): esas líneas
+    /// son historial (importes de facturas cerradas, informes) y no deben desaparecer con él.
     /// </summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,15 +77,15 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
             .HasOne(l => l.Producto)
             .WithMany()
             .HasForeignKey(l => l.ProductoId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
-        // Los registros de venta/consumo son historial ligado a su producto: si se elimina
-        // el producto, sus registros se eliminan con él (igual que LineaCompra).
+        // Los registros de venta/consumo son historial ligado a su producto: un producto con
+        // registros no se puede eliminar (igual que LineaCompra; ver ProductosEfRepository.DeleteAsync).
         modelBuilder.Entity<RegistroCafeEntity>()
             .HasOne(r => r.Producto)
             .WithMany()
             .HasForeignKey(r => r.ProductoId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         // A diferencia de Producto/Compra, ProveedorId en Presupuesto es obligatorio (un
         // presupuesto no tiene sentido sin proveedor): si se elimina el proveedor, sus

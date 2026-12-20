@@ -1,3 +1,4 @@
+﻿using CafeStock.Back.Errors.Compras;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.Compras.EfCore;
 using CafeStock.Back.Repositories.Productos.EfCore;
@@ -60,6 +61,78 @@ public class ComprasEfRepositoryTest
         resultado.Value.Lineas.Should().ContainSingle();
         resultado.Value.Lineas.Single().Cantidad.Should().Be(3);
         resultado.Value.Lineas.Single().PrecioUnitario.Should().Be(4.5m);
+    }
+
+    [Test]
+    public async Task RecepcionarAsync_SumaElStockYGuardaLaCompraConElExcedente()
+    {
+        // Arrange: faltan 3 (2 de 5) y llegan 4
+        var producto = await _productoRepository.CreateAsync(
+            new Producto { Nombre = "Leche entera", StockActual = 2, StockMaximo = 5 });
+        var compra = new Compra
+        {
+            Fecha = DateTime.Now,
+            Lineas = [new LineaCompra { ProductoId = producto.Value.Id, Cantidad = 4, PrecioUnitario = 1.10m }]
+        };
+
+        // Act
+        var resultado = await _repository.RecepcionarAsync(compra);
+
+        // Assert
+        resultado.IsSuccess.Should().BeTrue();
+        (await _productoRepository.GetByIdAsync(producto.Value.Id)).Value.StockActual.Should().Be(6);
+        var linea = (await _repository.GetAllAsync()).Single().Lineas.Single();
+        linea.StockResultanteTrasRecepcion.Should().Be(6);
+        linea.StockMaximoEnMomento.Should().Be(5);
+    }
+
+    [Test]
+    public async Task RecepcionarAsync_UnProductoYaNoExiste_NoSumaStockNiGuardaLaCompra()
+    {
+        // Arrange: la primera línea es válida, la segunda apunta a un producto que no existe
+        var producto = await _productoRepository.CreateAsync(
+            new Producto { Nombre = "Leche entera", StockActual = 2, StockMaximo = 5 });
+        var compra = new Compra
+        {
+            Fecha = DateTime.Now,
+            Lineas =
+            [
+                new LineaCompra { ProductoId = producto.Value.Id, Cantidad = 3, PrecioUnitario = 1.10m },
+                new LineaCompra { ProductoId = 9999, Cantidad = 1, PrecioUnitario = 2m }
+            ]
+        };
+
+        // Act
+        var resultado = await _repository.RecepcionarAsync(compra);
+
+        // Assert: nada a medias, ni stock sumado ni compra guardada
+        resultado.IsFailure.Should().BeTrue();
+        resultado.Error.Should().BeOfType<CompraError.ProductoNoEncontrado>();
+        (await _productoRepository.GetByIdAsync(producto.Value.Id)).Value.StockActual.Should().Be(2);
+        (await _repository.GetAllAsync()).Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task RecepcionarAsync_ConVentasALaVez_NoPierdeNingunMovimiento()
+    {
+        // Arrange: 20 de stock; a la vez llegan 10 y se venden 5 cafés desde otras tablets
+        var producto = await _productoRepository.CreateAsync(
+            new Producto { Nombre = "Brasil 250 g", StockActual = 20, StockMaximo = 40 });
+        var compra = new Compra
+        {
+            Fecha = DateTime.Now,
+            Lineas = [new LineaCompra { ProductoId = producto.Value.Id, Cantidad = 10, PrecioUnitario = 6m }]
+        };
+
+        // Act
+        var tareas = Enumerable.Range(0, 5)
+            .Select(_ => (Task)_productoRepository.AjustarStockActualAsync(producto.Value.Id, -1))
+            .Append(_repository.RecepcionarAsync(compra))
+            .ToList();
+        await Task.WhenAll(tareas);
+
+        // Assert: 20 + 10 - 5
+        (await _productoRepository.GetByIdAsync(producto.Value.Id)).Value.StockActual.Should().Be(25);
     }
 
     [Test]

@@ -15,6 +15,9 @@ public abstract record CompraError(string Message) : DomainError(Message)
 
     public sealed record DatabaseError(string Details)
         : CompraError(MensajesError.BaseDeDatos);
+
+    public sealed record ProductoNoEncontrado(int ProductoId)
+        : CompraError("Uno de los productos de la recepción ya no existe; recarga la página y vuelve a intentarlo");
 }
 
 public static class CompraErrors
@@ -23,4 +26,5 @@ public static class CompraErrors
     public static DomainError LineaNotFound(int lineaCompraId) => new CompraError.LineaNotFound(lineaCompraId);
     public static DomainError Validation(IEnumerable<string> errors) => new CompraError.Validation(errors);
     public static DomainError DatabaseError(string details) => new CompraError.DatabaseError(details);
+    public static DomainError ProductoNoEncontrado(int productoId) => new CompraError.ProductoNoEncontrado(productoId);
 }
