@@ -149,7 +149,7 @@ else
                   GroupHeaderStyle="background-color:var(--bg-panel); font-weight:600;">
             <GroupHeaderTemplate>
                 <MudTh colspan="3" Style="color:var(--color-dark); font-size:1.05rem;">
-                    @NombreArmario((int)context.Key)
+                    @NombreArmario(context.Key as int? ?? SinArmario)
                 </MudTh>
             </GroupHeaderTemplate>
             <HeaderContent>
