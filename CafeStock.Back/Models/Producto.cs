@@ -58,6 +58,13 @@ public record Producto
     public int? UnidadesPorPack { get; set; }
 
     /// <summary>
+    /// Si el proveedor lo entrega en packs de más de una unidad. El stock de estos productos se cuenta
+    /// siempre en unidades sueltas (una caja de galletas con 2 paquetes son 2), igual que lo guarda
+    /// Recepcionar al convertir packs en unidades; Realizar stock lo avisa para que nadie cuente cajas.
+    /// </summary>
+    public bool VieneEnPack => UnidadesPorPack is > 1;
+
+    /// <summary>
     /// Pasillo del supermercado donde se encuentra este producto (solo tiene sentido para
     /// proveedores con Proveedor.EsSupermercadoGenerico activo, p.ej. Alcampo) — se usa
     /// ÚNICAMENTE para ordenar la lista de la compra siguiendo el recorrido físico de la

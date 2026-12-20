@@ -5,6 +5,7 @@
 @inject ISnackbar Snackbar
 @inject CafeStock.Back.Services.StocksRealizados.IStockRealizadoService StockRealizadoService
 @inject IDialogService DialogService
+@inject NavigationManager Navigation
 @inject CafeStock.Blazor.Services.PdfService PdfService
 @inject CafeStock.Blazor.Services.EmailService EmailService
 
@@ -142,6 +143,15 @@ else
             <MudAlert Severity="Severity.Info" Class="mb-4">Ningún producto coincide con la búsqueda.</MudAlert>
         }
 
+        @* La regla de conteo, a la vista solo si en la lista hay algo que viene en pack. *@
+        @if (_productosVisibles.Any(p => p.VieneEnPack))
+        {
+            <MudAlert Severity="Severity.Info" Class="mb-4">
+                Cuenta siempre unidades sueltas, aunque el producto venga en pack: una caja de galletas con 2 paquetes son 2.
+                Los marcados con «Pack de…» son los que vienen así.
+            </MudAlert>
+        }
+
         @* Por armario: una sola tabla con cabecera de grupo ("Armario 1", "Armario 2"... y "Sin armario" al
            final). En los demás órdenes no hay agrupación. *@
         <MudTable Items="_productosVisibles" Hover="true" Elevation="2" RowStyleFunc="FilaEstilo"
@@ -158,15 +168,27 @@ else
                 <MudTh></MudTh>
             </HeaderContent>
             <RowTemplate>
-                <MudTd DataLabel="Nombre">@context.Nombre</MudTd>
+                <MudTd DataLabel="Nombre">
+                    <span class="producto-nombre">@context.Nombre</span>
+                    @* Ficha del producto: solo para quien puede abrirla (Encargado). Discreta, debajo del nombre. *@
+                    <AuthorizeView Policy="@Politicas.Encargado" Context="auth">
+                        <a class="producto-ficha"
+                           href="@UrlFicha(context)"
+                           aria-label="@($"Ver ficha de {context.Nombre}")"
+                           @onclick="() => AbrirFichaAsync(context)"
+                           @onclick:preventDefault="true">
+                            <MudIcon Icon="@Icons.Material.Outlined.Info" Style="font-size:1rem;"/> Ver ficha
+                        </a>
+                    </AuthorizeView>
+                    @if (context.VieneEnPack)
+                    {
+                        <span class="producto-pack">Pack de @context.UnidadesPorPack · cuenta sueltas</span>
+                    }
+                </MudTd>
                 <MudTd DataLabel="Cantidad actual">
-                    <MudNumericField T="decimal"
-                                     Value="context.StockActual"
-                                     ValueChanged="@(v => OnCantidadCambiada(context, v))"
-                                     Min="0"
-                                     Format="0.##"
-                                     Variant="Variant.Outlined"
-                                     Style="max-width:120px;"/>
+                    <ContadorCantidad Value="context.StockActual"
+                                      ValueChanged="@(v => OnCantidadCambiada(context, v))"
+                                      Nombre="@context.Nombre"/>
                 </MudTd>
                 <MudTd>
                     @{
@@ -475,6 +497,28 @@ else
 
         if (_avisados.Add(proveedorId))
             Snackbar.Add($"Stock de {_nombreGrupoSeleccionado} completo: ya aparece en Recepcionar", Severity.Success);
+    }
+
+    // La ficha vuelve aquí mismo (con el proveedor y el orden de ahora) gracias a ?volver=.
+    private string UrlFicha(Producto producto)
+    {
+        var volver = Uri.EscapeDataString(new Uri(Navigation.Uri).PathAndQuery);
+        return $"/productos/{producto.Id}?volver={volver}";
+    }
+
+    // Las cantidades sin actualizar no se guardan solas: antes de salir a la ficha, avisar.
+    private async Task AbrirFichaAsync(Producto producto)
+    {
+        if (_pendientesEnGrupo > 0)
+        {
+            var salir = await DialogService.ShowMessageBoxAsync(
+                "Cantidades sin actualizar",
+                $"Tienes {_pendientesEnGrupo} cantidad{(_pendientesEnGrupo == 1 ? "" : "es")} sin actualizar. Si abres la ficha ahora, se perderán.",
+                yesText: "Abrir la ficha",
+                cancelText: "Seguir contando");
+            if (salir != true) return;
+        }
+        Navigation.NavigateTo(UrlFicha(producto));
     }
 
     private void OnCantidadCambiada(Producto p, decimal nuevoValor)
