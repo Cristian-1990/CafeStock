@@ -47,20 +47,41 @@ else if (!_productos.Any())
 }
 else
 {
-    <div class="catalogo-filtros" role="group" aria-label="Filtrar por proveedor">
-        <MudChip T="string" Color="@(_proveedorSeleccionado is null ? Color.Primary : Color.Default)"
-                 Variant="@(_proveedorSeleccionado is null ? Variant.Filled : Variant.Outlined)"
-                 OnClick="@(() => FiltrarPorProveedor(null))">
-            Todos
-        </MudChip>
-        @foreach (var proveedor in _proveedores)
-        {
-            <MudChip T="string" Color="@(_proveedorSeleccionado == proveedor.Id ? Color.Primary : Color.Default)"
-                     Variant="@(_proveedorSeleccionado == proveedor.Id ? Variant.Filled : Variant.Outlined)"
-                     OnClick="@(() => FiltrarPorProveedor(proveedor.Id))">
-                @proveedor.Nombre
-            </MudChip>
-        }
+    @* Filtro por proveedor: un solo desplegable en vez de una píldora por proveedor, que con
+       muchos proveedores ocupaban media pantalla. Dice "Proveedores" mientras se ven todos y el
+       nombre del elegido cuando hay filtro (relleno, para que se note que está filtrando). *@
+    <div class="catalogo-filtros">
+        <MudMenu AnchorOrigin="Origin.BottomLeft"
+                 TransformOrigin="Origin.TopLeft"
+                 MaxHeight="360"
+                 Class="catalogo-proveedores">
+            <ActivatorContent Context="menu">
+                <button type="button"
+                        @onclick="@(e => menu.ToggleAsync(e))"
+                        aria-haspopup="menu"
+                        class="@(_proveedorSeleccionado is null ? "filtro-proveedores" : "filtro-proveedores filtro-proveedores--activo")"
+                        aria-label="@(_proveedorSeleccionado is null ? "Filtrar por proveedor" : $"Filtrando por {NombreProveedorSeleccionado}. Cambiar proveedor")">
+                    @(_proveedorSeleccionado is null ? "Proveedores" : NombreProveedorSeleccionado)
+                    <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small"/>
+                </button>
+            </ActivatorContent>
+            <ChildContent>
+                <MudMenuItem OnClick="@(() => FiltrarPorProveedor(null))">
+                    <span class="@(_proveedorSeleccionado is null ? "opcion-proveedor opcion-proveedor--elegida" : "opcion-proveedor")">
+                        Todos los proveedores <span class="cuenta-proveedor">@_productos.Count()</span>
+                    </span>
+                </MudMenuItem>
+                @foreach (var proveedor in _proveedoresOrdenados)
+                {
+                    <MudMenuItem OnClick="@(() => FiltrarPorProveedor(proveedor.Id))">
+                        <span class="@(_proveedorSeleccionado == proveedor.Id ? "opcion-proveedor opcion-proveedor--elegida" : "opcion-proveedor")">
+                            <span class="punto-proveedor" style="background-color:@_coloresProveedor.GetValueOrDefault(proveedor.Id, "transparent")"></span>
+                            @proveedor.Nombre <span class="cuenta-proveedor">@_productosPorProveedor.GetValueOrDefault(proveedor.Id)</span>
+                        </span>
+                    </MudMenuItem>
+                }
+            </ChildContent>
+        </MudMenu>
     </div>
 
     @* Orden: por defecto alfabético; también se puede agrupar por proveedor, con el que tiene menos
@@ -169,6 +190,11 @@ else
         ActualizarUrl();
     }
     private Dictionary<int, string> _coloresProveedor = [];
+    private List<Proveedor> _proveedoresOrdenados = [];
+    private Dictionary<int, int> _productosPorProveedor = [];
+
+    private string NombreProveedorSeleccionado =>
+        _proveedorSeleccionado is int id ? _proveedoresPorId.GetValueOrDefault(id, "Proveedores") : "Proveedores";
 
     // Alfabético (sin distinguir tildes ni mayúsculas, ver OrdenAlfabetico). Con un proveedor concreto
     // elegido, "Menos productos" / "Más productos" ordenan SUS productos por stock (el que menos queda
@@ -295,6 +321,11 @@ else
         _proveedoresPorId = _proveedores.ToDictionary(p => p.Id, p => p.Nombre);
         _coloresProveedor = _proveedores.ToDictionary(p => p.Id, p => PaletaProveedores.ColorDe(p));
         _productos = await ProductoService.GetAllAsync();
+        _proveedoresOrdenados = _proveedores.OrdenarAlfabeticamente(p => p.Nombre).ToList();
+        _productosPorProveedor = _productos
+            .Where(p => p.ProveedorId is not null)
+            .GroupBy(p => p.ProveedorId!.Value)
+            .ToDictionary(g => g.Key, g => g.Count());
 
         // Estado inicial del filtro tomado de la URL (incluye la vuelta con "atrás").
         _proveedorSeleccionado = ProveedorQuery;
