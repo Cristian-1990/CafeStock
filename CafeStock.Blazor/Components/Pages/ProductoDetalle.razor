@@ -21,13 +21,18 @@ else if (_producto is null)
 }
 else
 {
-    <MudButton Variant="Variant.Text"
-               Color="Color.Primary"
-               StartIcon="@Icons.Material.Filled.ArrowBack"
-               Href="@_urlVolver"
-               Class="mb-4">
-        @_textoVolver
-    </MudButton>
+    @* Volver es la salida principal de la ficha (sobre todo al venir de Realizar stock o de Recepcionar,
+       a mitad de una tarea): va arriba, relleno y grande, no como un enlace de texto que pasa desapercibido. *@
+    <div class="volver">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Size="Size.Large"
+                   StartIcon="@Icons.Material.Filled.ArrowBack"
+                   Href="@_urlVolver"
+                   Class="volver-boton">
+            @_textoVolver
+        </MudButton>
+    </div>
 
     <div class="d-flex align-center mb-6" style="gap:1rem;">
         @if (!string.IsNullOrWhiteSpace(_producto.ImagenUrl))

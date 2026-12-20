@@ -1,0 +1,16 @@
+/* Botón de volver destacado: grande y fácil de acertar con el dedo; en el móvil, a todo el ancho. */
+.volver {
+    margin-bottom: 20px;
+}
+
+.volver ::deep .volver-boton {
+    min-height: 52px;
+    padding: 0 24px;
+    font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+    .volver ::deep .volver-boton {
+        width: 100%;
+    }
+}
