@@ -288,6 +288,12 @@ namespace CafeStock.Back.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DiasPedido")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DiasReparto")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Direccion")
                         .IsRequired()
                         .HasColumnType("TEXT");

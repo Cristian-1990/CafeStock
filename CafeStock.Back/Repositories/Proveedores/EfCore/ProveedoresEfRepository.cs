@@ -1,4 +1,4 @@
-using CafeStock.Back.Entity;
+﻿using CafeStock.Back.Entity;
 using CafeStock.Back.Infrastructure;
 using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Errors.Proveedores;
@@ -78,6 +78,8 @@ public class ProveedoresEfRepository : IProveedorRepository
             entity.PersonaContacto = proveedor.PersonaContacto;
             entity.Email = proveedor.Email;
             entity.DiaReparto = proveedor.DiaReparto;
+            entity.DiasPedido = proveedor.DiasPedido;
+            entity.DiasReparto = proveedor.DiasReparto;
             entity.Notas = proveedor.Notas;
             entity.Direccion = proveedor.Direccion;
             entity.NifCif = proveedor.NifCif;

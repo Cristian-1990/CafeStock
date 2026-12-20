@@ -1,4 +1,4 @@
-using CafeStock.Back.Entity;
+﻿using CafeStock.Back.Entity;
 using CafeStock.Back.Models;
 namespace CafeStock.Back.Mappers;
 
@@ -15,6 +15,8 @@ public static class ProveedorMapper
             PersonaContacto = proveedor.PersonaContacto,
             Email = proveedor.Email,
             DiaReparto = proveedor.DiaReparto,
+            DiasPedido = proveedor.DiasPedido,
+            DiasReparto = proveedor.DiasReparto,
             Notas = proveedor.Notas,
             Direccion = proveedor.Direccion,
             NifCif = proveedor.NifCif,
@@ -36,6 +38,8 @@ public static class ProveedorMapper
             PersonaContacto = entity.PersonaContacto,
             Email = entity.Email,
             DiaReparto = entity.DiaReparto,
+            DiasPedido = entity.DiasPedido,
+            DiasReparto = entity.DiasReparto,
             Notas = entity.Notas,
             Direccion = entity.Direccion,
             NifCif = entity.NifCif,
