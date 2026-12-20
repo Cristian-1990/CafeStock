@@ -1,4 +1,4 @@
-using CSharpFunctionalExtensions;
+﻿using CSharpFunctionalExtensions;
 using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Errors.Compras;
 using CafeStock.Back.Models;
@@ -42,6 +42,22 @@ public class CompraService : ICompraService
         if (resultado.IsSuccess)
         {
             Log.Information("Compra registrada: Id={Id}, ProveedorId={ProveedorId}, Lineas={Lineas}",
+                resultado.Value.Id, resultado.Value.ProveedorId, resultado.Value.Lineas.Count);
+            await SincronizarPreciosReferenciaAsync(resultado.Value.Lineas);
+        }
+        return resultado;
+    }
+
+    public async Task<Result<Compra, DomainError>> RecepcionarAsync(Compra compra)
+    {
+        var validacion = _validador.Validar(compra);
+        if (validacion.IsFailure)
+            return validacion;
+
+        var resultado = await _repository.RecepcionarAsync(compra);
+        if (resultado.IsSuccess)
+        {
+            Log.Information("Recepción confirmada: CompraId={Id}, ProveedorId={ProveedorId}, Lineas={Lineas}",
                 resultado.Value.Id, resultado.Value.ProveedorId, resultado.Value.Lineas.Count);
             await SincronizarPreciosReferenciaAsync(resultado.Value.Lineas);
         }
