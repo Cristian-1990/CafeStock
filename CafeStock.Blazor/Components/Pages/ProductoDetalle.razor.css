@@ -1,4 +1,5 @@
-/* Botón de volver destacado: grande y fácil de acertar con el dedo; en el móvil, a todo el ancho. */
+/* Botón de volver destacado: grande y fácil de acertar con el dedo; en el móvil, a todo el ancho.
+   Su color sale del tema (--boton-destacado): marrón en café, gris oscuro en blanco y negro. */
 .volver {
     margin-bottom: 20px;
 }
@@ -7,10 +8,45 @@
     min-height: 52px;
     padding: 0 24px;
     font-size: 1rem;
+    background-color: var(--boton-destacado);
+    color: var(--text-on-dark);
+}
+
+.volver ::deep .volver-boton:hover {
+    background-color: var(--boton-destacado-hover);
 }
 
 @media (max-width: 600px) {
     .volver ::deep .volver-boton {
         width: 100%;
     }
+}
+
+/* Proveedor y unidad: etiquetas suaves, que informan sin pesar más que el botón de volver. */
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(var(--rgb-borde), 0.25);
+    color: var(--text-espresso);
+    font-size: 0.875rem;
+}
+
+.etiqueta--proveedor {
+    border-color: transparent;
+    background-color: rgba(var(--rgb-borde), 0.08);
+}
+
+/* Editar: acción secundaria, solo con borde suave. */
+.acciones ::deep .editar-boton {
+    min-height: var(--touch-min);
+    border-color: rgba(var(--rgb-borde), 0.35);
+    color: var(--text-espresso);
+}
+
+.acciones ::deep .editar-boton:hover {
+    border-color: rgba(var(--rgb-borde), 0.6);
+    background-color: rgba(var(--rgb-borde), 0.06);
 }
