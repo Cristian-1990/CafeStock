@@ -1,4 +1,4 @@
-using CafeStock.Back.Entity;
+﻿using CafeStock.Back.Entity;
 using CafeStock.Back.Infrastructure;
 using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Errors.Compras;
@@ -50,6 +50,42 @@ public class ComprasEfRepository : ICompraRepository
         catch (Exception ex)
         {
             Log.Error(ex, "Error al crear la compra (ProveedorId={ProveedorId})", compra.ProveedorId);
+            return Result.Failure<Compra, DomainError>(CompraErrors.DatabaseError(ex.Message));
+        }
+    }
+
+    public async Task<Result<Compra, DomainError>> RecepcionarAsync(Compra compra)
+    {
+        await InitializeAsync();
+        try
+        {
+            // Concurrencia optimista: StockActual es token de concurrencia (ver AppDbContext). Si otra
+            // tablet vende o recibe a la vez, se repite todo desde la lectura con el stock fresco.
+            return await ReintentoConcurrencia.EjecutarAsync(async () =>
+            {
+                using var context = CreateContext();
+                var entity = compra.ToEntity();
+
+                foreach (var linea in entity.Lineas)
+                {
+                    var producto = await context.Productos.FindAsync(linea.ProductoId);
+                    if (producto is null)
+                        return Result.Failure<Compra, DomainError>(CompraErrors.ProductoNoEncontrado(linea.ProductoId));
+
+                    producto.StockActual += linea.Cantidad;
+                    // Captura del excedente sobre el máximo, tal como queda justo tras esta recepción.
+                    linea.StockResultanteTrasRecepcion = producto.StockActual;
+                    linea.StockMaximoEnMomento = producto.StockMaximo;
+                }
+
+                context.Compras.Add(entity);
+                await context.SaveChangesAsync(); // una sola transacción: stock y compra a la vez
+                return Result.Success<Compra, DomainError>(entity.ToCompra());
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Error al registrar la recepción (ProveedorId={ProveedorId})", compra.ProveedorId);
             return Result.Failure<Compra, DomainError>(CompraErrors.DatabaseError(ex.Message));
         }
     }
