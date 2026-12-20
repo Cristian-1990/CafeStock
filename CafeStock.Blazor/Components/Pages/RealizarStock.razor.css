@@ -14,3 +14,22 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
+
+/* Enlace a la ficha: pequeño y apagado, que no compita con el recuento. */
+.producto-ficha {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    margin-right: 10px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(var(--rgb-borde), 0.4);
+    text-underline-offset: 3px;
+}
+
+.producto-ficha:hover {
+    color: var(--text-espresso);
+    text-decoration-color: currentColor;
+}

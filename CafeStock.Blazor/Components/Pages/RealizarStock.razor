@@ -5,6 +5,7 @@
 @inject ISnackbar Snackbar
 @inject CafeStock.Back.Services.StocksRealizados.IStockRealizadoService StockRealizadoService
 @inject IDialogService DialogService
+@inject NavigationManager Navigation
 @inject CafeStock.Blazor.Services.PdfService PdfService
 @inject CafeStock.Blazor.Services.EmailService EmailService
 
@@ -169,6 +170,16 @@ else
             <RowTemplate>
                 <MudTd DataLabel="Nombre">
                     <span class="producto-nombre">@context.Nombre</span>
+                    @* Ficha del producto: solo para quien puede abrirla (Encargado). Discreta, debajo del nombre. *@
+                    <AuthorizeView Policy="@Politicas.Encargado" Context="auth">
+                        <a class="producto-ficha"
+                           href="@UrlFicha(context)"
+                           aria-label="@($"Ver ficha de {context.Nombre}")"
+                           @onclick="() => AbrirFichaAsync(context)"
+                           @onclick:preventDefault="true">
+                            <MudIcon Icon="@Icons.Material.Outlined.Info" Style="font-size:1rem;"/> Ver ficha
+                        </a>
+                    </AuthorizeView>
                     @if (context.VieneEnPack)
                     {
                         <span class="producto-pack">Pack de @context.UnidadesPorPack · cuenta sueltas</span>
@@ -484,6 +495,28 @@ else
 
         if (_avisados.Add(proveedorId))
             Snackbar.Add($"Stock de {_nombreGrupoSeleccionado} completo: ya aparece en Recepcionar", Severity.Success);
+    }
+
+    // La ficha vuelve aquí mismo (con el proveedor y el orden de ahora) gracias a ?volver=.
+    private string UrlFicha(Producto producto)
+    {
+        var volver = Uri.EscapeDataString(new Uri(Navigation.Uri).PathAndQuery);
+        return $"/productos/{producto.Id}?volver={volver}";
+    }
+
+    // Las cantidades sin actualizar no se guardan solas: antes de salir a la ficha, avisar.
+    private async Task AbrirFichaAsync(Producto producto)
+    {
+        if (_pendientesEnGrupo > 0)
+        {
+            var salir = await DialogService.ShowMessageBoxAsync(
+                "Cantidades sin actualizar",
+                $"Tienes {_pendientesEnGrupo} cantidad{(_pendientesEnGrupo == 1 ? "" : "es")} sin actualizar. Si abres la ficha ahora, se perderán.",
+                yesText: "Abrir la ficha",
+                cancelText: "Seguir contando");
+            if (salir != true) return;
+        }
+        Navigation.NavigateTo(UrlFicha(producto));
     }
 
     private void OnCantidadCambiada(Producto p, decimal nuevoValor)
