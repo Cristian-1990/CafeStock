@@ -1,4 +1,4 @@
-@page "/stock/realizar"
+﻿@page "/stock/realizar"
 @attribute [Authorize(Policy = Politicas.Trabajador)]
 @inject IProductoService ProductoService
 @inject IProveedorService ProveedorService
@@ -160,13 +160,9 @@ else
             <RowTemplate>
                 <MudTd DataLabel="Nombre">@context.Nombre</MudTd>
                 <MudTd DataLabel="Cantidad actual">
-                    <MudNumericField T="decimal"
-                                     Value="context.StockActual"
-                                     ValueChanged="@(v => OnCantidadCambiada(context, v))"
-                                     Min="0"
-                                     Format="0.##"
-                                     Variant="Variant.Outlined"
-                                     Style="max-width:120px;"/>
+                    <ContadorCantidad Value="context.StockActual"
+                                      ValueChanged="@(v => OnCantidadCambiada(context, v))"
+                                      Nombre="@context.Nombre"/>
                 </MudTd>
                 <MudTd>
                     @{
