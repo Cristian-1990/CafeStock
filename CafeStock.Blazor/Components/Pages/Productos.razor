@@ -1,4 +1,4 @@
-@page "/productos"
+﻿@page "/productos"
 @attribute [Authorize(Policy = Politicas.Trabajador)]
 @inject IProductoService ProductoService
 @inject IProveedorService ProveedorService
@@ -254,16 +254,12 @@ else
             .GroupBy(p => p.ProveedorId!.Value)
             .ToDictionary(g => g.Key, g => g.Count());
 
-        if (ProveedorIdInicial is not null)
-        {
-            _proveedorSeleccionado = ProveedorIdInicial;
-        }
+        // Sin proveedor en la URL, la página abre con "Todos" elegido: antes salía vacía hasta pulsarlo.
+        _proveedorSeleccionado = ProveedorIdInicial;
+        _todosSeleccionado = ProveedorIdInicial is null;
 
         if (string.Equals(OrdenInicial, "urgencia", StringComparison.OrdinalIgnoreCase))
-        {
             _ordenUrgencia = true;
-            if (_proveedorSeleccionado is null) _todosSeleccionado = true;
-        }
 
         _cargando = false;
     }
