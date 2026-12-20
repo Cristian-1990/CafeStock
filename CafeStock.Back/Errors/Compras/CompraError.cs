@@ -1,4 +1,4 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
 
 namespace CafeStock.Back.Errors.Compras;
 
@@ -14,7 +14,7 @@ public abstract record CompraError(string Message) : DomainError(Message)
         : CompraError($"Errores de validacion:{Environment.NewLine}• {string.Join($"{Environment.NewLine}•", Errors)}");
 
     public sealed record DatabaseError(string Details)
-        : CompraError($"Error de base de datos: {Details}");
+        : CompraError(MensajesError.BaseDeDatos);
 }
 
 public static class CompraErrors

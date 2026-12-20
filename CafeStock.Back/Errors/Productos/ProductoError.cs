@@ -11,7 +11,7 @@ public abstract record ProductoError(string Message) : DomainError(Message)
         : ProductoError($"Errores de validacion:{Environment.NewLine}• {string.Join($"{Environment.NewLine}•", Errors)}");
 
     public sealed record DatabaseError(string Details)
-        : ProductoError($"Error de base de datos: {Details}");
+        : ProductoError(MensajesError.BaseDeDatos);
 }
 
 public static class ProductoErrors

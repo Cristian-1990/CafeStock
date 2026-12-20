@@ -1,4 +1,4 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
 
 namespace CafeStock.Back.Errors.SnapshotsInventario;
 
@@ -8,7 +8,7 @@ public abstract record SnapshotInventarioError(string Message) : DomainError(Mes
         : SnapshotInventarioError($"No hay ningún snapshot para esta fecha");
 
     public sealed record DatabaseError(string Details)
-        : SnapshotInventarioError($"Error de base de datos: {Details}");
+        : SnapshotInventarioError(MensajesError.BaseDeDatos);
 }
 
 public static class SnapshotInventarioErrors
