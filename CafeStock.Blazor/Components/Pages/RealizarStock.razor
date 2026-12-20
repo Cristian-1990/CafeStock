@@ -159,7 +159,7 @@ else
                   GroupHeaderStyle="background-color:var(--bg-panel); font-weight:600;">
             <GroupHeaderTemplate>
                 <MudTh colspan="3" Style="color:var(--color-dark); font-size:1.05rem;">
-                    @NombreArmario((int)context.Key)
+                    @NombreArmario(context.Key as int? ?? SinArmario)
                 </MudTh>
             </GroupHeaderTemplate>
             <HeaderContent>
@@ -441,7 +441,9 @@ else
         }
         catch (Exception ex)
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            // El detalle (SMTP, PDF...) va al log; en pantalla, qué ha pasado y qué hacer.
+            Serilog.Log.Error(ex, "No se pudo enviar el pedido de {Grupo} por email", _nombreGrupoSeleccionado);
+            Snackbar.Add("No se ha podido enviar el pedido por email. Revisa la conexión e inténtalo de nuevo; si sigue fallando, avisa a un encargado.", Severity.Error);
         }
         finally
         {

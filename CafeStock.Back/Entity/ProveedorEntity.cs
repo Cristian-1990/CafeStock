@@ -1,3 +1,5 @@
+﻿using CafeStock.Back.Models;
+
 namespace CafeStock.Back.Entity;
 
 public class ProveedorEntity
@@ -9,6 +11,8 @@ public class ProveedorEntity
     public string PersonaContacto { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string DiaReparto { get; set; } = string.Empty;
+    public DiasSemana DiasPedido { get; set; }
+    public DiasSemana DiasReparto { get; set; }
     public string Notas { get; set; } = string.Empty;
     public string Direccion { get; set; } = string.Empty;
     public string NifCif { get; set; } = string.Empty;

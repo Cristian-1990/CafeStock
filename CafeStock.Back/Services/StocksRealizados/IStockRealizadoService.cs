@@ -1,3 +1,4 @@
+﻿using CafeStock.Back.Models;
 using CafeStock.Back.Errors.Common;
 using CSharpFunctionalExtensions;
 
@@ -12,6 +13,9 @@ public interface IStockRealizadoService
 {
     /// <summary>Proveedores con la recepción pendiente. El grupo sin proveedor se representa con null.</summary>
     Task<HashSet<int?>> GetProveedoresPendientesAsync();
+
+    /// <summary>Las marcas vigentes con su fecha (cuándo se hizo el stock), para saber si una recepción va con retraso.</summary>
+    Task<IReadOnlyList<StockRealizado>> GetMarcasAsync();
 
     Task<Result<bool, DomainError>> MarcarAsync(int? proveedorId);
 

@@ -1,4 +1,4 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Models;
 using CSharpFunctionalExtensions;
 
@@ -8,6 +8,13 @@ public interface ICompraService
 {
     Task<IEnumerable<Compra>> GetAllAsync();
     Task<Result<Compra, DomainError>> CreateAsync(Compra compra);
+
+    /// <summary>
+    /// Confirma la recepción de un proveedor: valida la compra y, en una sola transacción, suma
+    /// el stock recibido y la registra (ver ICompraRepository.RecepcionarAsync). Después sincroniza
+    /// los precios de referencia igual que CreateAsync.
+    /// </summary>
+    Task<Result<Compra, DomainError>> RecepcionarAsync(Compra compra);
 
     /// <summary>
     /// Actualiza únicamente los datos de facturación (método de pago, número de factura del

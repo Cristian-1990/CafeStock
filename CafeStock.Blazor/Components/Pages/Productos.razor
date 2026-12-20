@@ -1,8 +1,11 @@
+﻿@page "/stock"
+@* Ruta antigua: se mantiene para enlaces y marcadores guardados. *@
 @page "/productos"
 @attribute [Authorize(Policy = Politicas.Trabajador)]
 @inject IProductoService ProductoService
 @inject IProveedorService ProveedorService
 @inject NavigationManager Navigation
+@inject IAuthorizationService Autorizacion
 
 <PageTitle>Stock</PageTitle>
 
@@ -152,7 +155,10 @@ else
             <MudTh>Actual</MudTh>
             <MudTh>Necesario</MudTh>
             <MudTh>Máximo</MudTh>
-            <MudTh>Precio</MudTh>
+            @if (_verPrecios)
+            {
+                <MudTh>Precio</MudTh>
+            }
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Nombre">@context.Nombre</MudTd>
@@ -169,7 +175,10 @@ else
                 </MudText>
             </MudTd>
             <MudTd DataLabel="Máximo">@context.StockMaximo</MudTd>
-            <MudTd DataLabel="Precio">@context.PrecioUnitario.ToString(FormatoPrecio(context)) €</MudTd>
+            @if (_verPrecios)
+            {
+                <MudTd DataLabel="Precio">@context.PrecioUnitario.ToString(FormatoPrecio(context)) €</MudTd>
+            }
         </RowTemplate>
     </MudTable>
 }
@@ -190,6 +199,10 @@ else
     private int? _proveedorSeleccionado;
     private bool _todosSeleccionado;
     private bool _ordenPasillo;
+
+    // Los precios son información del Encargado: el Trabajador ve el stock sin la columna Precio.
+    [CascadingParameter] private Task<AuthenticationState> EstadoAutenticacion { get; set; } = default!;
+    private bool _verPrecios;
     private bool _ordenUrgencia;
 
     // ?orden=urgencia: llega con "Todos" elegido y los productos por orden de urgencia.
@@ -246,6 +259,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        _verPrecios = (await Autorizacion.AuthorizeAsync((await EstadoAutenticacion).User, Politicas.Encargado)).Succeeded;
         _proveedores = await ProveedorService.GetAllAsync();
         _proveedoresOrdenados = _proveedores.OrdenarAlfabeticamente(p => p.Nombre).ToList();
         _productos = await ProductoService.GetAllAsync();
@@ -254,16 +268,12 @@ else
             .GroupBy(p => p.ProveedorId!.Value)
             .ToDictionary(g => g.Key, g => g.Count());
 
-        if (ProveedorIdInicial is not null)
-        {
-            _proveedorSeleccionado = ProveedorIdInicial;
-        }
+        // Sin proveedor en la URL, la página abre con "Todos" elegido: antes salía vacía hasta pulsarlo.
+        _proveedorSeleccionado = ProveedorIdInicial;
+        _todosSeleccionado = ProveedorIdInicial is null;
 
         if (string.Equals(OrdenInicial, "urgencia", StringComparison.OrdinalIgnoreCase))
-        {
             _ordenUrgencia = true;
-            if (_proveedorSeleccionado is null) _todosSeleccionado = true;
-        }
 
         _cargando = false;
     }
