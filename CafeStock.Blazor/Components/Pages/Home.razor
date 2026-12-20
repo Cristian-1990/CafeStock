@@ -5,6 +5,7 @@
 @inject CafeStock.Back.Services.Facturas.IFacturaService FacturaService
 @inject CafeStock.Back.Services.Informes.IInformeService Informes
 @inject IUsuarioService UsuarioService
+@inject IAuthorizationService Autorizacion
 
 <PageTitle>CafeStock</PageTitle>
 
@@ -58,7 +59,7 @@
         <section class="home-urgente" aria-labelledby="urgente-titulo">
             <div class="home-urgente-cabecera">
                 <h2 id="urgente-titulo" class="home-urgente-titulo">Lo más urgente</h2>
-                <a class="home-urgente-enlace" href="/productos?orden=urgencia">Ver todos</a>
+                <a class="home-urgente-enlace" href="/stock?orden=urgencia">Ver todos</a>
             </div>
             <ul class="home-urgente-lista">
                 @foreach (var urgente in _urgentes)
@@ -103,7 +104,7 @@
        ya existía; Proveedores se esconde al Trabajador (la protección real es el [Authorize] de
        cada página). *@
     <nav class="home-acciones" aria-label="Accesos rápidos">
-        <a class="accion accion--principal" href="/productos">
+        <a class="accion accion--principal" href="/stock">
             <MudIcon Icon="@Icons.Material.Filled.Inventory2" Class="accion-icono"/>
             <span class="accion-titulo">Stock</span>
             <span class="accion-texto">Qué hay, qué falta y el recuento</span>
@@ -120,7 +121,7 @@
             <span class="accion-titulo">Venta de café</span>
             <span class="accion-texto">Registra cada café vendido</span>
         </a>
-        <a class="accion" href="/lista-compra">
+        <a class="accion" href="/recepcionar">
             <MudIcon Icon="@CustomIcons.DeliveryBox" Class="accion-icono"/>
             <span class="accion-titulo">Recepcionar</span>
             <span class="accion-texto">Confirma lo que ha llegado</span>
@@ -134,10 +135,10 @@
     private static readonly string[] Meses =
         ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
+    [CascadingParameter] private Task<AuthenticationState> EstadoAutenticacion { get; set; } = default!;
+
     // Resumen del stock para la banda superior: solo lectura de lo que ya devuelve ProductoService.
     private int _porReponer;
-    private int _sinStock;
-    private int _completos;
 
     // Los tres accesos de la banda: última factura, ahorro por precio y nº de usuarios.
     private Compra? _ultimaFactura;
@@ -185,17 +186,21 @@
     {
         var productos = (await ProductoService.GetAllAsync()).ToList();
         _porReponer = productos.Count(p => p.CantidadAComprar > 0);
-        _sinStock = productos.Count(p => p.StockMaximo > 0 && p.StockActual <= 0);
-        _completos = productos.Count(p => p.CantidadAComprar <= 0);
 
-        // Accesos de la banda. Última factura = la compra más reciente; ahorro = lo que se ha dejado de pagar por
-        // bajadas de precio respecto a la compra anterior (la suma de los impactos negativos, ver
-        // CalcularVariacionesPrecio); usuarios = cuántas cuentas hay.
-        var compras = (await FacturaService.GetAllAsync()).ToList();
-        _ultimaFactura = compras.OrderByDescending(c => c.Fecha).FirstOrDefault();
-        _importeUltimaFactura = _ultimaFactura is null ? 0m : CafeStock.Back.Services.Informes.InformeService.ImporteDe(_ultimaFactura);
-        _ahorroPrecio = -Informes.CalcularVariacionesPrecio(compras).Where(v => v.ImpactoEuros < 0).Sum(v => v.ImpactoEuros);
-        _numeroUsuarios = (await UsuarioService.ListarAsync()).Count;
+        // Accesos de la banda: solo se calculan si el rol los va a ver (leer todas las facturas en cada visita
+        // del Trabajador era trabajo perdido). Última factura = la compra más reciente; ahorro = lo que se ha
+        // dejado de pagar por bajadas de precio respecto a la compra anterior (la suma de los impactos
+        // negativos, ver CalcularVariacionesPrecio); usuarios = cuántas cuentas hay.
+        var usuario = (await EstadoAutenticacion).User;
+        if ((await Autorizacion.AuthorizeAsync(usuario, Politicas.Encargado)).Succeeded)
+        {
+            var compras = (await FacturaService.GetAllAsync()).ToList();
+            _ultimaFactura = compras.OrderByDescending(c => c.Fecha).FirstOrDefault();
+            _importeUltimaFactura = _ultimaFactura is null ? 0m : CafeStock.Back.Services.Informes.InformeService.ImporteDe(_ultimaFactura);
+            _ahorroPrecio = -Informes.CalcularVariacionesPrecio(compras).Where(v => v.ImpactoEuros < 0).Sum(v => v.ImpactoEuros);
+        }
+        if ((await Autorizacion.AuthorizeAsync(usuario, Politicas.Admin)).Succeeded)
+            _numeroUsuarios = (await UsuarioService.ListarAsync()).Count;
 
         // Los tres productos más urgentes (ver NivelStock.PorUrgencia). Los de seguimiento individual (los
         // cafés de Venta) no entran: su stock no se cuenta en Realizar stock y el botón no los encontraría.

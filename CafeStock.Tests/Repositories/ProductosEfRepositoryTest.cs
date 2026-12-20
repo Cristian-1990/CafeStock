@@ -1,5 +1,8 @@
-﻿using CafeStock.Back.Models;
+﻿using CafeStock.Back.Errors.Productos;
+using CafeStock.Back.Models;
+using CafeStock.Back.Repositories.Compras.EfCore;
 using CafeStock.Back.Repositories.Productos.EfCore;
+using CafeStock.Back.Repositories.RegistrosCafe.EfCore;
 using CafeStock.Back.Repositories.Proveedores.EfCore;
 using FluentAssertions;
 
@@ -176,6 +179,48 @@ public class ProductosEfRepositoryTest
         resultado.IsSuccess.Should().BeTrue();
         var comprobar = await _repository.GetByIdAsync(creado.Value.Id);
         comprobar.IsFailure.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task DeleteAsync_ProductoConLineasDeCompra_NoLoEliminaYConservaLaFactura()
+    {
+        // Arrange: el producto aparece en una factura ya registrada
+        var creado = await _repository.CreateAsync(
+            new Producto { Nombre = "Leche entera", StockActual = 2, StockMaximo = 12 });
+        var compras = new ComprasEfRepository(_connectionString);
+        await compras.CreateAsync(new Compra
+        {
+            Fecha = DateTime.Now,
+            Lineas = [new LineaCompra { ProductoId = creado.Value.Id, Cantidad = 6, PrecioUnitario = 1.10m }]
+        });
+
+        // Act
+        var resultado = await _repository.DeleteAsync(creado.Value.Id);
+
+        // Assert: ni el producto ni la línea de la factura desaparecen
+        resultado.IsFailure.Should().BeTrue();
+        resultado.Error.Should().BeOfType<ProductoError.ConHistorial>();
+        resultado.Error.Message.Should().Contain("Leche entera");
+        (await _repository.GetByIdAsync(creado.Value.Id)).IsSuccess.Should().BeTrue();
+        (await compras.GetAllAsync()).Single().Lineas.Should().ContainSingle();
+    }
+
+    [Test]
+    public async Task DeleteAsync_ProductoConVentasDeCafe_NoLoEliminaYConservaLasVentas()
+    {
+        // Arrange: un café con una venta registrada
+        var creado = await _repository.CreateAsync(
+            new Producto { Nombre = "Brasil 250 g", StockActual = 3, StockMaximo = 6, SeguimientoIndividual = true });
+        var registros = new RegistrosCafeEfRepository(_connectionString);
+        await registros.RegistrarVentaAsync(creado.Value.Id, "Cris");
+
+        // Act
+        var resultado = await _repository.DeleteAsync(creado.Value.Id);
+
+        // Assert
+        resultado.IsFailure.Should().BeTrue();
+        resultado.Error.Should().BeOfType<ProductoError.ConHistorial>();
+        (await registros.GetUltimosAsync(10)).Should().ContainSingle();
     }
 
     [Test]

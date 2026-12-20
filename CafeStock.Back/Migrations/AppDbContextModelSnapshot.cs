@@ -288,6 +288,12 @@ namespace CafeStock.Back.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DiasPedido")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DiasReparto")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Direccion")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -617,7 +623,7 @@ namespace CafeStock.Back.Migrations
                     b.HasOne("CafeStock.Back.Entity.ProductoEntity", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Compra");
@@ -680,7 +686,7 @@ namespace CafeStock.Back.Migrations
                     b.HasOne("CafeStock.Back.Entity.ProductoEntity", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Hoja");

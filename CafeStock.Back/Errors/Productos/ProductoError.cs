@@ -11,7 +11,14 @@ public abstract record ProductoError(string Message) : DomainError(Message)
         : ProductoError($"Errores de validacion:{Environment.NewLine}• {string.Join($"{Environment.NewLine}•", Errors)}");
 
     public sealed record DatabaseError(string Details)
-        : ProductoError($"Error de base de datos: {Details}");
+        : ProductoError(MensajesError.BaseDeDatos);
+
+    /// <summary>
+    /// El producto aparece en facturas o en registros de venta de café: borrarlo haría desaparecer
+    /// esas líneas del histórico (cambiarían los importes de facturas ya cerradas y los informes).
+    /// </summary>
+    public sealed record ConHistorial(string Nombre)
+        : ProductoError($"No se puede eliminar «{Nombre}»: aparece en facturas o ventas registradas y su historial se perdería.");
 }
 
 public static class ProductoErrors
@@ -19,4 +26,5 @@ public static class ProductoErrors
     public static DomainError NotFound(int id) => new ProductoError.NotFound(id);
     public static DomainError Validation(IEnumerable<string> errors) => new ProductoError.Validation(errors);
     public static DomainError DatabaseError(string details) => new ProductoError.DatabaseError(details);
+    public static DomainError ConHistorial(string nombre) => new ProductoError.ConHistorial(nombre);
 }

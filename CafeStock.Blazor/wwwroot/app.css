@@ -1,4 +1,4 @@
-html, body {
+﻿html, body {
     font-family: var(--font-body, 'Helvetica Neue', Helvetica, Arial, sans-serif);
 }
 
@@ -453,6 +453,10 @@ h1:focus {
     /* Tokens de tema: lo que antes estaba escrito a mano en cada página. */
     --color-primary: #6D4C41;
     --color-dark: #3E2723;
+    /* Botón destacado de una pantalla (p.ej. Volver en la ficha de producto). En café, el marrón
+       principal; en blanco y negro, gris oscuro en vez de negro, que resultaba demasiado duro. */
+    --boton-destacado: #6D4C41;
+    --boton-destacado-hover: #5A3A2E;
     --bg-panel: #F5F0EB;
     --color-bad: #993C1D;
     --color-bad-strong: #7A2410;
@@ -492,6 +496,8 @@ h1:focus {
 
     --color-primary: #111111;
     --color-dark: #111111;
+    --boton-destacado: #4A4A4A;
+    --boton-destacado-hover: #2A2A2A;
     --color-bad: #A32D2D;
     --color-bad-strong: #791F1F;
     --color-good: #2F6B1F;

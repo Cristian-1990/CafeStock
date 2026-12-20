@@ -1,4 +1,4 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
 
 namespace CafeStock.Back.Errors.RegistrosCafe;
 
@@ -17,7 +17,7 @@ public abstract record RegistroCafeError(string Message) : DomainError(Message)
         : RegistroCafeError($"Errores de validacion:{Environment.NewLine}• {string.Join($"{Environment.NewLine}•", Errors)}");
 
     public sealed record DatabaseError(string Details)
-        : RegistroCafeError($"Error de base de datos: {Details}");
+        : RegistroCafeError(MensajesError.BaseDeDatos);
 }
 
 public static class RegistroCafeErrors

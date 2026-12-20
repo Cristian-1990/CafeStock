@@ -1,4 +1,6 @@
-﻿@page "/lista-detallada"
+﻿@page "/catalogo"
+@* Ruta antigua: se mantiene para enlaces y marcadores guardados. *@
+@page "/lista-detallada"
 @attribute [Authorize(Policy = Politicas.Encargado)]
 @inject IProductoService ProductoService
 @inject IProveedorService ProveedorService
