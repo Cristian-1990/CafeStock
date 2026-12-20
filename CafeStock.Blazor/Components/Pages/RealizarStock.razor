@@ -142,6 +142,15 @@ else
             <MudAlert Severity="Severity.Info" Class="mb-4">Ningún producto coincide con la búsqueda.</MudAlert>
         }
 
+        @* La regla de conteo, a la vista solo si en la lista hay algo que viene en pack. *@
+        @if (_productosVisibles.Any(p => p.VieneEnPack))
+        {
+            <MudAlert Severity="Severity.Info" Class="mb-4">
+                Cuenta siempre unidades sueltas, aunque el producto venga en pack: una caja de galletas con 2 paquetes son 2.
+                Los marcados con «Pack de…» son los que vienen así.
+            </MudAlert>
+        }
+
         @* Por armario: una sola tabla con cabecera de grupo ("Armario 1", "Armario 2"... y "Sin armario" al
            final). En los demás órdenes no hay agrupación. *@
         <MudTable Items="_productosVisibles" Hover="true" Elevation="2" RowStyleFunc="FilaEstilo"
@@ -158,7 +167,13 @@ else
                 <MudTh></MudTh>
             </HeaderContent>
             <RowTemplate>
-                <MudTd DataLabel="Nombre">@context.Nombre</MudTd>
+                <MudTd DataLabel="Nombre">
+                    <span class="producto-nombre">@context.Nombre</span>
+                    @if (context.VieneEnPack)
+                    {
+                        <span class="producto-pack">Pack de @context.UnidadesPorPack · cuenta sueltas</span>
+                    }
+                </MudTd>
                 <MudTd DataLabel="Cantidad actual">
                     <ContadorCantidad Value="context.StockActual"
                                       ValueChanged="@(v => OnCantidadCambiada(context, v))"

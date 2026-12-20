@@ -1,4 +1,4 @@
-@page "/productos/nuevo"
+﻿@page "/productos/nuevo"
 @page "/productos/editar/{Id:int}"
 @attribute [Authorize(Policy = Politicas.Encargado)]
 @inject IProductoService ProductoService
@@ -135,6 +135,7 @@
 
     <MudNumericField T="int?" @bind-Value="_unidadesPorPack"
                      Label="Unidades por pack (si se recibe en cajas/packs)"
+                     HelperText="El stock se cuenta en unidades sueltas. Con 2 o más, Realizar stock lo marca como «Pack de…» y Recepcionar permite recibir en packs."
                      Variant="Variant.Outlined"
                      Min="1"
                      Clearable="true"

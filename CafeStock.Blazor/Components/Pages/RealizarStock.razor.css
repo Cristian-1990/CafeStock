@@ -1,0 +1,16 @@
+/* Nombre del producto y, debajo, el aviso de pack: así quien cuenta sabe que va en unidades sueltas. */
+.producto-nombre {
+    display: block;
+}
+
+.producto-pack {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-terracota-soft);
+    color: var(--text-espresso);
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
