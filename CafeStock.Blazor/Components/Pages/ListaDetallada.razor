@@ -53,8 +53,10 @@ else
                  TransformOrigin="Origin.TopLeft"
                  MaxHeight="360"
                  Class="catalogo-proveedores">
-            <ActivatorContent>
+            <ActivatorContent Context="menu">
                 <button type="button"
+                        @onclick="@(e => menu.ToggleAsync(e))"
+                        aria-haspopup="menu"
                         class="@(_proveedorSeleccionado is null ? "filtro-proveedores" : "filtro-proveedores filtro-proveedores--activo")"
                         aria-label="@(_proveedorSeleccionado is null ? "Filtrar por proveedor" : $"Filtrando por {NombreProveedorSeleccionado}. Cambiar proveedor")">
                     @(_proveedorSeleccionado is null ? "Proveedores" : NombreProveedorSeleccionado)
