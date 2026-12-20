@@ -138,6 +138,15 @@ public class ProductosEfRepository : IProductoRepository
         var entity = await context.Productos.FindAsync(id);
         if (entity is null)
             return Result.Failure<Producto, DomainError>(ProductoErrors.NotFound(id));
+
+        // Un producto con compras o ventas registradas no se borra: sus líneas son historial
+        // (importes de facturas ya cerradas, informes). La FK en Restrict es la garantía en la base de
+        // datos; esta comprobación da un mensaje claro antes de llegar a ella.
+        var tieneHistorial = await context.LineasCompra.AnyAsync(l => l.ProductoId == id)
+                             || await context.RegistrosCafe.AnyAsync(r => r.ProductoId == id);
+        if (tieneHistorial)
+            return Result.Failure<Producto, DomainError>(ProductoErrors.ConHistorial(entity.Nombre));
+
         try
         {
             context.Productos.Remove(entity);
