@@ -119,6 +119,38 @@ public class DatabaseInitializerTest
         }
     }
 
+    [Test]
+    public async Task Migracion_ProtegerHistorial_ConservaLasLineasYBloqueaBorrarElProducto()
+    {
+        // Arrange: base en la migración anterior (FK en cascada) con un producto ya facturado
+        await using (var previa = new AppDbContext(_connectionString))
+            await previa.GetService<IMigrator>().MigrateAsync("20261126221632_AddHojasCafe");
+
+        int productoId;
+        await using (var datos = new AppDbContext(_connectionString))
+        {
+            var producto = new ProductoEntity { Nombre = "Leche entera", StockActual = 2, StockMaximo = 12 };
+            datos.Productos.Add(producto);
+            datos.Compras.Add(new CompraEntity
+            {
+                Fecha = DateTime.Now,
+                Lineas = [new LineaCompraEntity { Producto = producto, Cantidad = 6, PrecioUnitario = 1.10m }]
+            });
+            await datos.SaveChangesAsync();
+            productoId = producto.Id;
+        }
+
+        // Act: se aplica la migración nueva y se intenta borrar el producto saltándose el repositorio
+        await DatabaseInitializer.EnsureInitializedAsync(_connectionString);
+        await using var context = new AppDbContext(_connectionString);
+        var borrar = () => context.Database.ExecuteSqlRawAsync($"DELETE FROM Productos WHERE Id = {productoId}");
+
+        // Assert: la tabla reconstruida conserva la línea y la base de datos impide el borrado
+        (await context.LineasCompra.CountAsync()).Should().Be(1);
+        await borrar.Should().ThrowAsync<SqliteException>().WithMessage("*FOREIGN KEY*");
+        (await context.LineasCompra.CountAsync()).Should().Be(1);
+    }
+
     // ---------- Base de datos heredada ----------
 
     [Test]
