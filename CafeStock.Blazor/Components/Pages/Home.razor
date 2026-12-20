@@ -58,7 +58,7 @@
         <section class="home-urgente" aria-labelledby="urgente-titulo">
             <div class="home-urgente-cabecera">
                 <h2 id="urgente-titulo" class="home-urgente-titulo">Lo más urgente</h2>
-                <a class="home-urgente-enlace" href="/productos?orden=urgencia">Ver todos</a>
+                <a class="home-urgente-enlace" href="/stock?orden=urgencia">Ver todos</a>
             </div>
             <ul class="home-urgente-lista">
                 @foreach (var urgente in _urgentes)
@@ -103,7 +103,7 @@
        ya existía; Proveedores se esconde al Trabajador (la protección real es el [Authorize] de
        cada página). *@
     <nav class="home-acciones" aria-label="Accesos rápidos">
-        <a class="accion accion--principal" href="/productos">
+        <a class="accion accion--principal" href="/stock">
             <MudIcon Icon="@Icons.Material.Filled.Inventory2" Class="accion-icono"/>
             <span class="accion-titulo">Stock</span>
             <span class="accion-texto">Qué hay, qué falta y el recuento</span>
@@ -120,7 +120,7 @@
             <span class="accion-titulo">Venta de café</span>
             <span class="accion-texto">Registra cada café vendido</span>
         </a>
-        <a class="accion" href="/lista-compra">
+        <a class="accion" href="/recepcionar">
             <MudIcon Icon="@CustomIcons.DeliveryBox" Class="accion-icono"/>
             <span class="accion-titulo">Recepcionar</span>
             <span class="accion-texto">Confirma lo que ha llegado</span>

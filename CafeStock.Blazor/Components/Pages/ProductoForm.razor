@@ -193,7 +193,7 @@
         </MudButton>
         <MudButton Variant="Variant.Outlined"
                    Color="Color.Secondary"
-                   Href="/lista-detallada">
+                   Href="/catalogo">
             Cancelar
         </MudButton>
         @if (!_esNuevo)
@@ -353,7 +353,7 @@
             : await ProductoService.UpdateAsync(Id!.Value, producto);
 
         if (resultado.IsSuccess)
-            Navigation.NavigateTo("/lista-detallada");
+            Navigation.NavigateTo("/catalogo");
         else
         {
             _error = resultado.Error.Message;
@@ -383,7 +383,7 @@
         if (resultado.IsSuccess)
         {
             Snackbar.Add($"Producto '{_nombre}' eliminado correctamente", Severity.Success);
-            Navigation.NavigateTo("/lista-detallada");
+            Navigation.NavigateTo("/catalogo");
         }
         else
         {

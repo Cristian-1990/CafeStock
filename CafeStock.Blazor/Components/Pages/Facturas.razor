@@ -1,4 +1,4 @@
-@page "/facturas"
+﻿@page "/facturas"
 @attribute [Authorize(Policy = Politicas.Encargado)]
 @inject CafeStock.Back.Services.Facturas.IFacturaService FacturaService
 @inject IProveedorService ProveedorService
@@ -28,7 +28,7 @@ else
             <MudButton Variant="Variant.Outlined"
                        Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.Inventory2"
-                       Href="@($"/productos?proveedorId={_proveedorSeleccionado}")">
+                       Href="@($"/stock?proveedorId={_proveedorSeleccionado}")">
                 Ver stock
             </MudButton>
         </div>

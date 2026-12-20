@@ -1,4 +1,6 @@
-﻿@page "/productos"
+﻿@page "/stock"
+@* Ruta antigua: se mantiene para enlaces y marcadores guardados. *@
+@page "/productos"
 @attribute [Authorize(Policy = Politicas.Trabajador)]
 @inject IProductoService ProductoService
 @inject IProveedorService ProveedorService
