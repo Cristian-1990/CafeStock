@@ -617,7 +617,7 @@ namespace CafeStock.Back.Migrations
                     b.HasOne("CafeStock.Back.Entity.ProductoEntity", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Compra");
@@ -680,7 +680,7 @@ namespace CafeStock.Back.Migrations
                     b.HasOne("CafeStock.Back.Entity.ProductoEntity", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Hoja");

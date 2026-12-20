@@ -1,4 +1,4 @@
-using CafeStock.Back.Auth;
+﻿using CafeStock.Back.Auth;
 using CafeStock.Back.Infrastructure;
 using CafeStock.Back.Services.Usuarios;
 using CafeStock.Blazor.Endpoints;
@@ -38,6 +38,11 @@ Log.Logger = new LoggerConfiguration()
 try
 {
     Log.Information("Arrancando CafeStock");
+
+    // Una sola cultura para toda la app (es-ES), sea cual sea la del servidor: así "12,50 €" se
+    // escribe igual en todas las pantallas y en todos los equipos. Ver CulturaApp.
+    var cultura = CulturaApp.AplicarPorDefecto();
+    Log.Information("Cultura de la app: {Cultura}", string.IsNullOrEmpty(cultura.Name) ? "es-ES (respaldo sin ICU)" : cultura.Name);
 
     var builder = WebApplication.CreateBuilder(args);
 
@@ -118,6 +123,16 @@ try
         app.UseHsts();
     }
 
+    // La cultura de cada petición (y del circuito de Blazor que nace de ella) es siempre la de la app,
+    // sin hacer caso al idioma del navegador.
+    app.UseRequestLocalization(opciones =>
+    {
+        opciones.DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(cultura);
+        opciones.SupportedCultures = [cultura];
+        opciones.SupportedUICultures = [cultura];
+        opciones.RequestCultureProviders.Clear();
+    });
+
     app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
     app.UseHttpsRedirection();
     // Orden obligatorio: primero saber quién es (autenticación), luego qué puede hacer
@@ -146,6 +161,9 @@ try
 catch (Exception ex)
 {
     Log.Fatal(ex, "CafeStock ha terminado de forma inesperada durante el arranque");
+    // Código de salida distinto de 0: así systemd marca cafestock.service como fallido (y lo
+    // reinicia si tiene Restart=on-failure) en vez de darlo por terminado con normalidad.
+    Environment.ExitCode = 1;
 }
 finally
 {

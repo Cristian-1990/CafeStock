@@ -1,4 +1,4 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
 
 namespace CafeStock.Back.Errors.Presupuestos;
 
@@ -25,7 +25,7 @@ public abstract record PresupuestoError(string Message) : DomainError(Message)
         : PresupuestoError($"Errores de validacion:{Environment.NewLine}• {string.Join($"{Environment.NewLine}•", Errors)}");
 
     public sealed record DatabaseError(string Details)
-        : PresupuestoError($"Error de base de datos: {Details}");
+        : PresupuestoError(MensajesError.BaseDeDatos);
 }
 
 public static class PresupuestoErrors
