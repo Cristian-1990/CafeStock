@@ -9,6 +9,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="bunit" Version="2.15.2" />
+        <!-- Dependencia transitiva de bunit fijada a una versión parcheada (GHSA-rqwp-67g9-2w53, alta).
+             Se puede quitar cuando bunit dependa ya de una versión corregida. -->
+        <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
         <PackageReference Include="coverlet.collector" Version="6.0.4" />
         <PackageReference Include="FluentAssertions" Version="8.10.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
@@ -24,6 +28,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\CafeStock.Back\CafeStock.Back.csproj" />
+      <ProjectReference Include="..\CafeStock.Blazor\CafeStock.Blazor.csproj" />
     </ItemGroup>
 
 </Project>
