@@ -101,39 +101,31 @@
                     Mascota guía · @(MascotSettings.Enabled ? "ON" : "OFF")
                 </MudNavLink>
             </MudNavMenu>
-            @* Tema visual de este dispositivo: uno de TemaCafeStock.Todos, con su nombre y una muestra de sus
-               colores. Va plegado (details/summary nativo: se abre con el dedo, Intro o Espacio) y muestra el tema
-               puesto. Radios nativos: se eligen con el dedo, con Tab y con las flechas sin código extra. *@
+            @* Tema visual de este dispositivo: uno de TemaCafeStock.Todos. Va plegado en una fila con el tema puesto
+               (details/summary nativo: se abre con el dedo, Intro o Espacio). Cada opción enseña una miniatura de la
+               app en sus colores (fondo, cabecera y acento). Radios nativos: Tab y flechas sin código extra. *@
             <details class="selector-tema">
                 <summary class="selector-tema-resumen">
-                    <span class="selector-tema-titulo">Tema</span>
-                    <span class="selector-tema-muestra" aria-hidden="true">
-                        @foreach (var color in TemaSettings.Tema.Muestra)
-                        {
-                            <span style="background-color:@color"></span>
-                        }
+                    <MudIcon Icon="@Icons.Material.Filled.Palette" Class="selector-tema-icono"/>
+                    <span class="selector-tema-actual">
+                        <span class="selector-tema-titulo">Tema</span>
+                        <span class="selector-tema-nombre">@TemaSettings.Tema.Nombre</span>
                     </span>
-                    <span class="selector-tema-nombre">@TemaSettings.Tema.Nombre</span>
+                    <span class="selector-tema-mini" aria-hidden="true" style="@EstiloMiniatura(TemaSettings.Tema)"></span>
                 </summary>
-            <fieldset class="selector-tema-grupo">
-                <legend class="selector-tema-leyenda">Elige el tema</legend>
-                <div class="selector-tema-opciones">
-                @foreach (var tema in TemaCafeStock.Todos)
-                {
-                    <label class="selector-tema-opcion">
-                        <input type="radio" name="tema" value="@tema.Id" checked="@(tema.Id == TemaSettings.Actual)"
-                               @onchange="() => TemaSettings.SetAsync(tema.Id)"/>
-                        <span class="selector-tema-muestra" aria-hidden="true">
-                            @foreach (var color in tema.Muestra)
-                            {
-                                <span style="background-color:@color"></span>
-                            }
-                        </span>
-                        <span class="selector-tema-nombre">@tema.Nombre</span>
-                    </label>
-                }
-                </div>
-            </fieldset>
+                <fieldset class="selector-tema-grupo">
+                    <legend class="selector-tema-leyenda">Elige el tema</legend>
+                    @foreach (var tema in TemaCafeStock.Todos)
+                    {
+                        <label class="selector-tema-opcion">
+                            <input type="radio" name="tema" value="@tema.Id" checked="@(tema.Id == TemaSettings.Actual)"
+                                   @onchange="() => TemaSettings.SetAsync(tema.Id)"/>
+                            <span class="selector-tema-mini" aria-hidden="true" style="@EstiloMiniatura(tema)"></span>
+                            <span class="selector-tema-nombre">@tema.Nombre</span>
+                            <MudIcon Icon="@Icons.Material.Filled.Check" Class="selector-tema-check"/>
+                        </label>
+                    }
+                </fieldset>
             </details>
         </div>
     </MudDrawer>
@@ -155,6 +147,10 @@
 </div>
 
 @code {
+    /// <summary>Colores de la miniatura del selector: fondo, cabecera y acento del tema (ver TemaVisual.Muestra).</summary>
+    private static string EstiloMiniatura(TemaVisual tema) =>
+        $"--mini-fondo:{tema.Muestra[0]};--mini-banda:{tema.Muestra[1]};--mini-acento:{tema.Muestra[2]}";
+
 
     // El menú empieza abierto y se cierra al elegir una opción; el botón de la cabecera lo reabre.
     private bool _menuAbierto = true;

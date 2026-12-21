@@ -913,17 +913,17 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
    oculto a la vista, pero sigue recibiendo el foco y las flechas del teclado; el foco se dibuja en la tarjeta.
    Movimiento: solo el color al cambiar (150 ms) y una leve presión al tocar (120 ms). */
 .selector-tema {
-    margin: 4px 12px 12px;
+    margin: 4px 8px 12px;
 }
 
-/* Fila plegada: "Tema", la muestra y el nombre del tema puesto, y una flecha que gira al abrir. */
+/* Fila plegada, alineada con las del menú: paleta, "Tema" y, a la derecha, el tema puesto con su miniatura. */
 .selector-tema-resumen {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     min-height: var(--touch-min);
-    padding: 0 10px;
-    font-size: 0.85rem;
+    padding: 6px 12px 6px 18px;
+    font-size: 0.875rem;
     color: var(--text-espresso);
     cursor: pointer;
     list-style: none;
@@ -935,13 +935,15 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
     display: none;
 }
 
+/* Flecha que gira al abrir. */
 .selector-tema-resumen::after {
     content: "";
-    width: 8px;
-    height: 8px;
-    margin-left: auto;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px 0 2px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
     transform: translateY(-2px) rotate(45deg);
     transition: transform 0.18s ease;
 }
@@ -954,30 +956,81 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
     background-color: var(--bg-sunken);
 }
 
-.selector-tema-resumen:focus-visible {
+.selector-tema-resumen:focus-visible,
+.selector-tema-opcion:has(input:focus-visible) {
     outline: 3px solid var(--accent-gold);
     outline-offset: 2px;
 }
 
-.selector-tema-titulo {
-    font-weight: 600;
+.selector-tema-icono {
+    flex-shrink: 0;
     color: var(--text-muted);
 }
 
-.selector-tema-resumen .selector-tema-muestra {
-    width: 36px;
-    flex-shrink: 0;
+/* "Tema" pequeño encima y el nombre del tema puesto debajo, entero. */
+.selector-tema-actual {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
 }
 
-.selector-tema-resumen .selector-tema-nombre {
+.selector-tema-titulo {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+}
+
+.selector-tema-actual .selector-tema-nombre {
     font-weight: 600;
 }
 
+/* Miniatura de la app en los colores del tema: fondo, una cabecera arriba y un punto de acento. */
+.selector-tema-mini {
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 24px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 76% 70%, var(--mini-acento) 0 4px, transparent 4.5px),
+        linear-gradient(var(--mini-banda) 0 8px, var(--mini-fondo) 8px);
+    border: 1px solid rgba(var(--rgb-borde), 0.25);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(var(--rgb-sombra), 0.12);
+}
+
+.selector-tema-resumen > .selector-tema-mini {
+    width: 26px;
+    height: 18px;
+    background:
+        radial-gradient(circle at 76% 70%, var(--mini-acento) 0 3px, transparent 3.5px),
+        linear-gradient(var(--mini-banda) 0 6px, var(--mini-fondo) 6px);
+    border-radius: 5px;
+}
+
 .selector-tema-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     min-width: 0;
-    margin: 8px 0 0;
-    padding: 0;
+    margin: 4px 0 0;
+    padding: 4px;
+    background-color: var(--bg-sunken);
     border: 0;
+    border-radius: 14px;
+}
+
+/* Al abrir, las opciones entran con un leve desplazamiento (200 ms); con movimiento reducido, sin él. */
+.selector-tema[open] > .selector-tema-grupo {
+    animation: selector-tema-entra 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes selector-tema-entra {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
 }
 
 /* La leyenda del grupo solo la oye el lector de pantalla: a la vista ya está la fila "Tema". */
@@ -990,31 +1043,22 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
     white-space: nowrap;
 }
 
-.selector-tema-opciones {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-}
-
 .selector-tema-opcion {
     position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    align-items: center;
+    gap: 12px;
     min-height: var(--touch-min);
-    padding: 8px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    line-height: 1.2;
+    padding: 6px 10px;
+    font-size: 0.875rem;
     color: var(--text-espresso);
     cursor: pointer;
-    border: 2px solid rgba(var(--rgb-borde), 0.18);
-    border-radius: 12px;
-    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    border-radius: 10px;
+    transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
 .selector-tema-opcion:hover {
-    background-color: var(--bg-sunken);
+    background-color: rgba(var(--rgb-borde), 0.06);
 }
 
 .selector-tema-opcion:active {
@@ -1027,25 +1071,26 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
     pointer-events: none;
 }
 
+.selector-tema-opcion .selector-tema-nombre {
+    flex: 1;
+}
+
+.selector-tema-check {
+    flex-shrink: 0;
+    font-size: 1.15rem !important;
+    color: var(--accent-terracota);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
 .selector-tema-opcion:has(input:checked) {
     font-weight: 700;
-    border-color: var(--accent-terracota);
-    background-color: var(--accent-terracota-soft);
+    background-color: var(--bg-surface);
+    box-shadow: 0 1px 3px rgba(var(--rgb-sombra), 0.12);
 }
 
-.selector-tema-opcion:has(input:focus-visible) {
-    outline: 3px solid var(--accent-gold);
-    outline-offset: 2px;
-}
-
-.selector-tema-muestra {
-    display: flex;
-    height: 14px;
-    overflow: hidden;
-    border: 1px solid rgba(var(--rgb-borde), 0.25);
-    border-radius: 999px;
-}
-
-.selector-tema-muestra span {
-    flex: 1;
+.selector-tema-opcion:has(input:checked) .selector-tema-check {
+    opacity: 1;
+    transform: none;
 }
