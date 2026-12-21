@@ -23,7 +23,7 @@
                   Label="Nombre"
                   HelperText="El formato se añade solo al final del nombre (p. ej. «Etiopía Guji — 250g»)."
                   Variant="Variant.Outlined"
-                  Required="true"
+                  Required="true" RequiredError="Rellena este campo"
                   Class="mb-4"/>
 
     <MudNumericField @bind-Value="_precioUnitario"
@@ -38,7 +38,7 @@
     <MudSelect T="GrupoCafe?" @bind-Value="_grupo"
                Label="Grupo de café"
                Variant="Variant.Outlined"
-               Required="true"
+               Required="true" RequiredError="Rellena este campo"
                Class="mb-4">
         <MudSelectItem T="GrupoCafe?" Value="GrupoCafe.Casa">Casa (el de siempre)</MudSelectItem>
         <MudSelectItem T="GrupoCafe?" Value="GrupoCafe.Descafeinado">Descafeinado</MudSelectItem>
@@ -48,7 +48,7 @@
     <MudSelect T="FormatoElegido?" @bind-Value="_formato"
                Label="Formato"
                Variant="Variant.Outlined"
-               Required="true"
+               Required="true" RequiredError="Rellena este campo"
                Class="mb-4">
         <MudSelectItem T="FormatoElegido?" Value="FormatoElegido.Kilo">1 kg</MudSelectItem>
         <MudSelectItem T="FormatoElegido?" Value="FormatoElegido.DosKilos">2 kg</MudSelectItem>
