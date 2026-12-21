@@ -102,9 +102,21 @@
                 </MudNavLink>
             </MudNavMenu>
             @* Tema visual de este dispositivo: uno de TemaCafeStock.Todos, con su nombre y una muestra de sus
-               colores. Radios nativos: se eligen con el dedo, con Tab y con las flechas sin código extra. *@
-            <fieldset class="selector-tema">
-                <legend>Tema</legend>
+               colores. Va plegado (details/summary nativo: se abre con el dedo, Intro o Espacio) y muestra el tema
+               puesto. Radios nativos: se eligen con el dedo, con Tab y con las flechas sin código extra. *@
+            <details class="selector-tema">
+                <summary class="selector-tema-resumen">
+                    <span class="selector-tema-titulo">Tema</span>
+                    <span class="selector-tema-muestra" aria-hidden="true">
+                        @foreach (var color in TemaSettings.Tema.Muestra)
+                        {
+                            <span style="background-color:@color"></span>
+                        }
+                    </span>
+                    <span class="selector-tema-nombre">@TemaSettings.Tema.Nombre</span>
+                </summary>
+            <fieldset class="selector-tema-grupo">
+                <legend class="selector-tema-leyenda">Elige el tema</legend>
                 <div class="selector-tema-opciones">
                 @foreach (var tema in TemaCafeStock.Todos)
                 {
@@ -122,6 +134,7 @@
                 }
                 </div>
             </fieldset>
+            </details>
         </div>
     </MudDrawer>
 

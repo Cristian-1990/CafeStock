@@ -839,24 +839,87 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
    oculto a la vista, pero sigue recibiendo el foco y las flechas del teclado; el foco se dibuja en la tarjeta.
    Movimiento: solo el color al cambiar (150 ms) y una leve presión al tocar (120 ms). */
 .selector-tema {
-    min-width: 0;
     margin: 4px 12px 12px;
+}
+
+/* Fila plegada: "Tema", la muestra y el nombre del tema puesto, y una flecha que gira al abrir. */
+.selector-tema-resumen {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--touch-min);
+    padding: 0 10px;
+    font-size: 0.85rem;
+    color: var(--text-espresso);
+    cursor: pointer;
+    list-style: none;
+    border-radius: 12px;
+    transition: background-color 0.15s ease;
+}
+
+.selector-tema-resumen::-webkit-details-marker {
+    display: none;
+}
+
+.selector-tema-resumen::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.18s ease;
+}
+
+.selector-tema[open] > .selector-tema-resumen::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.selector-tema-resumen:hover {
+    background-color: var(--bg-sunken);
+}
+
+.selector-tema-resumen:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+.selector-tema-titulo {
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.selector-tema-resumen .selector-tema-muestra {
+    width: 36px;
+    flex-shrink: 0;
+}
+
+.selector-tema-resumen .selector-tema-nombre {
+    font-weight: 600;
+}
+
+.selector-tema-grupo {
+    min-width: 0;
+    margin: 8px 0 0;
     padding: 0;
     border: 0;
+}
+
+/* La leyenda del grupo solo la oye el lector de pantalla: a la vista ya está la fila "Tema". */
+.selector-tema-leyenda {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .selector-tema-opciones {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-}
-
-.selector-tema legend {
-    margin: 0 0 6px 2px;
-    padding: 0;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-muted);
 }
 
 .selector-tema-opcion {
