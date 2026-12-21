@@ -75,9 +75,9 @@
             <AuthorizeView Policy="@Politicas.Trabajador">
                 <MudNavLink Href="stock" Icon="@Icons.Material.Filled.Inventory2">Stock</MudNavLink>
             </AuthorizeView>
-            @* Venta va justo encima de Catálogo. *@
+            @* Café va justo encima de Catálogo. *@
             <AuthorizeView Policy="@Politicas.Trabajador">
-                <MudNavLink Href="vender" Icon="@CustomIcons.CoffeeBean">Venta</MudNavLink>
+                <MudNavLink Href="vender" Icon="@CustomIcons.CoffeeBean">Café</MudNavLink>
             </AuthorizeView>
             <AuthorizeView Policy="@Politicas.Encargado">
                 <MudNavLink Href="catalogo" Icon="@Icons.Material.Filled.MenuBook">Catálogo</MudNavLink>

@@ -393,7 +393,7 @@ else
     {
         _proveedores = await ProveedorService.GetAllAsync();
         // Los productos con seguimiento individual (ver Producto.SeguimientoIndividual) no se cuentan aquí:
-        // su stock se controla desde "Venta", el recuento manual semanal no tiene sentido para ellos.
+        // su stock se controla desde "Café", el recuento manual semanal no tiene sentido para ellos.
         // Excepción: los cafés del tablero (con grupo, ver GrupoCafe) SÍ entran. Su stock baja al tocar un
         // hueco en la pantalla Café, pero aquí se puede comprobar contra lo que hay de verdad y, sobre todo,
         // sin ellos no habría forma de incluirlos en el pedido a su proveedor.
