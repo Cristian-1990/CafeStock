@@ -14,7 +14,7 @@ Sin excepciones para errores de negocio — todo pasa por Result<T, DomainError>
 
 ## Reglas de dominio que NO se rompen
 - Nunca comparar por texto para lógica de negocio (ej. `Nombre == "Alcampo"`) — usar un campo booleano/enum explícito (ver EsSupermercadoGenerico como ejemplo ya aplicado).
-- Los precios reales de cada compra viven en LineaCompra.PrecioUnitario (histórico), NO en Producto.PrecioUnitario (que es un precio de referencia fijo, editable a mano, sin relación con el histórico). No confundir ni mezclar los dos.
+- Los precios reales de cada compra viven en LineaCompra.PrecioUnitario (histórico), NO en Producto.PrecioUnitario (precio de referencia). El de referencia se puede editar a mano y, además, al registrar o recepcionar una compra se actualiza solo con el último precio pagado (CompraService.SincronizarPreciosReferenciaAsync); decidido así a propósito el 2026-12-21. Para saber qué se pagó en cada compra, usar siempre el histórico, nunca el de referencia.
 - Relaciones FK opcionales necesitan DeleteBehavior.SetNull explícito en Fluent API.
 - Enums guardados como int en SQLite: valores nuevos siempre al final, nunca insertados en medio.
 - Al añadir un campo nuevo a una entidad: revisar TANTO CreateAsync COMO UpdateAsync — UpdateAsync a veces actualiza campo a campo a mano y es fácil olvidar uno (ya ha pasado más de una vez).
