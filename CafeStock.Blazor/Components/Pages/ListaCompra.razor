@@ -74,15 +74,15 @@ else
                 </MudText>
                 @if (grupo.Productos.Count > 0)
                 {
-                    @* Crema #F4F1EA (el que eligió el dueño) para resaltar el contador y la flecha; el borde fino
+                    @* Crema (--bg-resalte, el que eligió el dueño) para resaltar el contador y la flecha; el borde fino
                        evita que se pierdan sobre el fondo de la tarjeta. *@
                     <MudChip T="string" Size="Size.Small" Variant="Variant.Filled"
-                             Style="background-color:#F4F1EA; color:var(--color-dark); font-weight:600; border:1px solid rgba(var(--rgb-borde),0.45);">
+                             Style="background-color:var(--bg-resalte); color:var(--color-dark); font-weight:600; border:1px solid rgba(var(--rgb-borde),0.45);">
                         @grupo.Productos.Count producto@(grupo.Productos.Count == 1 ? "" : "s")
                     </MudChip>
                 }
                 <div class="d-flex align-center justify-center"
-                     style="width:36px; height:36px; flex-shrink:0; border-radius:50%; background-color:#F4F1EA; border:1px solid rgba(var(--rgb-borde),0.45);">
+                     style="width:36px; height:36px; flex-shrink:0; border-radius:50%; background-color:var(--bg-resalte); border:1px solid rgba(var(--rgb-borde),0.45);">
                     <MudIcon Icon="@(abierto ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)"
                              Style="color:var(--color-dark);"/>
                 </div>
@@ -93,7 +93,7 @@ else
 
             @if (!grupo.Productos.Any())
             {
-                <MudText Typo="Typo.body2" Style="color:#8D7B6E;">
+                <MudText Typo="Typo.body2" Style="color:var(--texto-tenue);">
                     Nada pendiente de reponer de @nombreProveedor hoy.
                 </MudText>
             }

@@ -265,7 +265,7 @@ else
                             }
                             else
                             {
-                                <MudText Style="color:#9E9E9E;">—</MudText>
+                                <MudText Style="color:var(--texto-vacio);">—</MudText>
                             }
                         </MudTd>
                     </RowTemplate>
@@ -514,7 +514,7 @@ else
                         <MudTd DataLabel="Indicador">
                             @if (context.TotalCompras == 0)
                             {
-                                <MudText Style="color:#9E9E9E;">Sin compras registradas</MudText>
+                                <MudText Style="color:var(--texto-vacio);">Sin compras registradas</MudText>
                             }
                             else if (context.Desviacion)
                             {

@@ -458,6 +458,12 @@ h1:focus {
     --boton-destacado: #6D4C41;
     --boton-destacado-hover: #5A3A2E;
     --boton-pedido: #A8481F;
+    --bg-resalte: #F4F1EA;
+    --texto-tenue: #8D7B6E;
+    --texto-vacio: #9E9E9E;      /* "Sin descripción", "—" */
+    --texto-sobre-dorado: #FFFFFF;
+    --rgb-dorado: 193, 120, 23;       /* --accent-gold, para usarlo con transparencia */
+    --rgb-terracota: 168, 72, 31;     /* --accent-terracota, ídem */
     --bg-panel: #F5F0EB;
     --color-bad: #993C1D;
     --color-bad-strong: #7A2410;
@@ -500,6 +506,10 @@ h1:focus {
     --boton-destacado: #4A4A4A;
     --boton-destacado-hover: #2A2A2A;
     --boton-pedido: #4A4A4A;
+    --texto-tenue: #4A4A4A;
+    --texto-sobre-dorado: #111111;
+    --rgb-dorado: 224, 188, 79;
+    --rgb-terracota: 17, 17, 17;
     --color-bad: #A32D2D;
     --color-bad-strong: #791F1F;
     --color-good: #2F6B1F;

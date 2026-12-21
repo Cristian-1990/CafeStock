@@ -77,10 +77,10 @@ else
 
     <MudTable Items="_factura.Lineas" Hover="true" Striped="true" Elevation="2">
         <HeaderContent>
-            <MudTh Style="background-color:var(--color-primary); color:#FFFFFF;">Producto</MudTh>
-            <MudTh Style="background-color:var(--color-primary); color:#FFFFFF;">Cantidad</MudTh>
-            <MudTh Style="background-color:var(--color-primary); color:#FFFFFF;">Precio unitario</MudTh>
-            <MudTh Style="background-color:var(--color-primary); color:#FFFFFF;">Subtotal</MudTh>
+            <MudTh Style="background-color:var(--color-primary); color:var(--mud-palette-primary-text);">Producto</MudTh>
+            <MudTh Style="background-color:var(--color-primary); color:var(--mud-palette-primary-text);">Cantidad</MudTh>
+            <MudTh Style="background-color:var(--color-primary); color:var(--mud-palette-primary-text);">Precio unitario</MudTh>
+            <MudTh Style="background-color:var(--color-primary); color:var(--mud-palette-primary-text);">Subtotal</MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Producto">@(context.ProductoNombre ?? $"Producto #{context.ProductoId}")</MudTd>
