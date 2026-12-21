@@ -33,7 +33,7 @@ public class TemaSettingsServiceTest
     [TestCase(null)]
     [TestCase("")]
     [TestCase("tema-que-ya-no-existe")]
-    [TestCase("BLANCONEGRO")]
+    [TestCase("CAFETAL")]
     public async Task InitializeAsync_TemaGuardadoQueNoExiste_PoneCafe(string? guardado)
     {
         var servicio = new TemaSettingsService(new NavegadorFalso(guardado));
@@ -65,11 +65,11 @@ public class TemaSettingsServiceTest
         string? avisado = null;
         servicio.TemaCambiado += id => avisado = id;
 
-        await servicio.SetAsync(TemaCafeStock.IdBlancoNegro);
+        await servicio.SetAsync(TemaCafeStock.IdCafetal);
 
-        navegador.Guardado.Should().Be(TemaCafeStock.IdBlancoNegro);
-        navegador.DataTema.Should().Be(TemaCafeStock.IdBlancoNegro);
-        avisado.Should().Be(TemaCafeStock.IdBlancoNegro);
+        navegador.Guardado.Should().Be(TemaCafeStock.IdCafetal);
+        navegador.DataTema.Should().Be(TemaCafeStock.IdCafetal);
+        avisado.Should().Be(TemaCafeStock.IdCafetal);
     }
 
     [Test]

@@ -15,6 +15,7 @@ public static class TemaCafeStock
 {
     public const string IdCafe = "cafe";
     public const string IdBlancoNegro = "blanconegro";
+    public const string IdCafetal = "cafetal";
 
     public static readonly MudTheme Tema = new()
     {
@@ -58,11 +59,36 @@ public static class TemaCafeStock
         }
     };
 
+    /// <summary>Cafetal: el origen del café. Verde hoja de la planta y rojo de la cereza madura.</summary>
+    public static readonly MudTheme TemaCafetal = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#17452F",
+            Secondary = "#47604F",
+            AppbarBackground = "#17452F",
+            AppbarText = "#F8FBF3",
+            Background = "#E4EEDC",
+            Surface = "#F8FBF3",
+            DrawerBackground = "#F8FBF3",
+            DrawerText = "#17452F",
+            DrawerIcon = "#47604F",
+            TextPrimary = "#1B2A20",
+            TextSecondary = "#47604F",
+            Error = "#A3261B",
+            Dark = "#17452F",
+            ActionDefault = "#47604F",
+            LinesDefault = "#C5D6BA",
+            TableLines = "#C5D6BA"
+        }
+    };
+
     /// <summary>Los temas del selector, en el orden en que se muestran. El primero es el de por defecto.</summary>
     public static readonly IReadOnlyList<TemaVisual> Todos =
     [
         new(IdCafe, "Café", Tema, false, ["#F5EFE6", "#3E2723", "#A8481F"]),
         new(IdBlancoNegro, "Blanco y negro", TemaBlancoNegro, false, ["#FFFFFF", "#111111", "#E0BC4F"]),
+        new(IdCafetal, "Cafetal", TemaCafetal, false, ["#E4EEDC", "#17452F", "#B01638"]),
     ];
 
     /// <summary>El tema con ese id; si no existe (valor viejo, vacío o manipulado), el Café.</summary>

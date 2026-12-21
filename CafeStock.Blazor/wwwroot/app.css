@@ -515,8 +515,8 @@ h1:focus {
     --mud-typography-default-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
 }
 
-:root[data-tema="blanconegro"] body,
-:root[data-tema="blanconegro"] .mud-typography {
+:root:is([data-tema="blanconegro"], [data-tema="cafetal"]) body,
+:root:is([data-tema="blanconegro"], [data-tema="cafetal"]) .mud-typography {
     font-family: var(--font-body);
 }
 
@@ -526,6 +526,77 @@ h1:focus {
 :root[data-tema="blanconegro"] h3,
 :root[data-tema="blanconegro"] h4 {
     letter-spacing: -0.01em;
+}
+
+/* =====================================================================
+   TEMA "CAFETAL" — el origen del café: verde hoja de la planta y rojo de la cereza madura.
+   Títulos en Young Serif y texto en Nunito Sans, servidas por la app (wwwroot/fonts, licencia OFL;
+   solo el juego latino, que incluye tildes, ñ, ¿, ¡ y €). Contraste medido sobre --bg-page,
+   --bg-sunken, --bg-surface y --bg-panel: todos los textos >= 4,5:1 (el más justo, --color-good
+   sobre --bg-sunken: 4,8:1); los textos sobre la banda verde, >= 6:1.
+   ===================================================================== */
+@font-face {
+    font-family: 'Young Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/young-serif.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Nunito Sans';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('fonts/nunito-sans.woff2') format('woff2');
+}
+
+:root[data-tema="cafetal"] {
+    --bg-page: #E4EEDC;
+    --bg-sunken: #D3E2C8;
+    --bg-surface: #F8FBF3;
+    --bg-panel: #E9F2E1;
+    --bg-espresso: #17452F;
+    --bg-espresso-soft: #1F5839;
+
+    --text-primary: #1B2A20;
+    --text-espresso: #17452F;
+    --text-muted: #47604F;
+    --text-on-dark: #F8FBF3;
+
+    --accent-terracota: #B01638;
+    --accent-terracota-soft: #F8D3D6;
+    --accent-gold: #D8455C;
+
+    --color-primary: #17452F;
+    --color-dark: #17452F;
+    --boton-destacado: #17452F;
+    --boton-destacado-hover: #1F5839;
+    --boton-pedido: #B01638;
+    --color-bad: #A3261B;
+    --color-bad-strong: #7A1C14;
+    --color-good: #2A6A2C;
+    --texto-suave-sobre-oscuro: #D2E6D2;
+    --acento-sobre-oscuro: #FFB3B8;
+    --foto-1: #E9F2E1;
+    --foto-2: #D3E2C8;
+    --rgb-borde: 23, 69, 47;
+    --rgb-sombra: 20, 50, 34;
+
+    /* Tokens con valor por defecto en su sitio (ver la regla que los usa). */
+    --banda-brillo: rgba(176, 22, 56, 0.28);
+    --nav-activo: #8A0F2A;
+
+    --font-body: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+    --mud-typography-default-family: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Young Serif solo tiene un grosor: se usa tal cual, sin negrita imitada por el navegador. Cifras de
+   altura igual a las mayúsculas, que se leen mejor en precios y cantidades. */
+:root[data-tema="cafetal"] body {
+    font-synthesis-weight: none;
+    font-feature-settings: "lnum" 1;
 }
 
 /* Botones y píldoras rellenos del color principal: en blanco y negro, gris oscuro (--boton-destacado)
@@ -681,7 +752,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
 /* Sección activa: fondo terracota suave y texto terracota oscuro (no solo color: también negrita). */
 .mud-drawer .mud-nav-link.active {
     font-weight: 700;
-    color: #7A2E12;
+    color: var(--nav-activo, #7A2E12);
     background-color: var(--accent-terracota-soft);
 }
 
