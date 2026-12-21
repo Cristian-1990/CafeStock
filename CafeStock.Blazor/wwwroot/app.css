@@ -617,6 +617,13 @@ h1:focus {
     font-feature-settings: "lnum" 1;
 }
 
+/* Young Serif es más ancha que Georgia: en móvil el nombre de la cabecera se cortaba ("CafeSt…"). */
+@media (max-width: 599.98px) {
+    :root[data-tema="cafetal"] .mud-appbar .mud-typography-h5 {
+        font-size: 1.25rem;
+    }
+}
+
 /* Botones y píldoras rellenos del color principal: en blanco y negro, gris oscuro (--boton-destacado)
    en vez de negro puro, que resultaba demasiado duro en toda la app. El tema café no cambia.
    Se cambian las variables y no el fondo para que MudBlazor siga decidiendo cuándo oscurecer (ratón, foco, pulsación). */
