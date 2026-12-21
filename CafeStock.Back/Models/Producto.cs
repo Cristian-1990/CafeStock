@@ -65,6 +65,24 @@ public record Producto
     public bool VieneEnPack => UnidadesPorPack is > 1;
 
     /// <summary>
+    /// CantidadAComprar escrita para el proveedor. Si viene en pack dice si se piden packs o unidades
+    /// ("2 packs (6 unidades)"); si no salen packs justos no se redondea, porque cambiaría el pedido.
+    /// </summary>
+    public string CantidadAComprarTexto
+    {
+        get
+        {
+            if (!VieneEnPack) return CantidadAComprar.ToString();
+
+            var unidades = $"{CantidadAComprar:0.##} {(CantidadAComprar == 1 ? "unidad" : "unidades")}";
+            var packs = CantidadAComprar / UnidadesPorPack!.Value;
+            return packs >= 1 && packs == Math.Truncate(packs)
+                ? $"{packs:0} {(packs == 1 ? "pack" : "packs")} ({unidades})"
+                : $"{unidades} (viene en packs de {UnidadesPorPack})";
+        }
+    }
+
+    /// <summary>
     /// Pasillo del supermercado donde se encuentra este producto (solo tiene sentido para
     /// proveedores con Proveedor.EsSupermercadoGenerico activo, p.ej. Alcampo) — se usa
     /// ÚNICAMENTE para ordenar la lista de la compra siguiendo el recorrido físico de la
