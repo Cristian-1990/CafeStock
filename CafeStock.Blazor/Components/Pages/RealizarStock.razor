@@ -245,7 +245,7 @@ else
             <MudButton Variant="Variant.Filled"
                        Size="Size.Large"
                        StartIcon="@Icons.Material.Filled.Storefront"
-                       Style="@($"pointer-events:auto; box-shadow:0 6px 20px rgba(var(--rgb-sombra),0.35); {(PuedeGenerarPedido ? "background-color:var(--accent-terracota); color:#fff;" : "background-color:#EDE4D6; color:#8D7B6E;")}")"
+                       Style="@($"pointer-events:auto; box-shadow:0 6px 20px rgba(var(--rgb-sombra),0.35); {(PuedeGenerarPedido ? "background-color:var(--boton-pedido); color:#fff;" : "background-color:#EDE4D6; color:#8D7B6E;")}")"
                        Disabled="@(!PuedeGenerarPedido)"
                        OnClick="GenerarPedidoAsync">
                 @(_generandoPedido ? "Generando..." : $"Generar pedido ({_productosAPedir.Count})")
@@ -253,7 +253,7 @@ else
             <MudButton Variant="Variant.Filled"
                        Size="Size.Large"
                        StartIcon="@Icons.Material.Filled.DoneAll"
-                       Style="@($"pointer-events:auto; box-shadow:0 6px 20px rgba(var(--rgb-sombra),0.35); {(_pendientesEnGrupo > 0 ? "background-color:var(--color-primary); color:#fff;" : "background-color:#EDE4D6; color:#8D7B6E;")}")"
+                       Style="@($"pointer-events:auto; box-shadow:0 6px 20px rgba(var(--rgb-sombra),0.35); {(_pendientesEnGrupo > 0 ? "background-color:var(--boton-destacado); color:#fff;" : "background-color:#EDE4D6; color:#8D7B6E;")}")"
                        Disabled="@(_pendientesEnGrupo == 0 || _guardandoTodo)"
                        OnClick="GuardarTodoAsync">
                 @(_pendientesEnGrupo > 0 ? $"Actualizar todo ({_pendientesEnGrupo})" : "Todo actualizado")

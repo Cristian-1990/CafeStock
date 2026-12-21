@@ -204,7 +204,7 @@ public class PdfService
                                     FilaContainer()
                                         .Text(text =>
                                         {
-                                            var span = text.Span($"{producto.Nombre} — {producto.CantidadAComprar}")
+                                            var span = text.Span($"{producto.Nombre} — {producto.CantidadAComprarTexto}")
                                                 .FontSize(12).FontColor("#2C2C2A");
                                             if (producto.EsFrontalPasillo) span.Underline();
                                         });

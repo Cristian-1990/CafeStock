@@ -143,7 +143,7 @@ public class DatabaseInitializerTest
         // Act: se aplica la migración nueva y se intenta borrar el producto saltándose el repositorio
         await DatabaseInitializer.EnsureInitializedAsync(_connectionString);
         await using var context = new AppDbContext(_connectionString);
-        var borrar = () => context.Database.ExecuteSqlRawAsync($"DELETE FROM Productos WHERE Id = {productoId}");
+        var borrar = () => context.Database.ExecuteSqlAsync($"DELETE FROM Productos WHERE Id = {productoId}");
 
         // Assert: la tabla reconstruida conserva la línea y la base de datos impide el borrado
         (await context.LineasCompra.CountAsync()).Should().Be(1);
