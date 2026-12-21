@@ -76,6 +76,9 @@ public static class TemaCafeStock
             TextPrimary = "#1B2A20",
             TextSecondary = "#47604F",
             Error = "#A3261B",
+            // Azul y ámbar más oscuros que los de MudBlazor: el texto de los avisos llega a 4,5:1 sobre su fondo.
+            Info = "#1B5E95",
+            Warning = "#8F5600",
             Dark = "#17452F",
             ActionDefault = "#47604F",
             LinesDefault = "#C5D6BA",

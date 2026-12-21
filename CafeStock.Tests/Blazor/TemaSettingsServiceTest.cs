@@ -105,6 +105,39 @@ public class TemaSettingsServiceTest
             css.Should().MatchRegex($@":root\[data-tema=""{Regex.Escape(tema.Id)}""\]\s*\{{", $"el tema {tema.Nombre} necesita sus variables");
     }
 
+    /// <summary>
+    /// Los temas que copian en app.css colores de MudBlazor (para no parpadear antes de conectarse Blazor) tienen
+    /// que copiarlos bien: cada --mud-palette-x del bloque es igual a la propiedad X de su paleta en TemaCafeStock.
+    /// </summary>
+    [Test]
+    public void AppCss_LosColoresDeMudBlazorCopiadosCoincidenConLaPaleta()
+    {
+        var css = File.ReadAllText(RutaAppCss());
+        var comprobados = 0;
+
+        foreach (var tema in TemaCafeStock.Todos.Skip(1))
+        {
+            var bloque = Regex.Match(css, $@":root\[data-tema=""{Regex.Escape(tema.Id)}""\]\s*\{{(?<cuerpo>[^}}]*)\}}").Groups["cuerpo"].Value;
+            object paleta = tema.Oscuro ? tema.Mud.PaletteDark : tema.Mud.PaletteLight;
+
+            foreach (Match m in Regex.Matches(bloque, @"--mud-palette-(?<nombre>[a-z-]+):\s*(?<valor>[^;]+);"))
+            {
+                var nombre = string.Concat(m.Groups["nombre"].Value.Split('-').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
+                var propiedad = paleta.GetType().GetProperty(nombre)
+                                ?? paleta.GetType().GetProperty(nombre.Replace("Text", "ContrastText"));
+                propiedad.Should().NotBeNull($"--mud-palette-{m.Groups["nombre"].Value} del tema {tema.Nombre} no es un color de la paleta");
+
+                var esperado = (MudBlazor.Utilities.MudColor)propiedad!.GetValue(paleta)!;
+                var copiado = new MudBlazor.Utilities.MudColor(m.Groups["valor"].Value.Trim());
+                (copiado.R, copiado.G, copiado.B, copiado.A).Should().Be((esperado.R, esperado.G, esperado.B, esperado.A),
+                    $"--mud-palette-{m.Groups["nombre"].Value} del tema {tema.Nombre} tiene que ser igual que en TemaCafeStock");
+                comprobados++;
+            }
+        }
+
+        comprobados.Should().BePositive();
+    }
+
     private static string RutaAppCss()
     {
         for (var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); dir is not null; dir = dir.Parent)

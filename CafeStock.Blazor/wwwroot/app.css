@@ -590,6 +590,23 @@ h1:focus {
     --font-body: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
     --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
     --mud-typography-default-family: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
+
+    /* Los colores básicos de MudBlazor, los mismos que TemaCafeStock.TemaCafetal (lo comprueba un test).
+       Antes de conectarse Blazor la página llega con la paleta del Café; estos ganan desde el primer instante. */
+    --mud-palette-primary: #17452F;
+    --mud-palette-secondary: #47604F;
+    --mud-palette-appbar-background: #17452F;
+    --mud-palette-appbar-text: #F8FBF3;
+    --mud-palette-background: #E4EEDC;
+    --mud-palette-surface: #F8FBF3;
+    --mud-palette-drawer-background: #F8FBF3;
+    --mud-palette-drawer-text: #17452F;
+    --mud-palette-drawer-icon: #47604F;
+    --mud-palette-text-primary: #1B2A20;
+    --mud-palette-text-secondary: #47604F;
+    --mud-palette-action-default: #47604F;
+    --mud-palette-lines-default: #C5D6BA;
+    --mud-palette-table-lines: #C5D6BA;
 }
 
 /* Young Serif solo tiene un grosor: se usa tal cual, sin negrita imitada por el navegador. Cifras de
