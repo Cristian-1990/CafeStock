@@ -457,6 +457,7 @@ h1:focus {
        principal; en blanco y negro, gris oscuro en vez de negro, que resultaba demasiado duro. */
     --boton-destacado: #6D4C41;
     --boton-destacado-hover: #5A3A2E;
+    --boton-pedido: #A8481F;
     --bg-panel: #F5F0EB;
     --color-bad: #993C1D;
     --color-bad-strong: #7A2410;
@@ -498,6 +499,7 @@ h1:focus {
     --color-dark: #111111;
     --boton-destacado: #4A4A4A;
     --boton-destacado-hover: #2A2A2A;
+    --boton-pedido: #4A4A4A;
     --color-bad: #A32D2D;
     --color-bad-strong: #791F1F;
     --color-good: #2F6B1F;
