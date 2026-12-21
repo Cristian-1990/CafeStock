@@ -1,0 +1,40 @@
+.contador {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.contador-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--rgb-borde), 0.45);
+    background: var(--bg-surface);
+    color: var(--text-espresso);
+    cursor: pointer;
+    transition: background-color 120ms ease-out, transform 120ms ease-out;
+}
+
+.contador-boton:hover {
+    border-color: var(--color-primary);
+}
+
+.contador-boton:active {
+    transform: scale(0.94);
+    background: rgba(var(--rgb-borde), 0.12);
+}
+
+::deep .contador-campo {
+    width: 84px;
+    flex: none;
+}
+
+::deep .contador-campo input {
+    text-align: center;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+}

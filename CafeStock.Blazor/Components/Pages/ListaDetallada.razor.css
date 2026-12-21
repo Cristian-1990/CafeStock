@@ -1,4 +1,4 @@
-/* =====================================================================
+﻿/* =====================================================================
    CATÁLOGO DE PRODUCTOS — tarjetas con foto, etiqueta de proveedor y medidor de stock.
    Todo lo de color sale de las variables globales de app.css.
    ===================================================================== */
@@ -66,13 +66,65 @@
     margin-bottom: 24px;
 }
 
-.catalogo-filtros ::deep .mud-chip {
-    min-height: 40px;
-    margin: 0;
-    padding: 0 18px;
+/* Botón del desplegable de proveedores: con la forma de las píldoras de "Ordenar". */
+.filtro-proveedores {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--touch-min);
+    padding: 0 12px 0 18px;
+    border: 1px solid rgba(var(--rgb-borde), 0.35);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-espresso);
+    font: inherit;
     font-size: 0.95rem;
     font-weight: 500;
-    border-radius: var(--radius-pill);
+    cursor: pointer;
+}
+
+.filtro-proveedores:hover {
+    border-color: rgba(var(--rgb-borde), 0.6);
+    background-color: rgba(var(--rgb-borde), 0.06);
+}
+
+.filtro-proveedores:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Con un proveedor elegido: relleno, para que se vea que la lista está filtrada. */
+.filtro-proveedores--activo,
+.filtro-proveedores--activo:hover {
+    border-color: transparent;
+    background-color: var(--color-primary);
+    color: var(--text-on-dark);
+}
+
+/* Opciones del desplegable (el menú se pinta fuera de la página, por eso ::deep desde el contenedor
+   no llega: estas clases van en el contenido del propio MudMenuItem). */
+.opcion-proveedor {
+    display: inline-flex;
+    align-items: center;
+}
+
+.opcion-proveedor--elegida {
+    font-weight: 700;
+}
+
+.punto-proveedor {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
+    border-radius: 50%;
+}
+
+.cuenta-proveedor {
+    margin-left: 6px;
+    color: var(--text-muted);
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Rejilla y tarjeta ---------- */

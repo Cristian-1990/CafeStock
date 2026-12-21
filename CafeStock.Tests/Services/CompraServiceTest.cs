@@ -1,4 +1,5 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
+using CafeStock.Back.Errors.Compras;
 using CafeStock.Back.Errors.Productos;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.Compras.Base;
@@ -33,6 +34,62 @@ public class CompraServiceTest
         Fecha = DateTime.Now,
         Lineas = [new LineaCompra { ProductoId = productoId, Cantidad = 2, PrecioUnitario = precioUnitario }]
     };
+
+    [Test]
+    public async Task RecepcionarAsync_CompraValida_LaRegistraEnElRepositorioYSincronizaElPrecio()
+    {
+        // Arrange
+        var compra = CompraConLinea(productoId: 1, precioUnitario: 4.5m);
+        _repositoryMock
+            .Setup(r => r.RecepcionarAsync(compra))
+            .ReturnsAsync(Result.Success<Compra, DomainError>(compra));
+        _productoServiceMock
+            .Setup(s => s.GetByIdAsync(1))
+            .ReturnsAsync(Result.Success<Producto, DomainError>(new Producto { Id = 1, Nombre = "Café", PrecioUnitario = 4.0m }));
+        _productoServiceMock
+            .Setup(s => s.ActualizarPrecioUnitarioAsync(1, 4.5m))
+            .ReturnsAsync(Result.Success<Producto, DomainError>(new Producto { Id = 1, Nombre = "Café", PrecioUnitario = 4.5m }));
+
+        // Act
+        var resultado = await _service.RecepcionarAsync(compra);
+
+        // Assert
+        resultado.IsSuccess.Should().BeTrue();
+        _repositoryMock.Verify(r => r.RecepcionarAsync(compra), Times.Once);
+        _repositoryMock.Verify(r => r.CreateAsync(It.IsAny<Compra>()), Times.Never);
+        _productoServiceMock.Verify(s => s.ActualizarPrecioUnitarioAsync(1, 4.5m), Times.Once);
+    }
+
+    [Test]
+    public async Task RecepcionarAsync_CompraInvalida_NoLlegaAlRepositorio()
+    {
+        // Arrange: línea sin precio
+        var compra = CompraConLinea(productoId: 1, precioUnitario: 0m);
+
+        // Act
+        var resultado = await _service.RecepcionarAsync(compra);
+
+        // Assert
+        resultado.IsFailure.Should().BeTrue();
+        _repositoryMock.Verify(r => r.RecepcionarAsync(It.IsAny<Compra>()), Times.Never);
+    }
+
+    [Test]
+    public async Task RecepcionarAsync_FallaElRepositorio_DevuelveElErrorSinTocarPrecios()
+    {
+        // Arrange
+        var compra = CompraConLinea(productoId: 1, precioUnitario: 4.5m);
+        _repositoryMock
+            .Setup(r => r.RecepcionarAsync(compra))
+            .ReturnsAsync(Result.Failure<Compra, DomainError>(CompraErrors.ProductoNoEncontrado(1)));
+
+        // Act
+        var resultado = await _service.RecepcionarAsync(compra);
+
+        // Assert
+        resultado.IsFailure.Should().BeTrue();
+        _productoServiceMock.Verify(s => s.ActualizarPrecioUnitarioAsync(It.IsAny<int>(), It.IsAny<decimal>()), Times.Never);
+    }
 
     [Test]
     public async Task CreateAsync_PrecioLineaDistintoDelPrecioDeReferencia_ActualizaElPrecioDelProducto()

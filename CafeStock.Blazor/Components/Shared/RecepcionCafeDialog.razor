@@ -43,9 +43,9 @@
                     <MudDatePicker @bind-Date="fila.Tueste" Label="Fecha de tueste" Variant="Variant.Outlined" Margin="Margin.Dense"
                                    MaxDate="DateTime.Today" Editable="true" Clearable="true"/>
                     <div class="recepcion-fila-botones">
-                        <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" Size="Size.Small" Title="Duplicar este paquete" aria-label="Duplicar este paquete"
+                        <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" Size="Size.Small" title="Duplicar este paquete" aria-label="Duplicar este paquete"
                                        OnClick="@(() => Duplicar(fila))"/>
-                        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Title="Quitar este paquete" aria-label="Quitar este paquete"
+                        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" title="Quitar este paquete" aria-label="Quitar este paquete"
                                        OnClick="@(() => _filas.Remove(fila))"/>
                     </div>
                 </div>

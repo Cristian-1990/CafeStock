@@ -1,0 +1,35 @@
+@* Campo de cantidad con botones grandes de restar y sumar 1, pensados para el dedo (44 px como mínimo)
+   en vez de las flechitas del campo numérico. Admite escribir decimales (0,5 de un paquete abierto); los
+   botones suman o restan de uno en uno y nunca bajan de 0. Se enlaza con Value/ValueChanged. *@
+<div class="contador">
+    <button type="button" class="contador-boton" aria-label="@($"Restar 1 a {Nombre}")" @onclick="RestarAsync">
+        <MudIcon Icon="@Icons.Material.Filled.Remove" Size="Size.Small"/>
+    </button>
+    <MudNumericField T="decimal"
+                     Value="Value"
+                     ValueChanged="CambiarAsync"
+                     Min="0"
+                     Format="0.##"
+                     HideSpinButtons="true"
+                     Variant="Variant.Outlined"
+                     Margin="Margin.Dense"
+                     aria-label="@($"Cantidad de {Nombre}")"
+                     Class="contador-campo"/>
+    <button type="button" class="contador-boton" aria-label="@($"Sumar 1 a {Nombre}")" @onclick="SumarAsync">
+        <MudIcon Icon="@Icons.Material.Filled.Add" Size="Size.Small"/>
+    </button>
+</div>
+
+@code {
+    [Parameter] public decimal Value { get; set; }
+    [Parameter] public EventCallback<decimal> ValueChanged { get; set; }
+
+    /// <summary>Nombre del producto, para que el lector de pantalla diga qué se suma o se resta.</summary>
+    [Parameter, EditorRequired] public string Nombre { get; set; } = string.Empty;
+
+    private Task SumarAsync() => CambiarAsync(Value + 1);
+
+    private Task RestarAsync() => CambiarAsync(Math.Max(0, Value - 1));
+
+    private Task CambiarAsync(decimal valor) => ValueChanged.InvokeAsync(Math.Max(0, valor));
+}

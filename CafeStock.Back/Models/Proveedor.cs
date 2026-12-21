@@ -1,4 +1,4 @@
-namespace CafeStock.Back.Models;
+﻿namespace CafeStock.Back.Models;
 /// <summary>
 /// Proveedor de productos. De momento solo nombre; se ampliará con datos de contacto
 /// cuando se decidan (v2 - listas agrupadas por proveedor).
@@ -12,6 +12,18 @@ public record Proveedor
     public string PersonaContacto { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string DiaReparto { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Días en que se hace el stock de este proveedor y se le pide. Con los días de reparto, decide qué
+    /// aparece en "Hoy toca". Ninguno: no se sabe, y "Hoy toca" usa el día anterior a cada reparto.
+    /// </summary>
+    public DiasSemana DiasPedido { get; set; } = DiasSemana.Ninguno;
+
+    /// <summary>
+    /// Días en que el proveedor reparte, como campo explícito (DiaReparto sigue siendo la nota libre que
+    /// se enseña en su ficha, con la hora o lo que haga falta). Ninguno: no se sabe.
+    /// </summary>
+    public DiasSemana DiasReparto { get; set; } = DiasSemana.Ninguno;
     public string Notas { get; set; } = string.Empty;
     public string Direccion { get; set; } = string.Empty;
     public string NifCif { get; set; } = string.Empty;

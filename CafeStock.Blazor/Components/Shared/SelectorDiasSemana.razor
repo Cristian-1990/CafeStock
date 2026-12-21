@@ -1,0 +1,35 @@
+@* Elige días de la semana (se pueden marcar varios). Un botón por día, de lunes a domingo, con
+   aria-pressed para lectores de pantalla. Se enlaza con @bind-Value a un DiasSemana. *@
+<fieldset class="dias">
+    <legend class="dias-titulo">@Titulo</legend>
+    <div class="dias-botones">
+        @foreach (var dia in DiasSemanaExtensions.Semana)
+        {
+            var marcado = (Value & dia) != 0;
+            <button type="button"
+                    class="@(marcado ? "dia dia--marcado" : "dia")"
+                    aria-pressed="@(marcado ? "true" : "false")"
+                    aria-label="@dia.Nombre()"
+                    title="@dia.Nombre()"
+                    @onclick="() => AlternarAsync(dia)">
+                @Inicial(dia)
+            </button>
+        }
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Ayuda))
+    {
+        <p class="dias-ayuda">@Ayuda</p>
+    }
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = string.Empty;
+    [Parameter] public string? Ayuda { get; set; }
+    [Parameter] public DiasSemana Value { get; set; }
+    [Parameter] public EventCallback<DiasSemana> ValueChanged { get; set; }
+
+    private Task AlternarAsync(DiasSemana dia) => ValueChanged.InvokeAsync(Value ^ dia);
+
+    // Iniciales de calendario español: el miércoles es X para no confundirlo con el martes.
+    private static string Inicial(DiasSemana dia) => dia == DiasSemana.Miercoles ? "X" : dia.Nombre()[..1];
+}

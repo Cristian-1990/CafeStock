@@ -1,4 +1,4 @@
-using CafeStock.Back.Auth;
+﻿using CafeStock.Back.Auth;
 using CafeStock.Back.Entity;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.Compras.Base;
@@ -17,6 +17,7 @@ using CafeStock.Back.Repositories.HojasCafe.Base;
 using CafeStock.Back.Repositories.HojasCafe.EfCore;
 using CafeStock.Back.Repositories.StocksRealizados.Base;
 using CafeStock.Back.Repositories.StocksRealizados.EfCore;
+using CafeStock.Back.Services.Agenda;
 using CafeStock.Back.Services.Compras;
 using CafeStock.Back.Services.Facturas;
 using CafeStock.Back.Services.Informes;
@@ -76,6 +77,7 @@ public static class BackServiceCollectionExtensions
         services.AddScoped<ISnapshotInventarioService, SnapshotInventarioService>();
         services.AddScoped<IStockRealizadoService, StockRealizadoService>();
         services.AddScoped<IHojaCafeService, HojaCafeService>();
+        services.AddScoped<IAgendaService, AgendaService>();
 
         // Cálculos de los informes: puros (sin base de datos); "hoy" sale del reloj inyectado.
         services.TryAddSingleton(TimeProvider.System);

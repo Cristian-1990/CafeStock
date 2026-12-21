@@ -1,4 +1,4 @@
-@page "/proveedores/nuevo"
+﻿@page "/proveedores/nuevo"
 @page "/proveedores/editar/{Id:int}"
 @attribute [Authorize(Policy = Politicas.Encargado)]
 @inject IProveedorService ProveedorService
@@ -65,9 +65,18 @@
                   Variant="Variant.Outlined"
                   Class="mb-4"/>
 
+    @* Días de pedido y de reparto: deciden qué aparece en Hoy toca. El texto de debajo es solo una nota
+       libre para la ficha (la hora, observaciones); la app no lo lee para decidir nada. *@
+    <SelectorDiasSemana Titulo="Días de pedido (cuándo se hace su stock)"
+                        Ayuda="Si no marcas ninguno, Hoy toca usa la víspera de cada reparto."
+                        @bind-Value="_diasPedido"/>
+
+    <SelectorDiasSemana Titulo="Días de reparto"
+                        @bind-Value="_diasReparto"/>
+
     <MudTextField @bind-Value="_diaReparto"
-                  Label="Día de reparto"
-                  Placeholder="p.ej. Martes y viernes"
+                  Label="Nota de reparto"
+                  Placeholder="p.ej. Martes y viernes, a las 9:00"
                   Variant="Variant.Outlined"
                   Class="mb-4"/>
 
@@ -131,6 +140,8 @@
     private string _personaContacto = string.Empty;
     private string _email = string.Empty;
     private string _diaReparto = string.Empty;
+    private DiasSemana _diasPedido;
+    private DiasSemana _diasReparto;
     private string _direccion = string.Empty;
     private string _notas = string.Empty;
     private bool _esSupermercadoGenerico;
@@ -163,6 +174,8 @@
                 _personaContacto = resultado.Value.PersonaContacto;
                 _email = resultado.Value.Email;
                 _diaReparto = resultado.Value.DiaReparto;
+                _diasPedido = resultado.Value.DiasPedido;
+                _diasReparto = resultado.Value.DiasReparto;
                 _direccion = resultado.Value.Direccion;
                 _notas = resultado.Value.Notas;
                 _esSupermercadoGenerico = resultado.Value.EsSupermercadoGenerico;
@@ -189,6 +202,8 @@
             PersonaContacto = _personaContacto,
             Email = _email,
             DiaReparto = _diaReparto,
+            DiasPedido = _diasPedido,
+            DiasReparto = _diasReparto,
             Direccion = _direccion,
             Notas = _notas,
             EsSupermercadoGenerico = _esSupermercadoGenerico,

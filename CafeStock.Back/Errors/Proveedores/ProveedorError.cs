@@ -1,4 +1,4 @@
-using CafeStock.Back.Errors.Common;
+﻿using CafeStock.Back.Errors.Common;
 
 namespace CafeStock.Back.Errors.Proveedores;
 
@@ -11,7 +11,7 @@ public abstract record ProveedorError(string Message) : DomainError(Message)
         : ProveedorError($"Errores de validacion:{Environment.NewLine}• {string.Join($"{Environment.NewLine}•", Errors)}");
 
     public sealed record DatabaseError(string Details)
-        : ProveedorError($"Error de base de datos: {Details}");
+        : ProveedorError(MensajesError.BaseDeDatos);
 }
 
 public static class ProveedorErrors
