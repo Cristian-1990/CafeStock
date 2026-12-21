@@ -25,7 +25,7 @@
                        aria-label="@(_menuAbierto ? "Cerrar menú" : "Abrir menú")"
                        OnClick="@(() => _menuAbierto = !_menuAbierto)"/>
         <img src="LogoCafeteria.png" alt="Logo" class="d-none d-sm-inline" style="height:48px; margin-right:12px;"/>
-        <MudText Typo="Typo.h5" Style="color:#FFFFFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+        <MudText Typo="Typo.h5" Style="color:var(--mud-palette-appbar-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
             CafeStock
         </MudText>
         @if (WebHostEnvironment.IsDevelopment())
@@ -39,7 +39,7 @@
         <MudSpacer/>
         <AuthorizeView>
             <Authorized>
-                <MudText Typo="Typo.body2" Style="color:#FFFFFF;" Class="mr-3 d-none d-sm-block">
+                <MudText Typo="Typo.body2" Style="color:var(--mud-palette-appbar-text);" Class="mr-3 d-none d-sm-block">
                     @context.User.Identity?.Name · @context.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
                 </MudText>
                 @* POST normal a /auth/logout: cerrar sesión borra la cookie, algo que solo se puede
@@ -47,7 +47,7 @@
                 <form method="post" action="/auth/logout" style="margin:0;">
                     <AntiforgeryToken/>
                     <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" Size="Size.Small"
-                               StartIcon="@Icons.Material.Filled.Logout" Style="color:#FFFFFF; border-color:#FFFFFF;">
+                               StartIcon="@Icons.Material.Filled.Logout" Style="color:var(--mud-palette-appbar-text); border-color:var(--mud-palette-appbar-text);">
                         Salir
                     </MudButton>
                 </form>
