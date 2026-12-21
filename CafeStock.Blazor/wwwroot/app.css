@@ -737,3 +737,78 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
     padding-top: 8px;
     border-top: 1px solid rgba(var(--rgb-borde), 0.18);
 }
+
+/* Selector de tema (pie del menú lateral, MainLayout): rejilla de 2 columnas con el nombre y tres franjas de
+   colores (fondo, banda y acento) de cada tema. Cada opción mide al menos 44 px de alto. El radio real queda
+   oculto a la vista, pero sigue recibiendo el foco y las flechas del teclado; el foco se dibuja en la tarjeta.
+   Movimiento: solo el color al cambiar (150 ms) y una leve presión al tocar (120 ms). */
+.selector-tema {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 4px 12px 12px;
+    padding: 0;
+    border: 0;
+}
+
+.selector-tema legend {
+    margin: 0 0 6px 2px;
+    padding: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.selector-tema-opcion {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: var(--touch-min);
+    padding: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text-espresso);
+    cursor: pointer;
+    border: 2px solid rgba(var(--rgb-borde), 0.18);
+    border-radius: 12px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.selector-tema-opcion:hover {
+    background-color: var(--bg-sunken);
+}
+
+.selector-tema-opcion:active {
+    transform: scale(0.98);
+}
+
+.selector-tema-opcion input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.selector-tema-opcion:has(input:checked) {
+    font-weight: 700;
+    border-color: var(--accent-terracota);
+    background-color: var(--accent-terracota-soft);
+}
+
+.selector-tema-opcion:has(input:focus-visible) {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+.selector-tema-muestra {
+    display: flex;
+    height: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(var(--rgb-borde), 0.25);
+    border-radius: 999px;
+}
+
+.selector-tema-muestra span {
+    flex: 1;
+}

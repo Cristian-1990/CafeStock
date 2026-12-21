@@ -5,7 +5,7 @@
 @inject MascotSettingsService MascotSettings
 @inject TemaSettingsService TemaSettings
 
-<MudThemeProvider Theme="@TemaCafeStock.Por(TemaSettings.Actual)"/>
+<MudThemeProvider Theme="@TemaSettings.Tema.Mud" IsDarkMode="@TemaSettings.Tema.Oscuro"/>
 <MudPopoverProvider/>
 <MudDialogProvider/>
 <MudSnackbarProvider/>
@@ -100,11 +100,26 @@
                             OnClick="AlternarMascotaAsync">
                     Mascota guía · @(MascotSettings.Enabled ? "ON" : "OFF")
                 </MudNavLink>
-                @* Tema visual de este dispositivo: marrón (el de siempre) o blanco y negro. *@
-                <MudNavLink Icon="@Icons.Material.Filled.Palette" OnClick="TemaSettings.AlternarAsync">
-                    Tema · @(TemaSettings.EsBlancoNegro ? "Blanco y negro" : "Café")
-                </MudNavLink>
             </MudNavMenu>
+            @* Tema visual de este dispositivo: uno de TemaCafeStock.Todos, con su nombre y una muestra de sus
+               colores. Radios nativos: se eligen con el dedo, con Tab y con las flechas sin código extra. *@
+            <fieldset class="selector-tema">
+                <legend>Tema</legend>
+                @foreach (var tema in TemaCafeStock.Todos)
+                {
+                    <label class="selector-tema-opcion">
+                        <input type="radio" name="tema" value="@tema.Id" checked="@(tema.Id == TemaSettings.Actual)"
+                               @onchange="() => TemaSettings.SetAsync(tema.Id)"/>
+                        <span class="selector-tema-muestra" aria-hidden="true">
+                            @foreach (var color in tema.Muestra)
+                            {
+                                <span style="background-color:@color"></span>
+                            }
+                        </span>
+                        <span class="selector-tema-nombre">@tema.Nombre</span>
+                    </label>
+                }
+            </fieldset>
         </div>
     </MudDrawer>
 
