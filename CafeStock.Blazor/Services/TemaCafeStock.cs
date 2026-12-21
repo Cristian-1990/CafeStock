@@ -16,6 +16,7 @@ public static class TemaCafeStock
     public const string IdCafe = "cafe";
     public const string IdBlancoNegro = "blanconegro";
     public const string IdCafetal = "cafetal";
+    public const string IdNoche = "noche";
 
     public static readonly MudTheme Tema = new()
     {
@@ -86,12 +87,58 @@ public static class TemaCafeStock
         }
     };
 
+    /// <summary>
+    /// Barra de noche (oscuro): petróleo, vino y ámbar. Va en PaletteDark porque MudBlazor solo calcula bien
+    /// sus avisos, campos y sombras para fondo oscuro con IsDarkMode (ver TemaVisual.Oscuro y MainLayout).
+    /// </summary>
+    public static readonly MudTheme TemaNoche = new()
+    {
+        PaletteDark = new PaletteDark
+        {
+            Primary = "#F4B860",
+            PrimaryContrastText = "#2A1A05",
+            Secondary = "#B9CBCB",
+            SecondaryContrastText = "#10252B",
+            AppbarBackground = "#0B1B20",
+            AppbarText = "#FFF4E0",
+            Background = "#10252B",
+            BackgroundGray = "#0B1B20",
+            Surface = "#193740",
+            DrawerBackground = "#193740",
+            DrawerText = "#F3EADB",
+            DrawerIcon = "#B9CBCB",
+            TextPrimary = "#F3EADB",
+            TextSecondary = "#B9CBCB",
+            TextDisabled = "rgba(243,234,219,0.45)",
+            ActionDefault = "#B9CBCB",
+            ActionDisabled = "rgba(243,234,219,0.30)",
+            ActionDisabledBackground = "rgba(243,234,219,0.12)",
+            LinesDefault = "rgba(185,203,203,0.20)",
+            LinesInputs = "#6F8C8E",
+            TableLines = "rgba(185,203,203,0.16)",
+            TableStriped = "rgba(185,203,203,0.05)",
+            TableHover = "rgba(185,203,203,0.09)",
+            Divider = "rgba(185,203,203,0.20)",
+            // Colores claros sobre fondo oscuro: los botones rellenos de estos colores llevan texto oscuro.
+            Error = "#FF9E8C",
+            ErrorContrastText = "#2A1A05",
+            Success = "#9BD68A",
+            SuccessContrastText = "#10252B",
+            Warning = "#F4B860",
+            WarningContrastText = "#2A1A05",
+            Info = "#8EC5E8",
+            InfoContrastText = "#10252B",
+            Dark = "#0B1B20"
+        }
+    };
+
     /// <summary>Los temas del selector, en el orden en que se muestran. El primero es el de por defecto.</summary>
     public static readonly IReadOnlyList<TemaVisual> Todos =
     [
         new(IdCafe, "Café", Tema, false, ["#F5EFE6", "#3E2723", "#A8481F"]),
         new(IdBlancoNegro, "Blanco y negro", TemaBlancoNegro, false, ["#FFFFFF", "#111111", "#E0BC4F"]),
         new(IdCafetal, "Cafetal", TemaCafetal, false, ["#E4EEDC", "#17452F", "#B01638"]),
+        new(IdNoche, "Barra de noche", TemaNoche, true, ["#10252B", "#6B2430", "#F4B860"]),
     ];
 
     /// <summary>El tema con ese id; si no existe (valor viejo, vacío o manipulado), el Café.</summary>

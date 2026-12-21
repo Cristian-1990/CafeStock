@@ -557,8 +557,8 @@ h1:focus {
     --mud-palette-surface-rgb: 255,255,255;
 }
 
-:root:is([data-tema="blanconegro"], [data-tema="cafetal"]) body,
-:root:is([data-tema="blanconegro"], [data-tema="cafetal"]) .mud-typography {
+:root:is([data-tema="blanconegro"], [data-tema="cafetal"], [data-tema="noche"]) body,
+:root:is([data-tema="blanconegro"], [data-tema="cafetal"], [data-tema="noche"]) .mud-typography {
     font-family: var(--font-body);
 }
 
@@ -698,6 +698,167 @@ h1:focus {
         font-size: 1.25rem;
     }
 }
+
+/* =====================================================================
+   TEMA "BARRA DE NOCHE" (oscuro) — la barra cuando baja la luz: petróleo oscuro, banda color vino y
+   una lámpara ámbar. Títulos en Josefin Sans y texto en Figtree (wwwroot/fonts, licencia OFL).
+   Botones ámbar con texto oscuro. Contraste medido: todos los textos >= 4,5:1 sobre sus fondos.
+   El rojo de "casi vacío" (--nivel-1) se aclara porque el de siempre no se veía sobre el fondo oscuro;
+   los demás niveles se leen igual y no cambian.
+   ===================================================================== */
+@font-face {
+    font-family: 'Josefin Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('fonts/josefin-sans.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Figtree';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('fonts/figtree.woff2') format('woff2');
+}
+
+:root[data-tema="noche"] {
+    color-scheme: dark;
+
+    --bg-page: #10252B;
+    --bg-sunken: #0B1B20;
+    --bg-surface: #193740;
+    --bg-panel: #214650;
+    --bg-espresso: #6B2430;
+    --bg-espresso-soft: #8A3340;
+
+    --text-primary: #F3EADB;
+    --text-espresso: #FFF4E0;
+    --text-muted: #B9CBCB;
+    --text-on-dark: #FFF4E0;
+
+    --accent-terracota: #F4B860;
+    --accent-terracota-soft: #4A3A20;
+    --accent-gold: #F4B860;
+    --accent-green: #9BD68A;
+    --accent-green-soft: #24432F;
+
+    --nivel-1: #FF6257;
+
+    --color-primary: #F4B860;
+    --color-dark: #FFF4E0;
+    --boton-destacado: #F4B860;
+    --boton-destacado-hover: #FFCF85;
+    --boton-pedido: #F08A6C;
+    --color-bad: #FF9E8C;
+    --color-bad-strong: #FFB8A8;
+    --color-good: #9BD68A;
+    --texto-suave-sobre-oscuro: #F2D5CC;
+    --acento-sobre-oscuro: #FFCF85;
+    --foto-1: #214650;
+    --foto-2: #193740;
+    --rgb-borde: 185, 203, 203;
+    --rgb-sombra: 0, 0, 0;
+
+    /* Tokens con valor por defecto en su sitio (ver la regla que los usa). */
+    --banda-brillo: rgba(244, 184, 96, 0.24);
+    --nav-activo: #FFD9A0;
+    --cabecera-fondo: #0B1B20;
+    --texto-sobre-acento: #2A1A05;
+    --texto-sobre-boton: #2A1A05;
+    --boton-fuerte: #F4B860;
+    --boton-fuerte-hover: #FFCF85;
+    --boton-apagado-fondo: #214650;
+    --texto-tenue: #A9BEBF;
+    --resalte-crema: #214650;
+    --error-texto: #FFD9A0;
+    --acceso-tarjeta-fondo: rgba(25, 55, 64, 0.94);
+    --campo-fondo: #0B1B20;
+    --campo-borde: #6F8C8E;
+    --campo-texto: #F3EADB;
+    --cafe-casa: #D9A88E;
+    --cafe-especial: #F4B860;
+    --cafe-decaf: #9BC296;
+    --texto-sobre-cafe: #10252B;
+    --cafe-fondo: #193740;
+    --mascota-esquina-fondo: rgba(25, 55, 64, 0.92);
+    --modal-fondo: #193740;
+    --modal-texto: #F3EADB;
+    /* Caja clara detrás de fotos y logos: muchos logos son oscuros con fondo transparente. */
+    --fondo-foto: #F3EADB;
+
+    --font-body: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Josefin Sans', 'Helvetica Neue', Arial, sans-serif;
+    --mud-typography-default-family: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+
+    /* Los colores de MudBlazor, los mismos que TemaCafeStock.TemaNoche (lo comprueba un test). Antes de
+       conectarse Blazor la página llega con la paleta del Café; estos ganan desde el primer instante. */
+    --mud-palette-primary: #F4B860;
+    --mud-palette-primary-text: #2A1A05;
+    --mud-palette-secondary: #B9CBCB;
+    --mud-palette-secondary-text: #10252B;
+    --mud-palette-appbar-background: #0B1B20;
+    --mud-palette-appbar-text: #FFF4E0;
+    --mud-palette-background: #10252B;
+    --mud-palette-background-gray: #0B1B20;
+    --mud-palette-surface: #193740;
+    --mud-palette-drawer-background: #193740;
+    --mud-palette-drawer-text: #F3EADB;
+    --mud-palette-drawer-icon: #B9CBCB;
+    --mud-palette-text-primary: #F3EADB;
+    --mud-palette-text-secondary: #B9CBCB;
+    --mud-palette-text-disabled: rgba(243,234,219,0.45);
+    --mud-palette-action-default: #B9CBCB;
+    --mud-palette-action-disabled: rgba(243,234,219,0.30);
+    --mud-palette-action-disabled-background: rgba(243,234,219,0.12);
+    --mud-palette-lines-default: rgba(185,203,203,0.20);
+    --mud-palette-lines-inputs: #6F8C8E;
+    --mud-palette-table-lines: rgba(185,203,203,0.16);
+    --mud-palette-table-striped: rgba(185,203,203,0.05);
+    --mud-palette-table-hover: rgba(185,203,203,0.09);
+    --mud-palette-divider: rgba(185,203,203,0.20);
+    --mud-palette-error: #FF9E8C;
+    --mud-palette-error-text: #2A1A05;
+    --mud-palette-success: #9BD68A;
+    --mud-palette-success-text: #10252B;
+    --mud-palette-warning: #F4B860;
+    --mud-palette-warning-text: #2A1A05;
+    --mud-palette-info: #8EC5E8;
+    --mud-palette-info-text: #10252B;
+    --mud-palette-dark: #0B1B20;
+}
+
+/* Gráficas de Informes en Barra de noche. ApexCharts pinta con atributos fill/stroke fijos (los colores de
+   Program.cs y los de Informes.razor), pensados para fondo claro; aquí se cambian solo para este tema.
+   Series: ámbar #CF8E35 y azul #4A9AD6, validados para fondo #193740 (luminosidad, daltonismo y 3:1).
+   Desviación de precio: se mantiene rojo = más caro y verde = más barato, aclarados para leerse en oscuro;
+   la barra va arriba o abajo del cero y la tabla de al lado da el valor, así que no depende solo del color. */
+:root[data-tema="noche"] .apexcharts-title-text { fill: var(--text-primary); }
+:root[data-tema="noche"] .apexcharts-text { fill: var(--text-muted); }
+:root[data-tema="noche"] .apexcharts-legend-text { color: var(--text-primary) !important; }
+:root[data-tema="noche"] .apexcharts-canvas [stroke="#e0e0e0"] { stroke: rgba(185, 203, 203, 0.18); }
+:root[data-tema="noche"] .apexcharts-canvas [stroke="#fff"] { stroke: var(--bg-surface); }
+:root[data-tema="noche"] .apexcharts-canvas :is([fill="#6D4C41"], [fill^="rgba(109,76,65"]) { fill: #CF8E35; }
+:root[data-tema="noche"] .apexcharts-canvas [stroke="#6D4C41"] { stroke: #CF8E35; }
+:root[data-tema="noche"] .apexcharts-canvas :is([fill="#C17817"], [fill^="rgba(193,120,23"]) { fill: #4A9AD6; }
+:root[data-tema="noche"] .apexcharts-canvas [stroke="#C17817"] { stroke: #4A9AD6; }
+:root[data-tema="noche"] .apexcharts-canvas :is([fill="#993C1D"], [fill^="rgba(153,60,29"]) { fill: #E5735F; }
+:root[data-tema="noche"] .apexcharts-canvas [stroke="#993C1D"] { stroke: #E5735F; }
+:root[data-tema="noche"] .apexcharts-canvas :is([fill="#3B6D11"], [fill^="rgba(59,109,17"]) { fill: #5BA35A; }
+:root[data-tema="noche"] .apexcharts-canvas [stroke="#3B6D11"] { stroke: #5BA35A; }
+:root[data-tema="noche"] .apexcharts-canvas .apexcharts-datalabels text,
+:root[data-tema="noche"] .apexcharts-canvas text.apexcharts-pie-label { fill: #10252B; }
+:root[data-tema="noche"] .apexcharts-tooltip.apexcharts-theme-light,
+:root[data-tema="noche"] .apexcharts-menu {
+    background: var(--bg-panel);
+    color: var(--text-primary);
+    border-color: rgba(185, 203, 203, 0.3);
+}
+:root[data-tema="noche"] .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {
+    background: var(--bg-sunken);
+    border-color: rgba(185, 203, 203, 0.3);
+}
+:root[data-tema="noche"] .apexcharts-menu-item:hover { background: var(--bg-surface); }
 
 /* Botones y píldoras rellenos del color principal: en blanco y negro, gris oscuro (--boton-destacado)
    en vez de negro puro, que resultaba demasiado duro en toda la app. El tema café no cambia.
