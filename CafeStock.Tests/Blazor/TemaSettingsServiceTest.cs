@@ -155,7 +155,8 @@ public class TemaSettingsServiceTest
             };
 
         if (Leer(Pascal(nombreCss)) is MudBlazor.Utilities.MudColor directo) return directo;
-        if (nombreCss.EndsWith("-rgb") && Leer(Pascal(nombreCss[..^4])) is MudBlazor.Utilities.MudColor rgb) return rgb;
+        // "-rgb" son solo los tres números, sin transparencia (aunque el color de la paleta la tenga).
+        if (nombreCss.EndsWith("-rgb") && Leer(Pascal(nombreCss[..^4])) is MudBlazor.Utilities.MudColor rgb) return rgb.SetAlpha(1.0);
         if (nombreCss.EndsWith("-hover") && Leer(Pascal(nombreCss[..^6])) is MudBlazor.Utilities.MudColor baseHover)
             return baseHover.SetAlpha(((MudBlazor.Palette)paleta).HoverOpacity);
         return null;
