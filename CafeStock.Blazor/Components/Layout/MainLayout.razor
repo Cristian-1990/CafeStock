@@ -105,6 +105,7 @@
                colores. Radios nativos: se eligen con el dedo, con Tab y con las flechas sin código extra. *@
             <fieldset class="selector-tema">
                 <legend>Tema</legend>
+                <div class="selector-tema-opciones">
                 @foreach (var tema in TemaCafeStock.Todos)
                 {
                     <label class="selector-tema-opcion">
@@ -119,6 +120,7 @@
                         <span class="selector-tema-nombre">@tema.Nombre</span>
                     </label>
                 }
+                </div>
             </fieldset>
         </div>
     </MudDrawer>

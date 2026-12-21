@@ -814,12 +814,16 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
    oculto a la vista, pero sigue recibiendo el foco y las flechas del teclado; el foco se dibuja en la tarjeta.
    Movimiento: solo el color al cambiar (150 ms) y una leve presión al tocar (120 ms). */
 .selector-tema {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    min-width: 0;
     margin: 4px 12px 12px;
     padding: 0;
     border: 0;
+}
+
+.selector-tema-opciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
 }
 
 .selector-tema legend {
