@@ -122,13 +122,12 @@ public class TemaSettingsServiceTest
 
             foreach (Match m in Regex.Matches(bloque, @"--mud-palette-(?<nombre>[a-z-]+):\s*(?<valor>[^;]+);"))
             {
-                var nombre = string.Concat(m.Groups["nombre"].Value.Split('-').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
-                var propiedad = paleta.GetType().GetProperty(nombre)
-                                ?? paleta.GetType().GetProperty(nombre.Replace("Text", "ContrastText"));
-                propiedad.Should().NotBeNull($"--mud-palette-{m.Groups["nombre"].Value} del tema {tema.Nombre} no es un color de la paleta");
+                var esperado = ColorDeLaPaleta(paleta, m.Groups["nombre"].Value);
+                esperado.Should().NotBeNull($"--mud-palette-{m.Groups["nombre"].Value} del tema {tema.Nombre} no es un color de la paleta");
 
-                var esperado = (MudBlazor.Utilities.MudColor)propiedad!.GetValue(paleta)!;
-                var copiado = new MudBlazor.Utilities.MudColor(m.Groups["valor"].Value.Trim());
+                var valor = m.Groups["valor"].Value.Trim();
+                // Las variables "-rgb" van sin envoltorio ("17,17,17"), como las escribe MudBlazor.
+                var copiado = new MudBlazor.Utilities.MudColor(Regex.IsMatch(valor, @"^\d+,\s*\d+,\s*\d+$") ? $"rgb({valor})" : valor);
                 (copiado.R, copiado.G, copiado.B, copiado.A).Should().Be((esperado.R, esperado.G, esperado.B, esperado.A),
                     $"--mud-palette-{m.Groups["nombre"].Value} del tema {tema.Nombre} tiene que ser igual que en TemaCafeStock");
                 comprobados++;
@@ -136,6 +135,30 @@ public class TemaSettingsServiceTest
         }
 
         comprobados.Should().BePositive();
+    }
+
+    /// <summary>
+    /// El color que MudBlazor escribe en --mud-palette-{nombre}: una propiedad de la paleta (PrimaryDarken,
+    /// ActionDefaultHover, PrimaryContrastText para "primary-text"...), o derivado de una como hace MudBlazor:
+    /// "-rgb" es el mismo color y "-hover" el mismo con la opacidad HoverOpacity.
+    /// </summary>
+    private static MudBlazor.Utilities.MudColor? ColorDeLaPaleta(object paleta, string nombreCss)
+    {
+        static string Pascal(string css) => string.Concat(css.Split('-').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
+        object? Leer(string propiedad) =>
+            (paleta.GetType().GetProperty(propiedad) ?? paleta.GetType().GetProperty(propiedad.Replace("Text", "ContrastText")))
+            ?.GetValue(paleta) switch
+            {
+                MudBlazor.Utilities.MudColor c => c,
+                string s => new MudBlazor.Utilities.MudColor(s),
+                _ => null
+            };
+
+        if (Leer(Pascal(nombreCss)) is MudBlazor.Utilities.MudColor directo) return directo;
+        if (nombreCss.EndsWith("-rgb") && Leer(Pascal(nombreCss[..^4])) is MudBlazor.Utilities.MudColor rgb) return rgb;
+        if (nombreCss.EndsWith("-hover") && Leer(Pascal(nombreCss[..^6])) is MudBlazor.Utilities.MudColor baseHover)
+            return baseHover.SetAlpha(((MudBlazor.Palette)paleta).HoverOpacity);
+        return null;
     }
 
     private static string RutaAppCss()

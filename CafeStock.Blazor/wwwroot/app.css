@@ -513,6 +513,47 @@ h1:focus {
     --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --font-display: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --mud-typography-default-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+
+    /* Los colores básicos de MudBlazor, los mismos que TemaCafeStock.TemaBlancoNegro (lo comprueba un test).
+       Antes de conectarse Blazor la página llega con la paleta del Café y se veía marrón un instante;
+       estos ganan desde el primer momento. Conectado, los valores son los mismos: nada más cambia. */
+    --mud-palette-primary: #111111;
+    --mud-palette-secondary: #4A4A4A;
+    --mud-palette-appbar-background: #111111;
+    --mud-palette-appbar-text: #FFFFFF;
+    --mud-palette-background: #FFFFFF;
+    --mud-palette-surface: #FFFFFF;
+    --mud-palette-drawer-background: #F4F1EA;
+    --mud-palette-drawer-text: #111111;
+    --mud-palette-drawer-icon: #111111;
+    --mud-palette-text-primary: #111111;
+    --mud-palette-text-secondary: #4A4A4A;
+    --mud-palette-error: #A32D2D;
+    --mud-palette-dark: #111111;
+    --mud-palette-action-default: #111111;
+    --mud-palette-lines-default: #DDD6C5;
+    --mud-palette-table-lines: #DDD6C5;
+    /* Derivados que MudBlazor calcula (hover, más oscuro/claro, en números): copiados tal cual los escribe. */
+    --mud-palette-primary-darken: rgb(0,0,0);
+    --mud-palette-primary-rgb: 17,17,17;
+    --mud-palette-primary-lighten: rgb(39,39,39);
+    --mud-palette-primary-hover: rgba(17,17,17,0.058823529411764705);
+    --mud-palette-secondary-rgb: 74,74,74;
+    --mud-palette-secondary-darken: rgb(54,54,54);
+    --mud-palette-secondary-lighten: rgb(92,92,92);
+    --mud-palette-secondary-hover: rgba(74,74,74,0.058823529411764705);
+    --mud-palette-error-rgb: 163,45,45;
+    --mud-palette-error-darken: rgb(136,37,37);
+    --mud-palette-error-lighten: rgb(192,53,53);
+    --mud-palette-error-hover: rgba(163,45,45,0.058823529411764705);
+    --mud-palette-dark-rgb: 17,17,17;
+    --mud-palette-dark-darken: rgb(0,0,0);
+    --mud-palette-dark-lighten: rgb(39,39,39);
+    --mud-palette-dark-hover: rgba(17,17,17,0.058823529411764705);
+    --mud-palette-text-primary-rgb: 17,17,17;
+    --mud-palette-text-secondary-rgb: 74,74,74;
+    --mud-palette-action-default-hover: rgba(17,17,17,0.058823529411764705);
+    --mud-palette-surface-rgb: 255,255,255;
 }
 
 :root:is([data-tema="blanconegro"], [data-tema="cafetal"]) body,
@@ -608,6 +649,39 @@ h1:focus {
     --mud-palette-action-default: #47604F;
     --mud-palette-lines-default: #C5D6BA;
     --mud-palette-table-lines: #C5D6BA;
+    /* Derivados que MudBlazor calcula (hover, más oscuro/claro, en números): copiados tal cual los escribe. */
+    --mud-palette-error: rgba(163,38,27,1);
+    --mud-palette-dark: rgba(23,69,47,1);
+    --mud-palette-primary-darken: rgb(13,38,26);
+    --mud-palette-primary-rgb: 23,69,47;
+    --mud-palette-primary-lighten: rgb(33,99,67);
+    --mud-palette-primary-hover: rgba(23,69,47,0.058823529411764705);
+    --mud-palette-secondary-rgb: 71,96,79;
+    --mud-palette-secondary-darken: rgb(56,76,63);
+    --mud-palette-secondary-lighten: rgb(87,117,96);
+    --mud-palette-secondary-hover: rgba(71,96,79,0.058823529411764705);
+    --mud-palette-info: rgba(27,94,149,1);
+    --mud-palette-info-rgb: 27,94,149;
+    --mud-palette-info-darken: rgb(21,74,116);
+    --mud-palette-info-lighten: rgb(33,114,181);
+    --mud-palette-info-hover: rgba(27,94,149,0.058823529411764705);
+    --mud-palette-warning: rgba(143,86,0,1);
+    --mud-palette-warning-rgb: 143,86,0;
+    --mud-palette-warning-darken: rgb(102,61,0);
+    --mud-palette-warning-lighten: rgb(184,110,0);
+    --mud-palette-warning-hover: rgba(143,86,0,0.058823529411764705);
+    --mud-palette-error-rgb: 163,38,27;
+    --mud-palette-error-darken: rgb(132,31,21);
+    --mud-palette-error-lighten: rgb(193,45,31);
+    --mud-palette-error-hover: rgba(163,38,27,0.058823529411764705);
+    --mud-palette-dark-rgb: 23,69,47;
+    --mud-palette-dark-darken: rgb(13,38,26);
+    --mud-palette-dark-lighten: rgb(33,99,67);
+    --mud-palette-dark-hover: rgba(23,69,47,0.058823529411764705);
+    --mud-palette-text-primary-rgb: 27,42,32;
+    --mud-palette-text-secondary-rgb: 71,96,79;
+    --mud-palette-action-default-hover: rgba(71,96,79,0.058823529411764705);
+    --mud-palette-surface-rgb: 248,251,243;
 }
 
 /* Young Serif solo tiene un grosor: se usa tal cual, sin negrita imitada por el navegador. Cifras de
