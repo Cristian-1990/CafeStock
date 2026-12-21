@@ -97,7 +97,7 @@
 .filtro-proveedores--activo,
 .filtro-proveedores--activo:hover {
     border-color: transparent;
-    background-color: var(--color-primary);
+    background-color: var(--boton-destacado);
     color: var(--text-on-dark);
 }
 
