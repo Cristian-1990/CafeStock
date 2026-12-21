@@ -255,11 +255,11 @@
     border-radius: var(--radius-pill);
     text-transform: none;
     font-weight: 600;
-    background-color: var(--bg-espresso);
+    background-color: var(--boton-fuerte, var(--bg-espresso));
 }
 
 .home-urgente-lista ::deep .urgente-boton:hover {
-    background-color: var(--bg-espresso-soft);
+    background-color: var(--boton-fuerte-hover, var(--bg-espresso-soft));
 }
 
 @media (max-width: 520px) {

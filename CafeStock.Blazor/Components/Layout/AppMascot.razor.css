@@ -206,7 +206,7 @@
     left: 8px;
     bottom: 8px;
     z-index: 5;
-    background-color: rgba(245, 239, 230, 0.92);
+    background-color: var(--mascota-esquina-fondo, rgba(245, 239, 230, 0.92));
     border: 1px solid rgba(var(--rgb-borde), 0.18);
     border-radius: 999px;
     box-shadow: 0 2px 8px rgba(var(--rgb-sombra), 0.18);

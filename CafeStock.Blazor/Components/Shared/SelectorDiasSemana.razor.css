@@ -36,7 +36,7 @@
 .dia--marcado {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: var(--text-on-dark);
+    color: var(--texto-sobre-boton, var(--text-on-dark));
 }
 
 .dias-ayuda {

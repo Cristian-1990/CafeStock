@@ -210,7 +210,7 @@ h1:focus {
     max-width: 420px;
     padding: 36px 30px 30px;
     /* Casi opaca (para que se lea) pero con un velo de la foto detrás. */
-    background-color: rgba(255, 251, 245, 0.94);
+    background-color: var(--acceso-tarjeta-fondo, rgba(255, 251, 245, 0.94));
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(var(--rgb-borde), 0.15);
@@ -288,8 +288,9 @@ h1:focus {
     min-height: var(--touch-min);
     padding: 10px 14px;
     font-size: 1rem;
-    background-color: #FFFFFF;
-    border: 1px solid #C9B29A;
+    color: var(--campo-texto, fieldtext);
+    background-color: var(--campo-fondo, #FFFFFF);
+    border: 1px solid var(--campo-borde, #C9B29A);
     border-radius: 12px;
 }
 
@@ -400,7 +401,7 @@ h1:focus {
     padding: 10px 14px;
     font-size: 0.9rem;
     text-align: left;
-    color: #7A2E12;
+    color: var(--error-texto, #7A2E12);
     background-color: var(--accent-terracota-soft);
     border-radius: 12px;
 }
@@ -797,7 +798,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
    (Componentes de MudBlazor: se ajustan aquí, en la capa global.)
    ===================================================================== */
 .mud-appbar {
-    background-color: var(--bg-espresso);
+    background-color: var(--cabecera-fondo, var(--bg-espresso));
     box-shadow: 0 2px 12px rgba(var(--rgb-sombra), 0.25);
 }
 
@@ -816,7 +817,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: #FFFFFF;
+    color: var(--texto-sobre-acento, #FFFFFF);
     background-color: var(--accent-terracota);
     border-radius: var(--radius-pill);
 }
