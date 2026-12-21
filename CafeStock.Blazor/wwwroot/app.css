@@ -586,6 +586,7 @@ h1:focus {
     /* Tokens con valor por defecto en su sitio (ver la regla que los usa). */
     --banda-brillo: rgba(176, 22, 56, 0.28);
     --nav-activo: #8A0F2A;
+    --texto-gris: #526658;
 
     --font-body: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
     --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
