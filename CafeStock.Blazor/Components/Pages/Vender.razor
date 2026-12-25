@@ -5,11 +5,11 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
-<PageTitle>Venta</PageTitle>
+<PageTitle>Café</PageTitle>
 
 <div class="mb-4 vender-cabecera">
     <div style="background-color:rgba(var(--rgb-borde),0.10); border-radius:12px; padding:16px 24px; display:inline-block;">
-        <MudText Typo="Typo.h4" Style="color:var(--color-dark); margin:0;">Venta</MudText>
+        <MudText Typo="Typo.h4" Style="color:var(--color-dark); margin:0;">Café</MudText>
         @if (_actual is not null)
         {
             <MudText Typo="Typo.body2" Style="color:var(--text-muted); margin:0;">
@@ -35,7 +35,7 @@
     </div>
 </div>
 
-@* Venta es la hoja de café vigente: un recuadro por cada paquete, en tres columnas como la hoja a mano (casa,
+@* Café es la hoja de café vigente: un recuadro por cada paquete, en tres columnas como la hoja a mano (casa,
    especial, descafeinado). Se vende tocando un recuadro. Al llegar el pedido se recepciona: la hoja se cierra y
    pasa al historial, y se abre la siguiente con el café nuevo y los sobrantes. /cafe sigue como enlace antiguo. *@
 <MapaCafe @key="_version" OnCambio="CargarAsync"/>
