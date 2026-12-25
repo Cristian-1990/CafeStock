@@ -6,7 +6,7 @@
 @inject TemaSettingsService TemaSettings
 @inject IBrowserViewportService Pantalla
 
-<MudThemeProvider Theme="@TemaCafeStock.Por(TemaSettings.Actual)"/>
+<MudThemeProvider Theme="@TemaSettings.Tema.Mud" IsDarkMode="@TemaSettings.Tema.Oscuro"/>
 <MudPopoverProvider/>
 <MudDialogProvider/>
 <MudSnackbarProvider/>
@@ -101,11 +101,33 @@
                             OnClick="AlternarMascotaAsync">
                     Mascota guía · @(MascotSettings.Enabled ? "ON" : "OFF")
                 </MudNavLink>
-                @* Tema visual de este dispositivo: marrón (el de siempre) o blanco y negro. *@
-                <MudNavLink Icon="@Icons.Material.Filled.Palette" OnClick="TemaSettings.AlternarAsync">
-                    Tema · @(TemaSettings.EsBlancoNegro ? "Blanco y negro" : "Café")
-                </MudNavLink>
             </MudNavMenu>
+            @* Tema visual de este dispositivo: uno de TemaCafeStock.Todos. Va plegado en una fila con el tema puesto
+               (details/summary nativo: se abre con el dedo, Intro o Espacio). Cada opción enseña una miniatura de la
+               app en sus colores (fondo, cabecera y acento). Radios nativos: Tab y flechas sin código extra. *@
+            <details class="selector-tema">
+                <summary class="selector-tema-resumen">
+                    <MudIcon Icon="@Icons.Material.Filled.Palette" Class="selector-tema-icono"/>
+                    <span class="selector-tema-actual">
+                        <span class="selector-tema-titulo">Tema</span>
+                        <span class="selector-tema-nombre">@TemaSettings.Tema.Nombre</span>
+                    </span>
+                    <span class="selector-tema-mini" aria-hidden="true" style="@EstiloMiniatura(TemaSettings.Tema)"></span>
+                </summary>
+                <fieldset class="selector-tema-grupo">
+                    <legend class="selector-tema-leyenda">Elige el tema</legend>
+                    @foreach (var tema in TemaCafeStock.Todos)
+                    {
+                        <label class="selector-tema-opcion">
+                            <input type="radio" name="tema" value="@tema.Id" checked="@(tema.Id == TemaSettings.Actual)"
+                                   @onchange="() => TemaSettings.SetAsync(tema.Id)"/>
+                            <span class="selector-tema-mini" aria-hidden="true" style="@EstiloMiniatura(tema)"></span>
+                            <span class="selector-tema-nombre">@tema.Nombre</span>
+                            <MudIcon Icon="@Icons.Material.Filled.Check" Class="selector-tema-check"/>
+                        </label>
+                    }
+                </fieldset>
+            </details>
         </div>
     </MudDrawer>
 
@@ -126,6 +148,10 @@
 </div>
 
 @code {
+    /// <summary>Colores de la miniatura del selector: fondo, cabecera y acento del tema (ver TemaVisual.Muestra).</summary>
+    private static string EstiloMiniatura(TemaVisual tema) =>
+        $"--mini-fondo:{tema.Muestra[0]};--mini-banda:{tema.Muestra[1]};--mini-acento:{tema.Muestra[2]}";
+
 
     // En pantalla ancha (desde 960 px) el menú empieza abierto; en móvil y tablet vertical, cerrado, porque
     // taparía la página (ver OnAfterRenderAsync). Se cierra al elegir una opción y el botón de la cabecera lo reabre.

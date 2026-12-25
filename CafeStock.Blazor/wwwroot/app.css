@@ -533,10 +533,51 @@ h1:focus {
     --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --font-display: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --mud-typography-default-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+
+    /* Los colores básicos de MudBlazor, los mismos que TemaCafeStock.TemaBlancoNegro (lo comprueba un test).
+       Antes de conectarse Blazor la página llega con la paleta del Café y se veía marrón un instante;
+       estos ganan desde el primer momento. Conectado, los valores son los mismos: nada más cambia. */
+    --mud-palette-primary: #111111;
+    --mud-palette-secondary: #4A4A4A;
+    --mud-palette-appbar-background: #111111;
+    --mud-palette-appbar-text: #FFFFFF;
+    --mud-palette-background: #FFFFFF;
+    --mud-palette-surface: #FFFFFF;
+    --mud-palette-drawer-background: #F4F1EA;
+    --mud-palette-drawer-text: #111111;
+    --mud-palette-drawer-icon: #111111;
+    --mud-palette-text-primary: #111111;
+    --mud-palette-text-secondary: #4A4A4A;
+    --mud-palette-error: #A32D2D;
+    --mud-palette-dark: #111111;
+    --mud-palette-action-default: #111111;
+    --mud-palette-lines-default: #DDD6C5;
+    --mud-palette-table-lines: #DDD6C5;
+    /* Derivados que MudBlazor calcula (hover, más oscuro/claro, en números): copiados tal cual los escribe. */
+    --mud-palette-primary-darken: rgb(0,0,0);
+    --mud-palette-primary-rgb: 17,17,17;
+    --mud-palette-primary-lighten: rgb(39,39,39);
+    --mud-palette-primary-hover: rgba(17,17,17,0.058823529411764705);
+    --mud-palette-secondary-rgb: 74,74,74;
+    --mud-palette-secondary-darken: rgb(54,54,54);
+    --mud-palette-secondary-lighten: rgb(92,92,92);
+    --mud-palette-secondary-hover: rgba(74,74,74,0.058823529411764705);
+    --mud-palette-error-rgb: 163,45,45;
+    --mud-palette-error-darken: rgb(136,37,37);
+    --mud-palette-error-lighten: rgb(192,53,53);
+    --mud-palette-error-hover: rgba(163,45,45,0.058823529411764705);
+    --mud-palette-dark-rgb: 17,17,17;
+    --mud-palette-dark-darken: rgb(0,0,0);
+    --mud-palette-dark-lighten: rgb(39,39,39);
+    --mud-palette-dark-hover: rgba(17,17,17,0.058823529411764705);
+    --mud-palette-text-primary-rgb: 17,17,17;
+    --mud-palette-text-secondary-rgb: 74,74,74;
+    --mud-palette-action-default-hover: rgba(17,17,17,0.058823529411764705);
+    --mud-palette-surface-rgb: 255,255,255;
 }
 
-:root[data-tema="blanconegro"] body,
-:root[data-tema="blanconegro"] .mud-typography {
+:root:is([data-tema="blanconegro"], [data-tema="cafetal"]) body,
+:root:is([data-tema="blanconegro"], [data-tema="cafetal"]) .mud-typography {
     font-family: var(--font-body);
 }
 
@@ -546,6 +587,139 @@ h1:focus {
 :root[data-tema="blanconegro"] h3,
 :root[data-tema="blanconegro"] h4 {
     letter-spacing: -0.01em;
+}
+
+/* =====================================================================
+   TEMA "CAFETAL" — el origen del café: verde hoja de la planta y rojo de la cereza madura.
+   Títulos en Young Serif y texto en Nunito Sans, servidas por la app (wwwroot/fonts, licencia OFL;
+   solo el juego latino, que incluye tildes, ñ, ¿, ¡ y €). Contraste medido sobre --bg-page,
+   --bg-sunken, --bg-surface y --bg-panel: todos los textos >= 4,5:1 (el más justo, --color-good
+   sobre --bg-sunken: 4,8:1); los textos sobre la banda verde, >= 6:1.
+   ===================================================================== */
+@font-face {
+    font-family: 'Young Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/young-serif.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Nunito Sans';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('fonts/nunito-sans.woff2') format('woff2');
+}
+
+:root[data-tema="cafetal"] {
+    --bg-page: #E4EEDC;
+    --bg-sunken: #D3E2C8;
+    --bg-surface: #F8FBF3;
+    --bg-panel: #E9F2E1;
+    --bg-espresso: #17452F;
+    --bg-espresso-soft: #1F5839;
+
+    --text-primary: #1B2A20;
+    --text-espresso: #17452F;
+    --text-muted: #47604F;
+    --text-on-dark: #F8FBF3;
+
+    --accent-terracota: #B01638;
+    --accent-terracota-soft: #F8D3D6;
+    --accent-gold: #D8455C;
+
+    --color-primary: #17452F;
+    --color-dark: #17452F;
+    --boton-destacado: #17452F;
+    --boton-destacado-hover: #1F5839;
+    --boton-pedido: #B01638;
+    --color-bad: #A3261B;
+    --color-bad-strong: #7A1C14;
+    --color-good: #2A6A2C;
+    --texto-suave-sobre-oscuro: #D2E6D2;
+    --acento-sobre-oscuro: #FFB3B8;
+    --foto-1: #E9F2E1;
+    --foto-2: #D3E2C8;
+    --rgb-borde: 23, 69, 47;
+    --rgb-sombra: 20, 50, 34;
+
+    /* Tokens con valor por defecto en su sitio (ver la regla que los usa). */
+    --banda-brillo: rgba(176, 22, 56, 0.28);
+    --nav-activo: #8A0F2A;
+    --texto-vacio: #526658;
+    --texto-tenue: #526658;
+    --rgb-dorado: 216, 69, 92;
+    --rgb-terracota: 176, 22, 56;
+    --rgb-pagina: 228, 238, 220;
+
+    --font-body: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
+    --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+    --mud-typography-default-family: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
+
+    /* Los colores básicos de MudBlazor, los mismos que TemaCafeStock.TemaCafetal (lo comprueba un test).
+       Antes de conectarse Blazor la página llega con la paleta del Café; estos ganan desde el primer instante. */
+    --mud-palette-primary: #17452F;
+    --mud-palette-secondary: #47604F;
+    --mud-palette-appbar-background: #17452F;
+    --mud-palette-appbar-text: #F8FBF3;
+    --mud-palette-background: #E4EEDC;
+    --mud-palette-surface: #F8FBF3;
+    --mud-palette-drawer-background: #F8FBF3;
+    --mud-palette-drawer-text: #17452F;
+    --mud-palette-drawer-icon: #47604F;
+    --mud-palette-text-primary: #1B2A20;
+    --mud-palette-text-secondary: #47604F;
+    --mud-palette-action-default: #47604F;
+    --mud-palette-lines-default: #C5D6BA;
+    --mud-palette-table-lines: #C5D6BA;
+    /* Derivados que MudBlazor calcula (hover, más oscuro/claro, en números): copiados tal cual los escribe. */
+    --mud-palette-error: rgba(163,38,27,1);
+    --mud-palette-dark: rgba(23,69,47,1);
+    --mud-palette-primary-darken: rgb(13,38,26);
+    --mud-palette-primary-rgb: 23,69,47;
+    --mud-palette-primary-lighten: rgb(33,99,67);
+    --mud-palette-primary-hover: rgba(23,69,47,0.058823529411764705);
+    --mud-palette-secondary-rgb: 71,96,79;
+    --mud-palette-secondary-darken: rgb(56,76,63);
+    --mud-palette-secondary-lighten: rgb(87,117,96);
+    --mud-palette-secondary-hover: rgba(71,96,79,0.058823529411764705);
+    --mud-palette-info: rgba(27,94,149,1);
+    --mud-palette-info-rgb: 27,94,149;
+    --mud-palette-info-darken: rgb(21,74,116);
+    --mud-palette-info-lighten: rgb(33,114,181);
+    --mud-palette-info-hover: rgba(27,94,149,0.058823529411764705);
+    --mud-palette-warning: rgba(143,86,0,1);
+    --mud-palette-warning-rgb: 143,86,0;
+    --mud-palette-warning-darken: rgb(102,61,0);
+    --mud-palette-warning-lighten: rgb(184,110,0);
+    --mud-palette-warning-hover: rgba(143,86,0,0.058823529411764705);
+    --mud-palette-error-rgb: 163,38,27;
+    --mud-palette-error-darken: rgb(132,31,21);
+    --mud-palette-error-lighten: rgb(193,45,31);
+    --mud-palette-error-hover: rgba(163,38,27,0.058823529411764705);
+    --mud-palette-dark-rgb: 23,69,47;
+    --mud-palette-dark-darken: rgb(13,38,26);
+    --mud-palette-dark-lighten: rgb(33,99,67);
+    --mud-palette-dark-hover: rgba(23,69,47,0.058823529411764705);
+    --mud-palette-text-primary-rgb: 27,42,32;
+    --mud-palette-text-secondary-rgb: 71,96,79;
+    --mud-palette-action-default-hover: rgba(71,96,79,0.058823529411764705);
+    --mud-palette-surface-rgb: 248,251,243;
+}
+
+/* Young Serif solo tiene un grosor: se usa tal cual, sin negrita imitada por el navegador. Cifras de
+   altura igual a las mayúsculas, que se leen mejor en precios y cantidades. */
+:root[data-tema="cafetal"] body {
+    font-synthesis-weight: none;
+    font-feature-settings: "lnum" 1;
+}
+
+/* Young Serif es más ancha que Georgia: en móvil el nombre de la cabecera se cortaba ("CafeSt…"). */
+@media (max-width: 599.98px) {
+    :root[data-tema="cafetal"] .mud-appbar .mud-typography-h5 {
+        font-size: 1.25rem;
+    }
 }
 
 /* Botones y píldoras rellenos del color principal: en blanco y negro, gris oscuro (--boton-destacado)
@@ -701,7 +875,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
 /* Sección activa: fondo terracota suave y texto terracota oscuro (no solo color: también negrita). */
 .mud-drawer .mud-nav-link.active {
     font-weight: 700;
-    color: #7A2E12;
+    color: var(--nav-activo, #7A2E12);
     background-color: var(--accent-terracota-soft);
 }
 
@@ -756,4 +930,191 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
     margin-top: auto;
     padding-top: 8px;
     border-top: 1px solid rgba(var(--rgb-borde), 0.18);
+}
+
+/* Selector de tema (pie del menú lateral, MainLayout): rejilla de 2 columnas con el nombre y tres franjas de
+   colores (fondo, banda y acento) de cada tema. Cada opción mide al menos 44 px de alto. El radio real queda
+   oculto a la vista, pero sigue recibiendo el foco y las flechas del teclado; el foco se dibuja en la tarjeta.
+   Movimiento: solo el color al cambiar (150 ms) y una leve presión al tocar (120 ms). */
+.selector-tema {
+    margin: 4px 8px 12px;
+}
+
+/* Fila plegada, alineada con las del menú: paleta, "Tema" y, a la derecha, el tema puesto con su miniatura. */
+.selector-tema-resumen {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--touch-min);
+    padding: 6px 12px 6px 18px;
+    font-size: 0.875rem;
+    color: var(--text-espresso);
+    cursor: pointer;
+    list-style: none;
+    border-radius: 12px;
+    transition: background-color 0.15s ease;
+}
+
+.selector-tema-resumen::-webkit-details-marker {
+    display: none;
+}
+
+/* Flecha que gira al abrir. */
+.selector-tema-resumen::after {
+    content: "";
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    margin: 0 4px 0 2px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.18s ease;
+}
+
+.selector-tema[open] > .selector-tema-resumen::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+.selector-tema-resumen:hover {
+    background-color: var(--bg-sunken);
+}
+
+.selector-tema-resumen:focus-visible,
+.selector-tema-opcion:has(input:focus-visible) {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+.selector-tema-icono {
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+/* "Tema" pequeño encima y el nombre del tema puesto debajo, entero. */
+.selector-tema-actual {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.selector-tema-titulo {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+}
+
+.selector-tema-actual .selector-tema-nombre {
+    font-weight: 600;
+}
+
+/* Miniatura de la app en los colores del tema: fondo, una cabecera arriba y un punto de acento. */
+.selector-tema-mini {
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 24px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 76% 70%, var(--mini-acento) 0 4px, transparent 4.5px),
+        linear-gradient(var(--mini-banda) 0 8px, var(--mini-fondo) 8px);
+    border: 1px solid rgba(var(--rgb-borde), 0.25);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(var(--rgb-sombra), 0.12);
+}
+
+.selector-tema-resumen > .selector-tema-mini {
+    width: 26px;
+    height: 18px;
+    background:
+        radial-gradient(circle at 76% 70%, var(--mini-acento) 0 3px, transparent 3.5px),
+        linear-gradient(var(--mini-banda) 0 6px, var(--mini-fondo) 6px);
+    border-radius: 5px;
+}
+
+.selector-tema-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin: 4px 0 0;
+    padding: 4px;
+    background-color: var(--bg-sunken);
+    border: 0;
+    border-radius: 14px;
+}
+
+/* Al abrir, las opciones entran con un leve desplazamiento (200 ms); con movimiento reducido, sin él. */
+.selector-tema[open] > .selector-tema-grupo {
+    animation: selector-tema-entra 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes selector-tema-entra {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* La leyenda del grupo solo la oye el lector de pantalla: a la vista ya está la fila "Tema". */
+.selector-tema-leyenda {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.selector-tema-opcion {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--touch-min);
+    padding: 6px 10px;
+    font-size: 0.875rem;
+    color: var(--text-espresso);
+    cursor: pointer;
+    border-radius: 10px;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.selector-tema-opcion:hover {
+    background-color: rgba(var(--rgb-borde), 0.06);
+}
+
+.selector-tema-opcion:active {
+    transform: scale(0.98);
+}
+
+.selector-tema-opcion input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.selector-tema-opcion .selector-tema-nombre {
+    flex: 1;
+}
+
+.selector-tema-check {
+    flex-shrink: 0;
+    font-size: 1.15rem !important;
+    color: var(--accent-terracota);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.selector-tema-opcion:has(input:checked) {
+    font-weight: 700;
+    background-color: var(--bg-surface);
+    box-shadow: 0 1px 3px rgba(var(--rgb-sombra), 0.12);
+}
+
+.selector-tema-opcion:has(input:checked) .selector-tema-check {
+    opacity: 1;
+    transform: none;
 }
