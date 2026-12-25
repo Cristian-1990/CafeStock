@@ -4,6 +4,7 @@ using CafeStock.Back.Infrastructure;
 using CafeStock.Back.Errors.Productos;
 using CafeStock.Back.Models;
 using CafeStock.Back.Mappers;
+using CafeStock.Back.Repositories.MovimientosStock.EfCore;
 using CafeStock.Back.Repositories.Productos.Base;
 using CSharpFunctionalExtensions;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +48,7 @@ public class ProductosEfRepository : IProductoRepository
         return Result.Success<Producto, DomainError>(entity.ToProducto());
     }
 
-    public async Task<Result<Producto, DomainError>> CreateAsync(Producto producto)
+    public async Task<Result<Producto, DomainError>> CreateAsync(Producto producto, string? usuario = null)
     {
         await InitializeAsync();
         try
@@ -55,6 +56,7 @@ public class ProductosEfRepository : IProductoRepository
             using var context = CreateContext();
             var entity = producto.ToEntity();
             context.Productos.Add(entity);
+            context.ApuntarStockInicial(entity, usuario);
             await context.SaveChangesAsync();
             return Result.Success<Producto, DomainError>(entity.ToProducto());
         }
@@ -70,7 +72,7 @@ public class ProductosEfRepository : IProductoRepository
     /// migración de datos (nunca el formulario de edición, que ni lo muestra), así que
     /// UpdateAsync no debe poder resetearlo sin querer al editar cualquier otro campo.
     /// </summary>
-    public async Task<Result<Producto, DomainError>> UpdateAsync(int id, Producto producto)
+    public async Task<Result<Producto, DomainError>> UpdateAsync(int id, Producto producto, string? usuario = null)
     {
         await InitializeAsync();
         try
@@ -92,7 +94,7 @@ public class ProductosEfRepository : IProductoRepository
                 // StockActualAlLeer (null) se conserva el comportamiento de siempre: se escribe.
                 var stockSinTocar = producto.StockActualAlLeer is decimal leido && producto.StockActual == leido;
                 if (!stockSinTocar)
-                    entity.StockActual = producto.StockActual;
+                    context.CambiarStock(entity, producto.StockActual, TipoMovimientoStock.EdicionFicha, usuario);
 
                 entity.StockMaximo = producto.StockMaximo;
                 entity.Unidad = producto.Unidad;
@@ -162,7 +164,7 @@ public class ProductosEfRepository : IProductoRepository
 
 
 
-    public async Task<Result<Producto, DomainError>> ConfirmarRecepcionAsync(int id, int cantidadRecibida)
+    public async Task<Result<Producto, DomainError>> ConfirmarRecepcionAsync(int id, int cantidadRecibida, string? usuario = null)
     {
         await InitializeAsync();
         try
@@ -175,7 +177,7 @@ public class ProductosEfRepository : IProductoRepository
                 if (entity is null)
                     return Result.Failure<Producto, DomainError>(ProductoErrors.NotFound(id));
 
-                entity.StockActual += cantidadRecibida;
+                context.CambiarStock(entity, entity.StockActual + cantidadRecibida, TipoMovimientoStock.Recepcion, usuario);
                 await context.SaveChangesAsync();
                 return Result.Success<Producto, DomainError>(entity.ToProducto());
             });
@@ -187,7 +189,7 @@ public class ProductosEfRepository : IProductoRepository
         }
     }
 
-    public async Task<Result<Producto, DomainError>> AjustarStockActualAsync(int id, int delta)
+    public async Task<Result<Producto, DomainError>> AjustarStockActualAsync(int id, int delta, string? usuario = null)
     {
         await InitializeAsync();
         try
@@ -205,7 +207,7 @@ public class ProductosEfRepository : IProductoRepository
                     return Result.Failure<Producto, DomainError>(
                         ProductoErrors.Validation(["El stock no puede quedar por debajo de 0"]));
 
-                entity.StockActual = nuevoStock;
+                context.CambiarStock(entity, nuevoStock, TipoMovimientoStock.CorreccionCompra, usuario);
                 await context.SaveChangesAsync();
                 return Result.Success<Producto, DomainError>(entity.ToProducto());
             });
@@ -227,18 +229,25 @@ public class ProductosEfRepository : IProductoRepository
             .ToListAsync();
     }
 
-    public async Task<Result<Producto, DomainError>> ActualizarStockActualAsync(int id, decimal nuevaCantidad)
+    public async Task<Result<Producto, DomainError>> ActualizarStockActualAsync(int id, decimal nuevaCantidad, string? usuario = null)
     {
         await InitializeAsync();
-        using var context = CreateContext();
-        var entity = await context.Productos.FindAsync(id);
-        if (entity is null)
-            return Result.Failure<Producto, DomainError>(ProductoErrors.NotFound(id));
         try
         {
-            entity.StockActual = Math.Round(nuevaCantidad, 2, MidpointRounding.AwayFromZero);
-            await context.SaveChangesAsync();
-            return Result.Success<Producto, DomainError>(entity.ToProducto());
+            // Concurrencia optimista (ver ReintentoConcurrencia): la diferencia del recuento se calcula siempre
+            // contra el stock que hay de verdad al guardar.
+            return await ReintentoConcurrencia.EjecutarAsync(async () =>
+            {
+                using var context = CreateContext();
+                var entity = await context.Productos.FindAsync(id);
+                if (entity is null)
+                    return Result.Failure<Producto, DomainError>(ProductoErrors.NotFound(id));
+
+                context.CambiarStock(entity, Math.Round(nuevaCantidad, 2, MidpointRounding.AwayFromZero),
+                    TipoMovimientoStock.Recuento, usuario);
+                await context.SaveChangesAsync();
+                return Result.Success<Producto, DomainError>(entity.ToProducto());
+            });
         }
         catch (Exception ex)
         {

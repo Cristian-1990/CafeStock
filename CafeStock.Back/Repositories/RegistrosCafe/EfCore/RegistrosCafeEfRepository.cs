@@ -5,6 +5,7 @@ using CafeStock.Back.Errors.RegistrosCafe;
 using CafeStock.Back.Mappers;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.HojasCafe.EfCore;
+using CafeStock.Back.Repositories.MovimientosStock.EfCore;
 using CafeStock.Back.Repositories.RegistrosCafe.Base;
 using CSharpFunctionalExtensions;
 using Microsoft.EntityFrameworkCore;
@@ -59,7 +60,7 @@ public class RegistrosCafeEfRepository : IRegistroCafeRepository
                 if (producto.StockActual <= 0)
                     return Result.Failure<RegistroCafe, DomainError>(RegistroCafeErrors.SinStock(productoId));
 
-                producto.StockActual -= 1;
+                context.CambiarStock(producto, producto.StockActual - 1, TipoMovimientoStock.VentaCafe, nombreTrabajador);
 
                 // Se usa el paquete libre de tueste más antiguo (los sin fecha, antes: no se sabe cuánto llevan). Es el
                 // que el mapa pinta al final. Si el café no tiene paquetes (stock sin repartir), el uso se registra
@@ -111,7 +112,7 @@ public class RegistrosCafeEfRepository : IRegistroCafeRepository
         return resultado;
     }
 
-    public async Task<Result<RegistroCafe, DomainError>> DeshacerVentaAsync(int registroId)
+    public async Task<Result<RegistroCafe, DomainError>> DeshacerVentaAsync(int registroId, string? usuario = null)
     {
         await InitializeAsync();
         try
@@ -126,7 +127,7 @@ public class RegistrosCafeEfRepository : IRegistroCafeRepository
 
                 var producto = await context.Productos.FindAsync(registro.ProductoId);
                 if (producto is not null)
-                    producto.StockActual += 1;
+                    context.CambiarStock(producto, producto.StockActual + 1, TipoMovimientoStock.VentaCafeDeshecha, usuario);
 
                 context.RegistrosCafe.Remove(registro);
                 await context.SaveChangesAsync();

@@ -15,7 +15,7 @@ namespace CafeStock.Back.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.9");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("CafeStock.Back.Entity.CompraEntity", b =>
                 {
@@ -107,6 +107,37 @@ namespace CafeStock.Back.Migrations
                     b.HasIndex("ProductoId");
 
                     b.ToTable("LineasCompra");
+                });
+
+            modelBuilder.Entity("CafeStock.Back.Entity.MovimientoStockEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("StockResultante")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Usuario")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("MovimientosStock");
                 });
 
             modelBuilder.Entity("CafeStock.Back.Entity.PaqueteCafeEntity", b =>
@@ -627,6 +658,17 @@ namespace CafeStock.Back.Migrations
                         .IsRequired();
 
                     b.Navigation("Compra");
+
+                    b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("CafeStock.Back.Entity.MovimientoStockEntity", b =>
+                {
+                    b.HasOne("CafeStock.Back.Entity.ProductoEntity", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Producto");
                 });

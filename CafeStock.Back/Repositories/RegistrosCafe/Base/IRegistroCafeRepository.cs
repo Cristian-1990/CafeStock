@@ -31,5 +31,5 @@ public interface IRegistroCafeRepository
     /// de <see cref="RegistrarVentaAsync"/>). Failure RegistroNoEncontrado si ya no existe, así que deshacer dos
     /// veces seguidas no devuelve dos unidades.
     /// </summary>
-    Task<Result<RegistroCafe, DomainError>> DeshacerVentaAsync(int registroId);
+    Task<Result<RegistroCafe, DomainError>> DeshacerVentaAsync(int registroId, string? usuario = null);
 }
