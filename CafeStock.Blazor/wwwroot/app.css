@@ -476,6 +476,7 @@ h1:focus {
     --foto-2: #E3D3C0;
     --rgb-borde: 109, 76, 65;
     --rgb-sombra: 62, 39, 35;
+    --rgb-pagina: 245, 239, 230;    /* --bg-page, para usarlo con transparencia */
     --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
@@ -517,6 +518,7 @@ h1:focus {
     --foto-2: #E6DFCC;
     --rgb-borde: 17, 17, 17;
     --rgb-sombra: 0, 0, 0;
+    --rgb-pagina: 255, 255, 255;
 
     --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --font-display: 'Inter', 'Helvetica Neue', Arial, sans-serif;
