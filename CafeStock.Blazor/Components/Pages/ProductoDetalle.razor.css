@@ -9,7 +9,7 @@
     padding: 0 24px;
     font-size: 1rem;
     background-color: var(--boton-destacado);
-    color: var(--text-on-dark);
+    color: var(--texto-sobre-boton, var(--text-on-dark));
 }
 
 .volver ::deep .volver-boton:hover {
