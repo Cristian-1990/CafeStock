@@ -26,7 +26,7 @@ public record Producto
     /// <summary>
     /// Grupo y formato del café en el tablero de la pantalla Café (ver <see cref="GrupoCafe"/> y
     /// <see cref="FormatoCafe"/>). Solo tienen sentido juntos: un producto sale en el tablero si tiene los dos.
-    /// Asignar un grupo lo pasa a SeguimientoIndividual (cada uso se registra de uno en uno, igual que en Venta).
+    /// Asignar un grupo lo pasa a SeguimientoIndividual (cada uso se registra de uno en uno, igual que en Café).
     /// </summary>
     public GrupoCafe GrupoCafe { get; set; }
     public FormatoCafe FormatoCafe { get; set; }
@@ -136,7 +136,7 @@ public record Producto
     public SeccionEspecial Seccion { get; set; }
 
     // ---- Ficha de café (solo tiene sentido para productos con SeguimientoIndividual) ----
-    // Texto libre y opcional; se muestra en la pantalla Venta junto a la imagen del producto
+    // Texto libre y opcional; se muestra en la pantalla Café junto a la imagen del producto
     // (ImagenUrl) para que quien vende pueda explicar el café al cliente. Vacío = no informado.
     // Pensado a partir de la ficha de producto de un tostador de especialidad (país, región,
     // finca, altitud, variedad, proceso y notas de cata).
