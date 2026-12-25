@@ -4,6 +4,7 @@
 @inject NavigationManager NavigationManager
 @inject MascotSettingsService MascotSettings
 @inject TemaSettingsService TemaSettings
+@inject IBrowserViewportService Pantalla
 
 <MudThemeProvider Theme="@TemaCafeStock.Por(TemaSettings.Actual)"/>
 <MudPopoverProvider/>
@@ -126,7 +127,8 @@
 
 @code {
 
-    // El menú empieza abierto y se cierra al elegir una opción; el botón de la cabecera lo reabre.
+    // En pantalla ancha (desde 960 px) el menú empieza abierto; en móvil y tablet vertical, cerrado, porque
+    // taparía la página (ver OnAfterRenderAsync). Se cierra al elegir una opción y el botón de la cabecera lo reabre.
     private bool _menuAbierto = true;
 
     private string _rutaActual = "";
@@ -141,10 +143,12 @@
 
     private void AlCambiarTema(string id) => InvokeAsync(StateHasChanged);
 
-    // localStorage solo existe tras el prerender: aquí se lee el valor guardado para pintar bien ON/OFF.
+    // El ancho de la pantalla y localStorage solo se pueden leer tras el prerender.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        _menuAbierto = await Pantalla.IsBreakpointWithinWindowSizeAsync(Breakpoint.MdAndUp);
+        StateHasChanged();
         await MascotSettings.InitializeAsync();
         await TemaSettings.InitializeAsync();
         StateHasChanged();
