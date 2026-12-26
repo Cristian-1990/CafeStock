@@ -15,7 +15,7 @@ Nace de una necesidad real de trabajo — la gestión del stock de una cafeterí
 - **Lista de la compra**: solo lo que está por debajo de su nivel objetivo, agrupada por proveedor (y por pasillo en los supermercados genéricos), exportable a PDF y enviable por correo.
 - **Recepción de pedidos**: al volver de comprar se confirma producto a producto lo recibido y su precio real. Cada recepción queda registrada como una compra con sus líneas.
 - **Facturas**: datos de facturación de cada compra (método de pago, número de factura del proveedor, notas, adjunto) y compras excepcionales de artículos sueltos.
-- **Venta de café**: descuento de stock unidad a unidad de los productos con seguimiento individual, con registro de quién lo vendió.
+- **Café**: descuento de stock unidad a unidad de los productos con seguimiento individual, con registro de quién lo vendió.
 - **Informes**: gasto por proveedor y por mes, evolución de precios, desviación sobre el precio de referencia (PPV), ticket medio, concentración de gasto, frecuencia de reparto frente al día esperado, recepciones que superan el stock máximo, presupuesto frente a gasto real y evolución del valor del inventario.
 - **Usuarios y roles**: inicio de sesión con tres roles (Trabajador, Encargado y Admin). Ver [Acceso y roles](#acceso-y-roles).
 - Instalable como PWA y con un personaje-guía opcional.
@@ -69,7 +69,7 @@ Cada página declara qué política necesita (`[Authorize(Policy = ...)]`); ocul
 
 | Rol | Puede entrar en |
 |-----|-----------------|
-| **Trabajador** | Inicio, Stock, Realizar stock, Venta y Recepcionar |
+| **Trabajador** | Inicio, Stock, Realizar stock, Café y Recepcionar |
 | **Encargado** | Lo anterior + Proveedores, Productos, Facturas e Informes |
 | **Admin** | Lo anterior + Usuarios (altas, cambios de rol, contraseñas y bajas) |
 

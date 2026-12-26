@@ -22,7 +22,7 @@ public static class Roles
 /// </summary>
 public static class Politicas
 {
-    /// <summary>Stock, Venta, Recepción: cualquier usuario con sesión iniciada.</summary>
+    /// <summary>Stock, Café, Recepción: cualquier usuario con sesión iniciada.</summary>
     public const string Trabajador = "Trabajador";
 
     /// <summary>Productos, Proveedores, Facturas, Informes: Encargado y Admin.</summary>
