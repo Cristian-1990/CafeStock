@@ -111,6 +111,7 @@ try
         .AddPolicy(Politicas.Admin, p => p.RequireRole(Politicas.RolesPermitidos(Politicas.Admin)));
     builder.Services.AddCascadingAuthenticationState();
     builder.Services.AddScoped<AuthenticationStateProvider, RevalidacionSesion>();
+    builder.Services.AddScoped<IUsuarioActual, UsuarioActual>();
 
     var app = builder.Build();
 

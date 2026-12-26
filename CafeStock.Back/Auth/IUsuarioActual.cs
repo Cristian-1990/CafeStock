@@ -2,7 +2,7 @@ namespace CafeStock.Back.Auth;
 
 /// <summary>
 /// Quién está usando la app, para apuntarlo en los movimientos de stock. Lo implementa la capa web, que es la que
-/// conoce la sesión; mientras no lo registre nadie, los movimientos se guardan sin usuario.
+/// conoce la sesión (UsuarioActual en CafeStock.Blazor). Sin ella, los movimientos se guardan sin usuario.
 /// </summary>
 public interface IUsuarioActual
 {
