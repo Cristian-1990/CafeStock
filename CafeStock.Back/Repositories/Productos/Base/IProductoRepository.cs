@@ -7,10 +7,13 @@ public interface IProductoRepository
 {
     Task<IEnumerable<Producto>> GetAllAsync();
     Task<Result<Producto, DomainError>> GetByIdAsync(int id);
-    Task<Result<Producto, DomainError>> CreateAsync(Producto producto);
-    Task<Result<Producto, DomainError>> UpdateAsync(int id, Producto producto);
+
+    // Todo lo que cambia StockActual apunta su MovimientoStock en la misma transacción. "usuario" es quién lo hace
+    // (null = no se sabe).
+    Task<Result<Producto, DomainError>> CreateAsync(Producto producto, string? usuario = null);
+    Task<Result<Producto, DomainError>> UpdateAsync(int id, Producto producto, string? usuario = null);
     Task<Result<Producto, DomainError>> DeleteAsync(int id);
-    Task<Result<Producto, DomainError>> ConfirmarRecepcionAsync(int id, int cantidadRecibida);
+    Task<Result<Producto, DomainError>> ConfirmarRecepcionAsync(int id, int cantidadRecibida, string? usuario = null);
     Task<IEnumerable<Producto>> ProductosUrgentes();
 
     /// <summary>
@@ -18,7 +21,7 @@ public interface IProductoRepository
     /// de recuento restringido (RealizarStock.razor): a diferencia de UpdateAsync, no puede
     /// modificar precio, proveedor, nombre, etc. aunque se llame por error con otros datos.
     /// </summary>
-    Task<Result<Producto, DomainError>> ActualizarStockActualAsync(int id, decimal nuevaCantidad);
+    Task<Result<Producto, DomainError>> ActualizarStockActualAsync(int id, decimal nuevaCantidad, string? usuario = null);
 
     /// <summary>
     /// Actualiza ÚNICAMENTE PrecioUnitario, sin tocar ningún otro campo. Pensado para la
@@ -35,5 +38,5 @@ public interface IProductoRepository
     /// ActualizarStockActualAsync, no fija un valor absoluto sino que aplica la diferencia
     /// respecto a la cantidad anterior. Falla si el resultado quedaría por debajo de 0.
     /// </summary>
-    Task<Result<Producto, DomainError>> AjustarStockActualAsync(int id, int delta);
+    Task<Result<Producto, DomainError>> AjustarStockActualAsync(int id, int delta, string? usuario = null);
 }

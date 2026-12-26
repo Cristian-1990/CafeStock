@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using CafeStock.Back.Auth;
 using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Errors.Compras;
 using CafeStock.Back.Models;
@@ -19,12 +20,15 @@ public class CompraService : ICompraService
     private readonly ICompraRepository _repository;
     private readonly IValidador<Compra> _validador;
     private readonly IProductoService _productoService;
+    private readonly IUsuarioActual? _usuarioActual;
 
-    public CompraService(ICompraRepository repository, IValidador<Compra> validador, IProductoService productoService)
+    public CompraService(ICompraRepository repository, IValidador<Compra> validador, IProductoService productoService,
+        IUsuarioActual? usuarioActual = null)
     {
         _repository = repository;
         _validador = validador;
         _productoService = productoService;
+        _usuarioActual = usuarioActual;
     }
 
     public async Task<IEnumerable<Compra>> GetAllAsync()
@@ -54,7 +58,8 @@ public class CompraService : ICompraService
         if (validacion.IsFailure)
             return validacion;
 
-        var resultado = await _repository.RecepcionarAsync(compra);
+        var usuario = _usuarioActual is null ? null : await _usuarioActual.GetNombreAsync();
+        var resultado = await _repository.RecepcionarAsync(compra, usuario);
         if (resultado.IsSuccess)
         {
             Log.Information("Recepción confirmada: CompraId={Id}, ProveedorId={ProveedorId}, Lineas={Lineas}",

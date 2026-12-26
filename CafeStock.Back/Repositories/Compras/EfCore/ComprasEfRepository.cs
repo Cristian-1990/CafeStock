@@ -5,6 +5,7 @@ using CafeStock.Back.Errors.Compras;
 using CafeStock.Back.Mappers;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.Compras.Base;
+using CafeStock.Back.Repositories.MovimientosStock.EfCore;
 using CSharpFunctionalExtensions;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -54,7 +55,7 @@ public class ComprasEfRepository : ICompraRepository
         }
     }
 
-    public async Task<Result<Compra, DomainError>> RecepcionarAsync(Compra compra)
+    public async Task<Result<Compra, DomainError>> RecepcionarAsync(Compra compra, string? usuario = null)
     {
         await InitializeAsync();
         try
@@ -72,14 +73,14 @@ public class ComprasEfRepository : ICompraRepository
                     if (producto is null)
                         return Result.Failure<Compra, DomainError>(CompraErrors.ProductoNoEncontrado(linea.ProductoId));
 
-                    producto.StockActual += linea.Cantidad;
+                    context.CambiarStock(producto, producto.StockActual + linea.Cantidad, TipoMovimientoStock.Recepcion, usuario);
                     // Captura del excedente sobre el máximo, tal como queda justo tras esta recepción.
                     linea.StockResultanteTrasRecepcion = producto.StockActual;
                     linea.StockMaximoEnMomento = producto.StockMaximo;
                 }
 
                 context.Compras.Add(entity);
-                await context.SaveChangesAsync(); // una sola transacción: stock y compra a la vez
+                await context.SaveChangesAsync(); // una sola transacción: stock, movimientos y compra a la vez
                 return Result.Success<Compra, DomainError>(entity.ToCompra());
             });
         }

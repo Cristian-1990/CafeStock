@@ -26,6 +26,7 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<StockRealizadoEntity> StocksRealizados { get; set; } = null!;
     public DbSet<HojaCafeEntity> HojasCafe { get; set; } = null!;
     public DbSet<PaqueteCafeEntity> PaquetesCafe { get; set; } = null!;
+    public DbSet<MovimientoStockEntity> MovimientosStock { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) //
     {
@@ -126,5 +127,10 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
             .HasOne(r => r.Paquete).WithMany().HasForeignKey(r => r.PaqueteId).OnDelete(DeleteBehavior.SetNull);
         modelBuilder.Entity<RegistroCafeEntity>()
             .HasOne(r => r.Hoja).WithMany().HasForeignKey(r => r.HojaId).OnDelete(DeleteBehavior.SetNull);
+
+        // Los movimientos de stock se van con su producto (Cascade). Todos los productos tienen al menos el inicial:
+        // con Restrict no se podría borrar ninguno. Los que tienen compras o ventas ya están protegidos arriba.
+        modelBuilder.Entity<MovimientoStockEntity>()
+            .HasOne(m => m.Producto).WithMany().HasForeignKey(m => m.ProductoId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -29,7 +29,7 @@ public class ProductoServiceTest
         // Arrange
         var producto = new Producto { Nombre = "Café", StockActual = 2, StockMaximo = 5 };
         _repositoryMock
-            .Setup(r => r.CreateAsync(It.IsAny<Producto>()))
+            .Setup(r => r.CreateAsync(It.IsAny<Producto>(), null))
             .ReturnsAsync(Result.Success<Producto, DomainError>(producto));
 
         // Act
@@ -37,7 +37,7 @@ public class ProductoServiceTest
 
         // Assert
         resultado.IsSuccess.Should().BeTrue();
-        _repositoryMock.Verify(r => r.CreateAsync(It.IsAny<Producto>()), Times.Once);
+        _repositoryMock.Verify(r => r.CreateAsync(It.IsAny<Producto>(), null), Times.Once);
     }
 
     [Test]
@@ -51,7 +51,7 @@ public class ProductoServiceTest
 
         // Assert
         resultado.IsFailure.Should().BeTrue();
-        _repositoryMock.Verify(r => r.CreateAsync(It.IsAny<Producto>()), Times.Never);
+        _repositoryMock.Verify(r => r.CreateAsync(It.IsAny<Producto>(), It.IsAny<string?>()), Times.Never);
     }
 
     [Test]
@@ -94,7 +94,7 @@ public class ProductoServiceTest
 
         // Assert
         resultado.IsFailure.Should().BeTrue();
-        _repositoryMock.Verify(r => r.ConfirmarRecepcionAsync(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+        _repositoryMock.Verify(r => r.ConfirmarRecepcionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string?>()), Times.Never);
     }
 
     [Test]
@@ -105,7 +105,7 @@ public class ProductoServiceTest
 
         // Assert
         resultado.IsFailure.Should().BeTrue();
-        _repositoryMock.Verify(r => r.ConfirmarRecepcionAsync(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+        _repositoryMock.Verify(r => r.ConfirmarRecepcionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string?>()), Times.Never);
     }
 
     [Test]
@@ -114,7 +114,7 @@ public class ProductoServiceTest
         // Arrange
         var producto = new Producto { Id = 1, Nombre = "Café", StockActual = 4, StockMaximo = 5 };
         _repositoryMock
-            .Setup(r => r.ConfirmarRecepcionAsync(1, 2))
+            .Setup(r => r.ConfirmarRecepcionAsync(1, 2, null))
             .ReturnsAsync(Result.Success<Producto, DomainError>(producto));
 
         // Act
@@ -122,7 +122,7 @@ public class ProductoServiceTest
 
         // Assert
         resultado.IsSuccess.Should().BeTrue();
-        _repositoryMock.Verify(r => r.ConfirmarRecepcionAsync(1, 2), Times.Once);
+        _repositoryMock.Verify(r => r.ConfirmarRecepcionAsync(1, 2, null), Times.Once);
     }
 
     [Test]
@@ -169,7 +169,7 @@ public class ProductoServiceTest
     {
         // Arrange
         _repositoryMock
-            .Setup(r => r.AjustarStockActualAsync(1, 3))
+            .Setup(r => r.AjustarStockActualAsync(1, 3, null))
             .ReturnsAsync(Result.Success<Producto, DomainError>(new Producto { Id = 1, StockActual = 8 }));
 
         // Act
@@ -178,7 +178,7 @@ public class ProductoServiceTest
         // Assert
         resultado.IsSuccess.Should().BeTrue();
         resultado.Value.StockActual.Should().Be(8);
-        _repositoryMock.Verify(r => r.AjustarStockActualAsync(1, 3), Times.Once);
+        _repositoryMock.Verify(r => r.AjustarStockActualAsync(1, 3, null), Times.Once);
     }
 
     [Test]
@@ -186,7 +186,7 @@ public class ProductoServiceTest
     {
         // Arrange: corrección a la baja (se recibió menos de lo que se había registrado)
         _repositoryMock
-            .Setup(r => r.AjustarStockActualAsync(1, -2))
+            .Setup(r => r.AjustarStockActualAsync(1, -2, null))
             .ReturnsAsync(Result.Success<Producto, DomainError>(new Producto { Id = 1, StockActual = 3 }));
 
         // Act
@@ -195,7 +195,7 @@ public class ProductoServiceTest
         // Assert
         resultado.IsSuccess.Should().BeTrue();
         resultado.Value.StockActual.Should().Be(3);
-        _repositoryMock.Verify(r => r.AjustarStockActualAsync(1, -2), Times.Once);
+        _repositoryMock.Verify(r => r.AjustarStockActualAsync(1, -2, null), Times.Once);
     }
 
     [Test]

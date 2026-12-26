@@ -41,7 +41,7 @@ public class CompraServiceTest
         // Arrange
         var compra = CompraConLinea(productoId: 1, precioUnitario: 4.5m);
         _repositoryMock
-            .Setup(r => r.RecepcionarAsync(compra))
+            .Setup(r => r.RecepcionarAsync(compra, null))
             .ReturnsAsync(Result.Success<Compra, DomainError>(compra));
         _productoServiceMock
             .Setup(s => s.GetByIdAsync(1))
@@ -55,7 +55,7 @@ public class CompraServiceTest
 
         // Assert
         resultado.IsSuccess.Should().BeTrue();
-        _repositoryMock.Verify(r => r.RecepcionarAsync(compra), Times.Once);
+        _repositoryMock.Verify(r => r.RecepcionarAsync(compra, null), Times.Once);
         _repositoryMock.Verify(r => r.CreateAsync(It.IsAny<Compra>()), Times.Never);
         _productoServiceMock.Verify(s => s.ActualizarPrecioUnitarioAsync(1, 4.5m), Times.Once);
     }
@@ -71,7 +71,7 @@ public class CompraServiceTest
 
         // Assert
         resultado.IsFailure.Should().BeTrue();
-        _repositoryMock.Verify(r => r.RecepcionarAsync(It.IsAny<Compra>()), Times.Never);
+        _repositoryMock.Verify(r => r.RecepcionarAsync(It.IsAny<Compra>(), It.IsAny<string?>()), Times.Never);
     }
 
     [Test]
@@ -80,7 +80,7 @@ public class CompraServiceTest
         // Arrange
         var compra = CompraConLinea(productoId: 1, precioUnitario: 4.5m);
         _repositoryMock
-            .Setup(r => r.RecepcionarAsync(compra))
+            .Setup(r => r.RecepcionarAsync(compra, null))
             .ReturnsAsync(Result.Failure<Compra, DomainError>(CompraErrors.ProductoNoEncontrado(1)));
 
         // Act
