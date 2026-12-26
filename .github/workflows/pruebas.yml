@@ -1,0 +1,23 @@
+# Compila y pasa los tests en cada PR. Solo lee el código: no despliega nada ni usa secretos.
+name: Pruebas
+
+on:
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build CafeStock.slnx -c Release
+      - run: dotnet test CafeStock.slnx -c Release --no-build

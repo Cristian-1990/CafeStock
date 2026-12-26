@@ -118,7 +118,7 @@
         </AuthorizeView>
         <a class="accion" href="/vender">
             <MudIcon Icon="@CustomIcons.CoffeeBean" Class="accion-icono"/>
-            <span class="accion-titulo">Venta de café</span>
+            <span class="accion-titulo">Café</span>
             <span class="accion-texto">Registra cada café vendido</span>
         </a>
         <a class="accion" href="/recepcionar">
@@ -203,7 +203,7 @@
             _numeroUsuarios = (await UsuarioService.ListarAsync()).Count;
 
         // Los tres productos más urgentes (ver NivelStock.PorUrgencia). Los de seguimiento individual (los
-        // cafés de Venta) no entran: su stock no se cuenta en Realizar stock y el botón no los encontraría.
+        // cafés de Café) no entran: su stock no se cuenta en Realizar stock y el botón no los encontraría.
         var proveedores = (await ProveedorService.GetAllAsync()).ToDictionary(p => p.Id);
         _urgentes = NivelStock.PorUrgencia(productos.Where(p => !p.SeguimientoIndividual))
             .Take(3)

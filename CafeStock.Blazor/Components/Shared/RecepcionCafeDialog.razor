@@ -54,12 +54,12 @@
                 @if (SinClasificar(fila))
                 {
                     <div class="recepcion-clasificar">
-                        <MudSelect T="GrupoCafe?" @bind-Value="fila.Grupo" Label="Grupo del café" Variant="Variant.Outlined" Dense="true" Required="true">
+                        <MudSelect T="GrupoCafe?" @bind-Value="fila.Grupo" Label="Grupo del café" Variant="Variant.Outlined" Dense="true" Required="true" RequiredError="Rellena este campo">
                             <MudSelectItem T="GrupoCafe?" Value="GrupoCafe.Casa">Casa (el de siempre)</MudSelectItem>
                             <MudSelectItem T="GrupoCafe?" Value="GrupoCafe.Descafeinado">Descafeinado</MudSelectItem>
                             <MudSelectItem T="GrupoCafe?" Value="GrupoCafe.Especial">Especial (el de la semana)</MudSelectItem>
                         </MudSelect>
-                        <MudSelect T="FormatoCafe?" @bind-Value="fila.Formato" Label="Formato" Variant="Variant.Outlined" Dense="true" Required="true">
+                        <MudSelect T="FormatoCafe?" @bind-Value="fila.Formato" Label="Formato" Variant="Variant.Outlined" Dense="true" Required="true" RequiredError="Rellena este campo">
                             <MudSelectItem T="FormatoCafe?" Value="FormatoCafe.Paquete">Paquete (1 kg o 2 kg, para el molino)</MudSelectItem>
                             <MudSelectItem T="FormatoCafe?" Value="FormatoCafe.Cuarto">Cuarto (250 g, para vender)</MudSelectItem>
                         </MudSelect>

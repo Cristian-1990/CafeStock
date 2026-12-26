@@ -84,7 +84,7 @@
     line-height: 1.5;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    color: #FFFFFF;
+    color: var(--texto-sobre-acento, #FFFFFF);
     background-color: var(--accent-terracota);
     border-radius: var(--radius-pill);
 }

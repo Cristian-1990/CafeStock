@@ -1,4 +1,5 @@
 using CSharpFunctionalExtensions;
+using CafeStock.Back.Auth;
 using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Errors.RegistrosCafe;
 using CafeStock.Back.Models;
@@ -12,11 +13,13 @@ public class RegistroCafeService : IRegistroCafeService
 {
     private readonly IRegistroCafeRepository _repository;
     private readonly IProductoService _productoService;
+    private readonly IUsuarioActual? _usuarioActual;
 
-    public RegistroCafeService(IRegistroCafeRepository repository, IProductoService productoService)
+    public RegistroCafeService(IRegistroCafeRepository repository, IProductoService productoService, IUsuarioActual? usuarioActual = null)
     {
         _repository = repository;
         _productoService = productoService;
+        _usuarioActual = usuarioActual;
     }
 
     public async Task<IEnumerable<RegistroCafe>> GetUltimosAsync(int cantidad = 20)
@@ -50,7 +53,8 @@ public class RegistroCafeService : IRegistroCafeService
 
     public async Task<Result<RegistroCafe, DomainError>> DeshacerVentaAsync(int registroId)
     {
-        var resultado = await _repository.DeshacerVentaAsync(registroId);
+        var usuario = _usuarioActual is null ? null : await _usuarioActual.GetNombreAsync();
+        var resultado = await _repository.DeshacerVentaAsync(registroId, usuario);
         if (resultado.IsSuccess)
             Log.Information("Venta deshecha: RegistroId={RegistroId}, ProductoId={ProductoId}", registroId, resultado.Value.ProductoId);
         return resultado;

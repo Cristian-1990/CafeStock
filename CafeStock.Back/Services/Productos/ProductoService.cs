@@ -1,4 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
+using CafeStock.Back.Auth;
 using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Errors.Productos;
 using CafeStock.Back.Models;
@@ -12,12 +13,16 @@ public class ProductoService : IProductoService
 {
     private readonly IProductoRepository _repository;
     private readonly IValidador<Producto> _validador;
+    private readonly IUsuarioActual? _usuarioActual;
 
-    public ProductoService(IProductoRepository repository, IValidador<Producto> validador)
+    public ProductoService(IProductoRepository repository, IValidador<Producto> validador, IUsuarioActual? usuarioActual = null)
     {
         _repository = repository;
         _validador = validador;
+        _usuarioActual = usuarioActual;
     }
+
+    private async Task<string?> UsuarioAsync() => _usuarioActual is null ? null : await _usuarioActual.GetNombreAsync();
 
     public async Task<IEnumerable<Producto>> GetAllAsync()
     {
@@ -39,11 +44,11 @@ public class ProductoService : IProductoService
         if (rotacion.IsFailure)
             return rotacion;
 
-        // Un producto con grupo de café se cuenta de uno en uno, como en Venta.
+        // Un producto con grupo de café se cuenta de uno en uno, como en Café.
         if (producto.GrupoCafe.EsDelTablero())
             producto = producto with { SeguimientoIndividual = true };
 
-        var resultado = await _repository.CreateAsync(producto);
+        var resultado = await _repository.CreateAsync(producto, await UsuarioAsync());
         if (resultado.IsSuccess)
         {
             Log.Information("Producto creado: Id={Id}, Nombre={Nombre}", resultado.Value.Id, resultado.Value.Nombre);
@@ -62,7 +67,7 @@ public class ProductoService : IProductoService
         if (rotacion.IsFailure)
             return rotacion;
 
-        var resultado = await _repository.UpdateAsync(id, producto);
+        var resultado = await _repository.UpdateAsync(id, producto, await UsuarioAsync());
         if (resultado.IsSuccess)
         {
             Log.Information("Producto editado: Id={Id}, Nombre={Nombre}", id, producto.Nombre);
@@ -128,7 +133,7 @@ public class ProductoService : IProductoService
             return Result.Failure<Producto, DomainError>(
                 ProductoErrors.Validation(["La cantidad recibida debe ser mayor que 0"]));
 
-        var resultado = await _repository.ConfirmarRecepcionAsync(id, cantidadRecibida);
+        var resultado = await _repository.ConfirmarRecepcionAsync(id, cantidadRecibida, await UsuarioAsync());
         if (resultado.IsSuccess)
             Log.Information("Stock repuesto: Id={Id}, Nombre={Nombre}, CantidadRecibida={CantidadRecibida}",
                 resultado.Value.Id, resultado.Value.Nombre, cantidadRecibida);
@@ -146,7 +151,7 @@ public class ProductoService : IProductoService
             return Result.Failure<Producto, DomainError>(
                 ProductoErrors.Validation(["El stock no puede ser menor que 0"]));
 
-        var resultado = await _repository.ActualizarStockActualAsync(id, nuevaCantidad);
+        var resultado = await _repository.ActualizarStockActualAsync(id, nuevaCantidad, await UsuarioAsync());
         if (resultado.IsSuccess)
             Log.Information("Stock actual actualizado por recuento: Id={Id}, Nombre={Nombre}, NuevaCantidad={NuevaCantidad}",
                 resultado.Value.Id, resultado.Value.Nombre, nuevaCantidad);
@@ -168,7 +173,7 @@ public class ProductoService : IProductoService
 
     public async Task<Result<Producto, DomainError>> AjustarStockAsync(int id, int delta)
     {
-        var resultado = await _repository.AjustarStockActualAsync(id, delta);
+        var resultado = await _repository.AjustarStockActualAsync(id, delta, await UsuarioAsync());
         if (resultado.IsSuccess)
             Log.Information("Stock ajustado: Id={Id}, Nombre={Nombre}, Delta={Delta}, StockResultante={StockResultante}",
                 resultado.Value.Id, resultado.Value.Nombre, delta, resultado.Value.StockActual);

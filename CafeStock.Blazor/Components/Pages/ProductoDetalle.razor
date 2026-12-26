@@ -67,7 +67,7 @@ else
     }
     else
     {
-        <MudText Typo="Typo.body1" Class="mb-4" Style="color:#9E9E9E; font-style:italic;">Sin descripción</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4" Style="color:var(--texto-vacio); font-style:italic;">Sin descripción</MudText>
     }
 
     <div class="d-flex flex-wrap gap-2 mb-4">
@@ -95,6 +95,12 @@ else
                    Href="@($"/productos/editar/{Id}")"
                    Class="editar-boton">
             Editar
+        </MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   StartIcon="@Icons.Material.Filled.History"
+                   Href="@($"/productos/{Id}/historial?volver={Uri.EscapeDataString(_urlVolver)}")"
+                   Class="editar-boton">
+            Historial de stock
         </MudButton>
     </div>
 }

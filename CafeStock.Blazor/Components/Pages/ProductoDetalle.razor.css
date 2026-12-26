@@ -9,7 +9,7 @@
     padding: 0 24px;
     font-size: 1rem;
     background-color: var(--boton-destacado);
-    color: var(--text-on-dark);
+    color: var(--texto-sobre-boton, var(--text-on-dark));
 }
 
 .volver ::deep .volver-boton:hover {
@@ -39,7 +39,7 @@
     background-color: rgba(var(--rgb-borde), 0.08);
 }
 
-/* Editar: acción secundaria, solo con borde suave. */
+/* Editar e Historial: acciones secundarias, solo con borde suave. */
 .acciones ::deep .editar-boton {
     min-height: var(--touch-min);
     border-color: rgba(var(--rgb-borde), 0.35);

@@ -15,9 +15,10 @@ public class TemaSettingsService
     private readonly IJSRuntime _jsRuntime;
     private bool _initialized;
 
+    /// <summary>Id del tema puesto. Siempre uno de <see cref="TemaCafeStock.Todos"/>.</summary>
     public string Actual { get; private set; } = TemaCafeStock.IdCafe;
 
-    public bool EsBlancoNegro => Actual == TemaCafeStock.IdBlancoNegro;
+    public TemaVisual Tema => TemaCafeStock.Buscar(Actual);
 
     public event Action<string>? TemaCambiado;
 
@@ -32,19 +33,16 @@ public class TemaSettingsService
         if (_initialized) return;
 
         var guardado = await _jsRuntime.InvokeAsync<string?>("localStorage.getItem", StorageKey);
-        Actual = guardado == TemaCafeStock.IdBlancoNegro ? TemaCafeStock.IdBlancoNegro : TemaCafeStock.IdCafe;
+        Actual = TemaCafeStock.Buscar(guardado).Id;
         _initialized = true;
         TemaCambiado?.Invoke(Actual);
     }
 
     public async Task SetAsync(string id)
     {
-        Actual = id == TemaCafeStock.IdBlancoNegro ? TemaCafeStock.IdBlancoNegro : TemaCafeStock.IdCafe;
+        Actual = TemaCafeStock.Buscar(id).Id;
         await _jsRuntime.InvokeVoidAsync("localStorage.setItem", StorageKey, Actual);
         await _jsRuntime.InvokeVoidAsync("document.documentElement.setAttribute", "data-tema", Actual);
         TemaCambiado?.Invoke(Actual);
     }
-
-    public Task AlternarAsync() =>
-        SetAsync(EsBlancoNegro ? TemaCafeStock.IdCafe : TemaCafeStock.IdBlancoNegro);
 }

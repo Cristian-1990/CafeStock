@@ -21,7 +21,8 @@
 
 
 #components-reconnect-modal {
-    background-color: white;
+    color: var(--modal-texto, inherit);
+    background-color: var(--modal-fondo, white);
     width: 20rem;
     margin: 20vh auto;
     padding: 2rem;

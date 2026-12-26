@@ -5,6 +5,7 @@ using CafeStock.Back.Infrastructure;
 using CafeStock.Back.Mappers;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.HojasCafe.Base;
+using CafeStock.Back.Repositories.MovimientosStock.EfCore;
 using CSharpFunctionalExtensions;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -144,7 +145,13 @@ public class HojasCafeEfRepository : IHojaCafeRepository
                         RecepcionadoPor = recepcionadoPor,
                         FechaRecepcion = ahora
                     });
-                    producto.StockActual += 1;
+                }
+
+                // Un movimiento por café, no uno por paquete.
+                foreach (var porProducto in paquetes.GroupBy(p => p.ProductoId))
+                {
+                    var producto = productos[porProducto.Key];
+                    context.CambiarStock(producto, producto.StockActual + porProducto.Count(), TipoMovimientoStock.RecepcionCafe, recepcionadoPor);
                 }
 
                 await context.SaveChangesAsync();
