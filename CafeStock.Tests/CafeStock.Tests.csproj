@@ -9,6 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="bunit" Version="2.15.2" />
         <PackageReference Include="coverlet.collector" Version="6.0.4" />
         <PackageReference Include="FluentAssertions" Version="8.10.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
@@ -24,6 +25,9 @@
 
     <ItemGroup>
       <ProjectReference Include="..\CafeStock.Back\CafeStock.Back.csproj" />
+      <ProjectReference Include="..\CafeStock.Blazor\CafeStock.Blazor.csproj" />
+      <!-- Los tests de la parte web usan las mismas librerías de ASP.NET que la app (no paquetes sueltos más viejos). -->
+      <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
 
 </Project>

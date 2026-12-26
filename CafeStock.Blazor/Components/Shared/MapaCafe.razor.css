@@ -43,9 +43,9 @@
 }
 
 /* Colores de grupo (los de la hoja a mano). Cada columna los hereda por su clase. */
-.cafe-grupo-casa      { --cafe-color: #6D4C41; }   /* espresso: el café de siempre */
-.cafe-grupo-especial  { --cafe-color: #C17817; }   /* caramelo: el acento de la marca */
-.cafe-grupo-decaf     { --cafe-color: #5F7D5B; }   /* verde salvia: tranquilo, sin cafeína */
+.cafe-grupo-casa      { --cafe-color: var(--cafe-casa, #6D4C41); }   /* espresso: el café de siempre */
+.cafe-grupo-especial  { --cafe-color: var(--cafe-especial, #C17817); }   /* caramelo: el acento de la marca */
+.cafe-grupo-decaf     { --cafe-color: var(--cafe-decaf, #5F7D5B); }   /* verde salvia: tranquilo, sin cafeína */
 
 .cafe-columna {
     min-width: 0;
@@ -90,7 +90,7 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     text-align: center;
-    color: #FFFFFF;
+    color: var(--texto-sobre-cafe, #FFFFFF);
     background-color: var(--cafe-color);
     border-radius: 999px;
 }
@@ -146,12 +146,12 @@
 
 /* Vacío: fondo claro y un "+" tenue que invita a tocarlo. */
 .cafe-recuadro-libre {
-    background-color: #FFFFFF;
+    background-color: var(--cafe-fondo, #FFFFFF);
 }
 
 .cafe-recuadro-libre:hover:not(:disabled),
 .cafe-recuadro-libre:focus-visible {
-    background-color: color-mix(in srgb, var(--cafe-color) 12%, #FFFFFF);
+    background-color: color-mix(in srgb, var(--cafe-color) 12%, var(--cafe-fondo, #FFFFFF));
 }
 
 .cafe-recuadro ::deep .cafe-recuadro-mas {
@@ -163,13 +163,13 @@
 
 /* Marcado: relleno del color del grupo y el nombre dentro, como el código escrito a mano en la hoja. */
 .cafe-recuadro-usado {
-    background-color: color-mix(in srgb, var(--cafe-color) 22%, #FFFFFF);
+    background-color: color-mix(in srgb, var(--cafe-color) 22%, var(--cafe-fondo, #FFFFFF));
     color: var(--color-dark);
 }
 
 .cafe-recuadro-usado:hover:not(:disabled),
 .cafe-recuadro-usado:focus-visible {
-    background-color: color-mix(in srgb, var(--cafe-color) 34%, #FFFFFF);
+    background-color: color-mix(in srgb, var(--cafe-color) 34%, var(--cafe-fondo, #FFFFFF));
 }
 
 /* Número de posición (1E, 2E... 1D, 2D...) en la esquina: no tapa ni el "+" ni el nombre. */

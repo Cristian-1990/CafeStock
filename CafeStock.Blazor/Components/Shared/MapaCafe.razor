@@ -26,7 +26,7 @@ else
                           Label="¿Quién lo registra?"
                           Variant="Variant.Outlined"
                           Immediate="true"
-                          Required="true"
+                          Required="true" RequiredError="Rellena este campo"
                           Style="max-width:300px;"/>
         </div>
         <p class="cafe-ayuda">
@@ -119,7 +119,7 @@ else
 
     private static readonly GrupoCafe[] _grupos = [GrupoCafe.Casa, GrupoCafe.Especial, GrupoCafe.Descafeinado];
 
-    /// <summary>Se avisa a la página (Venta) cada vez que se registra o se deshace un uso, para que refresque su historial.</summary>
+    /// <summary>Se avisa a la página (Café) cada vez que se registra o se deshace un uso, para que refresque su historial.</summary>
     [Parameter] public EventCallback OnCambio { get; set; }
 
     /// <summary>Hoja que se muestra (null = la actual, la que se vende).</summary>

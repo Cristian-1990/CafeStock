@@ -44,7 +44,7 @@ public class ProductoService : IProductoService
         if (rotacion.IsFailure)
             return rotacion;
 
-        // Un producto con grupo de café se cuenta de uno en uno, como en Venta.
+        // Un producto con grupo de café se cuenta de uno en uno, como en Café.
         if (producto.GrupoCafe.EsDelTablero())
             producto = producto with { SeguimientoIndividual = true };
 

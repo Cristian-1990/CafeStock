@@ -54,6 +54,7 @@ try
     builder.Services.AddRazorComponents()
         .AddInteractiveServerComponents();
     builder.Services.AddMudServices();
+    builder.Services.AddTransient<MudBlazor.MudLocalizer, CafeStock.Blazor.Services.TextosMudBlazorEs>();
     // Paleta café de la app como colores por defecto de todas las gráficas
     builder.Services.AddApexCharts(e =>
     {
