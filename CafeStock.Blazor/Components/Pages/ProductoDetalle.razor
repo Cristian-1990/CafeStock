@@ -96,6 +96,12 @@ else
                    Class="editar-boton">
             Editar
         </MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   StartIcon="@Icons.Material.Filled.History"
+                   Href="@($"/productos/{Id}/historial?volver={Uri.EscapeDataString(_urlVolver)}")"
+                   Class="editar-boton">
+            Historial de stock
+        </MudButton>
     </div>
 }
 

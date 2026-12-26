@@ -1,0 +1,124 @@
+@page "/productos/{Id:int}/historial"
+@attribute [Authorize(Policy = Politicas.Encargado)]
+@using CafeStock.Back.Services.MovimientosStock
+@inject IProductoService ProductoService
+@inject IMovimientoStockService MovimientoStockService
+
+<PageTitle>Historial de stock</PageTitle>
+
+<div class="mb-4">
+    <MudButton Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ArrowBack" Href="@_urlFicha">Volver al producto</MudButton>
+</div>
+
+<div class="mb-4" style="background-color:rgba(var(--rgb-borde),0.10); border-radius:12px; padding:16px 24px; display:inline-block;">
+    <MudText Typo="Typo.h4" Style="color:var(--color-dark); margin:0;">Historial de stock</MudText>
+    @if (_producto is not null)
+    {
+        <MudText Typo="Typo.body1" Style="color:var(--text-muted); margin:0;">@_producto.Nombre · ahora hay <b>@_producto.StockActual.ToString("0.##")</b></MudText>
+    }
+</div>
+
+@if (_cargando)
+{
+    <div><MudProgressCircular Color="Color.Primary" Indeterminate="true"/></div>
+}
+else if (_producto is null)
+{
+    <MudAlert Severity="Severity.Error">No se ha encontrado este producto.</MudAlert>
+}
+else if (_error)
+{
+    <MudAlert Severity="Severity.Error">No se ha podido cargar el historial. Inténtalo de nuevo.</MudAlert>
+}
+else if (_movimientos.Count == 0)
+{
+    <MudAlert Severity="Severity.Info">Este producto todavía no tiene movimientos.</MudAlert>
+}
+else
+{
+    <MudTable Items="_movimientos" Hover="true" Striped="true" Elevation="2" Style="font-variant-numeric:tabular-nums;">
+        <HeaderContent>
+            <MudTh>Fecha</MudTh>
+            <MudTh>Qué pasó</MudTh>
+            <MudTh>Cambio</MudTh>
+            <MudTh>Quedan</MudTh>
+            <MudTh>Quién</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Fecha">@context.Fecha.ToString("dd/MM/yyyy HH:mm")</MudTd>
+            <MudTd DataLabel="Qué pasó">@Texto(context.Tipo)</MudTd>
+            <MudTd DataLabel="Cambio"><b style="color:@ColorDe(context.Cantidad)">@context.Cantidad.ToString("+0.##;−0.##;0")</b></MudTd>
+            <MudTd DataLabel="Quedan">@context.StockResultante.ToString("0.##")</MudTd>
+            <MudTd DataLabel="Quién">@(string.IsNullOrWhiteSpace(context.Usuario) ? "—" : context.Usuario)</MudTd>
+        </RowTemplate>
+    </MudTable>
+
+    @if (_hayMas)
+    {
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Class="mt-4" Style="min-height:var(--touch-min);" OnClick="VerMasAsync">
+            Ver más antiguos
+        </MudButton>
+    }
+}
+
+@code {
+    private const int PorPagina = 50;
+
+    [Parameter] public int Id { get; set; }
+
+    // El "volver" de la ficha, para no perder el listado de origen al pasar por aquí. Lo valida la propia ficha.
+    [Parameter, SupplyParameterFromQuery(Name = "volver")] public string? Volver { get; set; }
+
+    private string _urlFicha => $"/productos/{Id}" + (string.IsNullOrWhiteSpace(Volver) ? "" : $"?volver={Uri.EscapeDataString(Volver)}");
+
+    private Producto? _producto;
+    private List<MovimientoStock> _movimientos = [];
+    private int _cantidad = PorPagina;
+    private bool _hayMas;
+    private bool _error;
+    private bool _cargando = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var producto = await ProductoService.GetByIdAsync(Id);
+        if (producto.IsSuccess)
+        {
+            _producto = producto.Value;
+            await CargarAsync();
+        }
+        _cargando = false;
+    }
+
+    private Task VerMasAsync()
+    {
+        _cantidad += PorPagina;
+        return CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        // Se pide uno de más solo para saber si quedan movimientos más antiguos.
+        var resultado = await MovimientoStockService.GetPorProductoAsync(Id, _cantidad + 1);
+        _error = resultado.IsFailure;
+        if (_error) return;
+
+        _hayMas = resultado.Value.Count > _cantidad;
+        _movimientos = resultado.Value.Take(_cantidad).ToList();
+    }
+
+    private static string ColorDe(decimal cantidad) =>
+        cantidad > 0 ? "var(--color-good)" : cantidad < 0 ? "var(--color-bad)" : "inherit";
+
+    private static string Texto(TipoMovimientoStock tipo) => tipo switch
+    {
+        TipoMovimientoStock.Inicial => "Punto de partida",
+        TipoMovimientoStock.Recuento => "Recuento",
+        TipoMovimientoStock.Recepcion => "Recepción",
+        TipoMovimientoStock.CorreccionCompra => "Corrección de factura",
+        TipoMovimientoStock.VentaCafe => "Café usado",
+        TipoMovimientoStock.VentaCafeDeshecha => "Café usado, deshecho",
+        TipoMovimientoStock.RecepcionCafe => "Recepción de café",
+        TipoMovimientoStock.EdicionFicha => "Cambio en la ficha",
+        _ => tipo.ToString()
+    };
+}
