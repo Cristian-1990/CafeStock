@@ -26,6 +26,8 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<StockRealizadoEntity> StocksRealizados { get; set; } = null!;
     public DbSet<HojaCafeEntity> HojasCafe { get; set; } = null!;
     public DbSet<PaqueteCafeEntity> PaquetesCafe { get; set; } = null!;
+    public DbSet<EnlaceIngredienteEntity> EnlacesIngrediente { get; set; } = null!;
+    public DbSet<PrecioVentaRecetaEntity> PreciosVentaReceta { get; set; } = null!;
     public DbSet<MovimientoStockEntity> MovimientosStock { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) //
@@ -115,6 +117,16 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
         modelBuilder.Entity<StockRealizadoEntity>()
             .HasIndex(s => s.ProveedorId)
             .IsUnique();
+
+        // Escandallo: un enlace por ingrediente y unidad. Si se borra el producto, el enlace se queda sin él y el
+        // coste de esas recetas pasa a "incompleto" (SetNull), en vez de impedir el borrado.
+        modelBuilder.Entity<EnlaceIngredienteEntity>()
+            .HasOne(e => e.Producto).WithMany().HasForeignKey(e => e.ProductoId).OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<EnlaceIngredienteEntity>()
+            .HasIndex(e => new { e.Clave, e.Unidad })
+            .IsUnique();
+        modelBuilder.Entity<PrecioVentaRecetaEntity>().HasKey(p => p.RecetaId);
+        modelBuilder.Entity<PrecioVentaRecetaEntity>().Property(p => p.RecetaId).ValueGeneratedNever();
 
         // Hojas de café: cada paquete nace en una hoja (Restrict: una hoja con paquetes no se borra) y es de un
         // producto (Cascade, como el resto del historial del producto). El registro de uso apunta, de forma

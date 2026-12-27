@@ -59,6 +59,42 @@ namespace CafeStock.Back.Migrations
                     b.ToTable("Compras");
                 });
 
+            modelBuilder.Entity("CafeStock.Back.Entity.EnlaceIngredienteEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ContenidoPorUnidad")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ProductoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("SinCoste")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Unidad")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductoId");
+
+                    b.HasIndex("Clave", "Unidad")
+                        .IsUnique();
+
+                    b.ToTable("EnlacesIngrediente");
+                });
+
             modelBuilder.Entity("CafeStock.Back.Entity.HojaCafeEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -175,6 +211,19 @@ namespace CafeStock.Back.Migrations
                     b.HasIndex("ProductoId");
 
                     b.ToTable("PaquetesCafe");
+                });
+
+            modelBuilder.Entity("CafeStock.Back.Entity.PrecioVentaRecetaEntity", b =>
+                {
+                    b.Property<int>("RecetaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("RecetaId");
+
+                    b.ToTable("PreciosVentaReceta");
                 });
 
             modelBuilder.Entity("CafeStock.Back.Entity.PresupuestoEntity", b =>
@@ -641,6 +690,16 @@ namespace CafeStock.Back.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Proveedor");
+                });
+
+            modelBuilder.Entity("CafeStock.Back.Entity.EnlaceIngredienteEntity", b =>
+                {
+                    b.HasOne("CafeStock.Back.Entity.ProductoEntity", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Producto");
                 });
 
             modelBuilder.Entity("CafeStock.Back.Entity.LineaCompraEntity", b =>
