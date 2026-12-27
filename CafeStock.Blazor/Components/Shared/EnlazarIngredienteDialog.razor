@@ -34,7 +34,7 @@
                                      Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-4"/>
                 }
 
-                <MudNumericField T="decimal?" @bind-Value="_contenido" Label="@PreguntaContenido"
+                <MudNumericField T="decimal?" @bind-Value="_contenido" Label="@NombreContenido"
                                  Min="0" HideSpinButtons="true" Immediate="true" Format="0.####"
                                  Adornment="Adornment.End" AdornmentText="@TextosEscandallo.Unidad(Ingrediente.Unidad)"
                                  HelperText="@Ayuda" HelperTextOnFocus="false"
@@ -84,15 +84,19 @@
         _ => "unidades"
     };
 
-    // Se pregunta por lo que se paga y no por "la unidad": hay productos en gramos cuyo precio es el del paquete.
-    private string PreguntaContenido => Precio > 0
-        ? $"Por {Precio.Value:0.00##} €, ¿cuánto te llevas?"
-        : "Por ese precio, ¿cuánto te llevas?";
+    private string NombreContenido => Ingrediente.Unidad switch
+    {
+        UnidadReceta.Gramos => "Peso del producto",
+        UnidadReceta.Mililitros => "Cantidad del producto",
+        _ => "Unidades que trae el producto"
+    };
 
     // El espresso se mide en ml y el café se compra por kilos: hay que decir cuánto sale ya preparado.
-    private string? Ayuda => Ingrediente.Unidad == UnidadReceta.Mililitros && _producto?.Unidad != UnidadMedida.Litros
-        ? "Pon los ml que salen. Por ejemplo, de 1 kg de café salen unos 55 espressos dobles de 30 ml: 1650 ml."
-        : null;
+    private string Ayuda =>
+        (Precio > 0 ? $"Lo que trae entero, por los {Precio.Value:0.00##} € que pagas." : "Lo que trae entero.") +
+        (Ingrediente.Unidad == UnidadReceta.Mililitros && _producto?.Unidad != UnidadMedida.Litros
+            ? " Si es café, los ml que salen: de 1 kg, unos 55 espressos dobles de 30 ml, 1650 ml."
+            : "");
 
     private bool PuedeAceptar => _sinCoste || (_producto is not null && _contenido > 0 && Precio > 0);
 
@@ -108,12 +112,12 @@
     {
         _producto = producto;
         _precio = null;
-        // Solo lo que es seguro: un kilo son 1000 g y un litro 1000 ml. Lo demás depende del envase.
+        // Un kilo son 1000 g y un litro 1000 ml. Si no se compra así, se propone lo que diga el nombre ("2,5 Kg").
         _contenido = (producto?.Unidad, Ingrediente.Unidad) switch
         {
             (UnidadMedida.Kg, UnidadReceta.Gramos) => 1000m,
             (UnidadMedida.Litros, UnidadReceta.Mililitros) => 1000m,
-            _ => null
+            _ => producto is null ? null : TextosEscandallo.TamañoEnNombre(producto.Nombre, Ingrediente.Unidad)
         };
     }
 

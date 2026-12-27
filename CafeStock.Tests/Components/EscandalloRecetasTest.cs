@@ -201,7 +201,7 @@ public class EscandalloRecetasTest
 
         await vista.InvokeAsync(() => vista.FindComponent<MudAutocomplete<Producto>>().Instance.ValueChanged.InvokeAsync(LecheEntera));
 
-        vista.Markup.Should().NotContain("Pon los ml que salen");
+        vista.Markup.Should().NotContain("Si es café");
         Texto(vista.Find("[aria-live=polite]")).Should().Be("Así, 250 ml cuestan 0,33 €.");
         Guardar(vista).Click();
         (await ResultadoAsync(dialogo)).Should().Be(new EnlazarIngredienteDialog.Resultado(
@@ -216,7 +216,7 @@ public class EscandalloRecetasTest
         Guardar(vista).HasAttribute("disabled").Should().BeTrue();
 
         await vista.InvokeAsync(() => vista.FindComponents<MudNumericField<decimal?>>()[0].Instance.ValueChanged.InvokeAsync(8.40m));
-        vista.Markup.Should().Contain("Pon los ml que salen");
+        vista.Markup.Should().Contain("Si es café");
         Guardar(vista).Click();
 
         var resultado = await ResultadoAsync(dialogo);
@@ -236,6 +236,30 @@ public class EscandalloRecetasTest
         (await ResultadoAsync(dialogo)).Should().Be(new EnlazarIngredienteDialog.Resultado(
             new EnlaceIngrediente { Nombre = "Hielos", Unidad = UnidadReceta.Unidades, SinCoste = true }, null));
     }
+
+    [Test]
+    public async Task Dialogo_SiElNombreDiceElPeso_LoPoneSolo()
+    {
+        var harina = new Producto { Id = 9, Nombre = "Harina de trigo Gallo 2,5 Kg", Unidad = UnidadMedida.Gramos, PrecioUnitario = 2.90m };
+        var (vista, _) = await AbrirAsync(new IngredienteReceta("Harina", 220m, UnidadReceta.Gramos));
+
+        await vista.InvokeAsync(() => vista.FindComponent<MudAutocomplete<Producto>>().Instance.ValueChanged.InvokeAsync(harina));
+
+        vista.Markup.Should().Contain("Peso del producto");
+        Texto(vista.Find("[aria-live=polite]")).Should().Be("Así, 220 g cuestan 0,26 €.");
+    }
+
+    [TestCase("Harina de trigo Gallo 2,5 Kg", UnidadReceta.Gramos, 2500)]
+    [TestCase("Burundi Butegana — 250g", UnidadReceta.Gramos, 250)]
+    [TestCase("Agua Bezoya 50 cl", UnidadReceta.Mililitros, 500)]
+    [TestCase("Zumo 1.5 L", UnidadReceta.Mililitros, 1500)]
+    [TestCase("Burundi Butegana — 1kg", UnidadReceta.Mililitros, null)]   // de un kilo de café no salen 1000 ml
+    [TestCase("Néctar 6 x 200 ml", UnidadReceta.Mililitros, null)]
+    [TestCase("Chocolate valor 70%", UnidadReceta.Gramos, null)]
+    [TestCase("Tónica 7 gotas", UnidadReceta.Gramos, null)]
+    [TestCase("Azúcar moreno", UnidadReceta.Gramos, null)]
+    public void TamañoEnNombre_SoloLoQueSeguroDice(string nombre, UnidadReceta unidad, int? esperado) =>
+        CafeStock.Blazor.Services.TextosEscandallo.TamañoEnNombre(nombre, unidad).Should().Be(esperado);
 
     [TestCase(0, "0,00 €")]
     [TestCase(0.004, "< 0,01 €")]
