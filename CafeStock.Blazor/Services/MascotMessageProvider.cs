@@ -32,6 +32,9 @@ public class MascotMessageProvider : IMascotMessageProvider
         ["catalogo"] = (MascotPose.Producto,
             "Este es tu catálogo: cada producto con su foto, proveedor y precio de referencia. Toca uno para ver o editar sus datos."),
 
+        ["escandallo"] = (MascotPose.Producto,
+            "Aquí ves lo que cuesta cada receta. Enlaza cada ingrediente con el producto que compras: solo hay que hacerlo una vez y vale para todas las recetas."),
+
         ["proveedores"] = (MascotPose.Telefono,
             "Aquí tienes el contacto de cada proveedor: teléfono, día de reparto y notas. También puedes ver su historial de compras desde su ficha."),
 

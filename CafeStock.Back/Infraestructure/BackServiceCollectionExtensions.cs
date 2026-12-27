@@ -3,6 +3,8 @@ using CafeStock.Back.Entity;
 using CafeStock.Back.Models;
 using CafeStock.Back.Repositories.Compras.Base;
 using CafeStock.Back.Repositories.Compras.EfCore;
+using CafeStock.Back.Repositories.Escandallos.Base;
+using CafeStock.Back.Repositories.Escandallos.EfCore;
 using CafeStock.Back.Repositories.Presupuestos.Base;
 using CafeStock.Back.Repositories.Presupuestos.EfCore;
 using CafeStock.Back.Repositories.Productos.Base;
@@ -21,6 +23,7 @@ using CafeStock.Back.Repositories.StocksRealizados.Base;
 using CafeStock.Back.Repositories.StocksRealizados.EfCore;
 using CafeStock.Back.Services.Agenda;
 using CafeStock.Back.Services.Compras;
+using CafeStock.Back.Services.Escandallos;
 using CafeStock.Back.Services.Facturas;
 using CafeStock.Back.Services.Informes;
 using CafeStock.Back.Services.Presupuestos;
@@ -34,6 +37,7 @@ using CafeStock.Back.Services.StocksRealizados;
 using CafeStock.Back.Services.Usuarios;
 using CafeStock.Back.Validators.Common;
 using CafeStock.Back.Validators.Compras;
+using CafeStock.Back.Validators.Escandallos;
 using CafeStock.Back.Validators.Presupuestos;
 using CafeStock.Back.Validators.Productos;
 using CafeStock.Back.Validators.Proveedores;
@@ -92,6 +96,21 @@ public static class BackServiceCollectionExtensions
         // AddCafeStockIdentity para poder resolver UserManager y RoleManager.
         services.AddSingleton<IUsuarioService, UsuarioService>();
 
+        return services;
+    }
+
+    /// <summary>
+    /// Registra el escandallo, que además de la base de datos necesita la dirección del Recetario (de donde
+    /// salen las recetas). Va encima de AddCafeStockBack.
+    /// </summary>
+    public static IServiceCollection AddEscandallo(this IServiceCollection services, string connectionString, Uri urlRecetario)
+    {
+        services.AddSingleton<IEscandalloRepository>(_ => new EscandallosEfRepository(connectionString));
+        services.AddScoped<IValidador<EnlaceIngrediente>, ValidadorEnlaceIngrediente>();
+        // Un solo HttpClient para toda la app. 5 segundos: si el Recetario está apagado, la pantalla avisa pronto.
+        services.AddSingleton<IRecetarioClient>(_ => new RecetarioHttpClient(
+            new HttpClient { BaseAddress = urlRecetario, Timeout = TimeSpan.FromSeconds(5) }));
+        services.AddScoped<IEscandalloService, EscandalloService>();
         return services;
     }
 

@@ -62,6 +62,10 @@
                 const el = document.getElementById('prod-' + id);
                 if (el) el.scrollIntoView({ block: 'center' });
             } catch (e) { }
+        },
+        // En pantallas estrechas el escandallo enseña la lista o el detalle: lleva a lo que se acaba de abrir.
+        irEnEstrecho: (id) => {
+            if (matchMedia('(max-width: 1279px)').matches) document.getElementById(id)?.scrollIntoView();
         }
     };
 </script>

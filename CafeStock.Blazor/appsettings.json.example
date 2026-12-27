@@ -6,6 +6,9 @@
     }
   },
   "AllowedHosts": "*",
+  "Recetario": {
+    "Url": "http://localhost:5063"
+  },
   "Email": {
     "SmtpHost": "PENDIENTE_CONFIGURAR",
     "Puerto": "PENDIENTE_CONFIGURAR",
