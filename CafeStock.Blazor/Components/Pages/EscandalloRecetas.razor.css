@@ -136,6 +136,18 @@
     justify-content: space-between;
 }
 
+.detalle-titulo h2 {
+    flex: 1 1 150px;
+}
+
+.foto {
+    width: 112px;
+    height: 112px;
+    object-fit: cover;
+    background-color: var(--bg-sunken);
+    border-radius: 14px;
+}
+
 .detalle h2, .detalle h3 {
     margin: 0;
     color: var(--text-espresso);

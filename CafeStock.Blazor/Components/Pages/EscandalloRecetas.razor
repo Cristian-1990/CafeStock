@@ -76,6 +76,8 @@ else
             {
                 <a class="volver" href="escandallo">← Todas las recetas</a>
                 <div class="detalle-titulo">
+                    @* Sin foto, o con el Recetario apagado, el hueco desaparece. *@
+                    <img @key="elegida.Receta.Id" class="foto" src="@($"escandallo/foto/{elegida.Receta.Id}")" alt="" onerror="this.hidden = true"/>
                     <h2>@elegida.Receta.Titulo</h2>
                     @Etiqueta(elegida)
                 </div>

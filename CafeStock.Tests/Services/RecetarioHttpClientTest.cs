@@ -62,6 +62,27 @@ public class RecetarioHttpClientTest
     }
 
     [Test]
+    public async Task GetFoto_DevuelveLaImagenDeEsaReceta()
+    {
+        var recetario = Contesta("imagen", tipo: "image/webp");
+
+        var foto = await Cliente(recetario).GetFotoAsync(7);
+
+        recetario.Pedida.Should().Be("http://recetario.test/api/recetas/7/foto");
+        foto!.Tipo.Should().Be("image/webp");
+        Encoding.UTF8.GetString(foto.Contenido).Should().Be("imagen");
+    }
+
+    [Test]
+    public async Task GetFoto_SiNoHayONoEsUnaImagen_DevuelveNull()
+    {
+        (await Cliente(Contesta("", HttpStatusCode.NotFound, "image/webp")).GetFotoAsync(7)).Should().BeNull();
+        (await Cliente(Contesta("<script></script>", tipo: "text/html")).GetFotoAsync(7)).Should().BeNull();
+        (await Cliente(Contesta("<svg/>", tipo: "image/svg+xml")).GetFotoAsync(7)).Should().BeNull();
+        (await Cliente(new RecetarioFalso(() => throw new HttpRequestException("apagado"))).GetFotoAsync(7)).Should().BeNull();
+    }
+
+    [Test]
     public async Task GetRecetas_RecetarioConErrorOApagado_DevuelveFailure()
     {
         var conError = Cliente(Contesta("", HttpStatusCode.InternalServerError));

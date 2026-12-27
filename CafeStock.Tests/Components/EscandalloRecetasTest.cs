@@ -121,6 +121,7 @@ public class EscandalloRecetasTest
 
         var pagina = Pintar(1);
 
+        pagina.Find(".foto").GetAttribute("src").Should().Be("escandallo/foto/1");
         pagina.FindAll(".cifras dd").Select(Texto).Should().Equal("—", "€", "—");
         pagina.FindAll(".ingredientes li").Select(Texto).Should().Equal(
             "Leche · 250 ml Leche entera 0,33 € Cambiar",

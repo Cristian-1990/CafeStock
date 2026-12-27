@@ -156,6 +156,7 @@ try
     });
     app.MapStaticAssets();
     app.MapAuthEndpoints();
+    app.MapEscandalloEndpoints();
     app.MapRazorComponents<App>()
         .AddInteractiveServerRenderMode();
 

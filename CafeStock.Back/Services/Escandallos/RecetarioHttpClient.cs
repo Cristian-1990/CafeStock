@@ -40,4 +40,22 @@ public class RecetarioHttpClient : IRecetarioClient
             return Result.Failure<IReadOnlyList<RecetaRecetario>, DomainError>(EscandalloErrors.RecetarioNoDisponible(ex.Message));
         }
     }
+
+    public async Task<FotoReceta?> GetFotoAsync(int recetaId)
+    {
+        try
+        {
+            using var respuesta = await _http.GetAsync($"api/recetas/{recetaId}/foto");
+            // Solo imágenes: lo que salga de aquí lo sirve CafeStock con su propia dirección.
+            return respuesta.IsSuccessStatusCode
+                   && respuesta.Content.Headers.ContentType?.MediaType is ("image/webp" or "image/png" or "image/jpeg" or "image/gif") and var tipo
+                ? new FotoReceta(await respuesta.Content.ReadAsByteArrayAsync(), tipo)
+                : null;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "No se ha podido leer la foto de la receta {RecetaId}", recetaId);
+            return null;
+        }
+    }
 }
