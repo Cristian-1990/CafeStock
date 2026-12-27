@@ -109,8 +109,23 @@
     display: none;
     align-items: center;
     min-height: var(--touch-min);
+    margin-bottom: 12px;
+    padding: 0 18px;
     font-weight: 600;
-    color: var(--accent-terracota);
+    color: var(--texto-sobre-boton, var(--text-on-dark));
+    text-decoration: none;
+    background-color: var(--boton-destacado);
+    border-radius: var(--radius-pill);
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.volver:hover {
+    background-color: var(--boton-destacado-hover);
+}
+
+.volver:active {
+    transform: scale(0.98);
+    transition-duration: 0.12s;
 }
 
 .detalle-titulo {
