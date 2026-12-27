@@ -67,8 +67,47 @@
     color: var(--text-espresso);
 }
 
+.plegable {
+    border-top: 1px solid rgba(var(--rgb-borde), 0.18);
+}
+
+.plegable summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0 8px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.plegable summary::-webkit-details-marker {
+    display: none;
+}
+
+.plegable summary:focus-visible {
+    outline: 3px solid var(--accent-gold);
+    outline-offset: 2px;
+}
+
+/* Flecha que gira al abrir, como la del selector de temas. */
+.plegable summary::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    margin-right: 6px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.18s ease;
+}
+
+.plegable[open] summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
 .subgrupo {
-    margin: 16px 0 8px;
+    margin: 0;
     font-size: 1rem;
     font-weight: 600;
     color: var(--text-espresso);

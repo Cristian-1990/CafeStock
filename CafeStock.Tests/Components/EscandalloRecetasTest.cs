@@ -139,6 +139,33 @@ public class EscandalloRecetasTest
     }
 
     [Test]
+    public void Subgrupos_SalenPlegadosYSeAbrenAlTocarlosAlBuscarOConSuReceta()
+    {
+        RecetaRecetario De(int id, string titulo, string subgrupo) => new(id, titulo, "Salados", 1, [Leche], subgrupo);
+        Hay((De(1, "Caprese", "Rellenos"), null), (De(2, "Aguacate", "Tostadas especiales"), null));
+        var navegacion = _contexto.Services.GetRequiredService<NavigationManager>();
+        var pagina = Pintar(grupo: GrupoReceta.Comida);
+        List<string> Abiertos() => pagina.FindAll(".plegable[open] .subgrupo").Select(Texto).ToList();
+
+        Abiertos().Should().BeEmpty();
+
+        pagina.Find(".plegable summary").Click();
+        Abiertos().Should().Equal("Rellenos (1)");
+        pagina.Find(".plegable summary").Click();
+        Abiertos().Should().BeEmpty();
+
+        pagina.Find(".lista input").Input("agua");
+        Abiertos().Should().Equal("Tostadas especiales (1)");
+        pagina.Find(".lista input").Input("");
+        Abiertos().Should().BeEmpty();
+
+        navegacion.NavigateTo("escandallo?grupo=Comida&receta=2");
+        Abiertos().Should().Equal("Tostadas especiales (1)");
+        navegacion.NavigateTo("escandallo?grupo=Comida");
+        Abiertos().Should().Equal(["Tostadas especiales (1)"], "al volver se sigue donde se estaba");
+    }
+
+    [Test]
     public void AbrirUnaRecetaYVolver_SigueEnElMismoGrupo()
     {
         Hay((Receta(7, "Ice latte", Leche), null));
