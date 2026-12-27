@@ -64,8 +64,8 @@
             } catch (e) { }
         },
         // En pantallas estrechas el escandallo enseña la lista o el detalle: lleva a lo que se acaba de abrir.
-        irEnMovil: (id) => {
-            if (matchMedia('(max-width: 959px)').matches) document.getElementById(id)?.scrollIntoView();
+        irEnEstrecho: (id) => {
+            if (matchMedia('(max-width: 1279px)').matches) document.getElementById(id)?.scrollIntoView();
         }
     };
 </script>

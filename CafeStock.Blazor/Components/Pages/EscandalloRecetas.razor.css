@@ -183,7 +183,7 @@
     color: var(--text-espresso);
 }
 
-@media (max-width: 959px) {
+@media (max-width: 1279px) {
     .escandallo {
         grid-template-columns: minmax(0, 1fr);
     }
