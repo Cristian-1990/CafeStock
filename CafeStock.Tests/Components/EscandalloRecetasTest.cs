@@ -277,10 +277,10 @@ public class EscandalloRecetasTest
         _escandallos.Verify(s => s.GetGastosAsync(), Times.Never);
     }
 
-    private AngleSharp.Dom.IElement Gastos(RecetaRecetario receta, decimal? venta, decimal? horas = 320m)
+    private AngleSharp.Dom.IElement Gastos(RecetaRecetario receta, decimal? venta)
     {
         _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);
-        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(new GastosMensuales { Personal = 4000m, HorasPagadas = horas, Ventas = 10000m });
+        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(new GastosMensuales { CosteHora = 18m });
         Hay((receta, venta));
         return Pintar(receta.Id).Find(".detalle");
     }
@@ -293,12 +293,12 @@ public class EscandalloRecetasTest
     {
         var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3.30m);
 
-        Cifras(gastos).Should().Equal(["0,96 €", "€", "2,05 €"], "cuesta los ingredientes (0,33 €) y hacerla (0,63 €)");
-        Texto(gastos.QuerySelector(".desglose")!).Should().Be("Ingredientes: 0,33 €. Hacerla: 0,63 € (3 min para 1 ración).");
+        Cifras(gastos).Should().Equal(["1,23 €", "€", "1,77 €"], "cuesta los ingredientes (0,33 €) y hacerla (0,90 €)");
+        Texto(gastos.QuerySelector(".desglose")!).Should().Be("Ingredientes: 0,33 €. Hacerla: 0,90 € (3 min para 1 ración).");
         Texto(gastos).Should().Contain("11 % de coste", "sigue siendo solo de ingredientes");
 
         gastos.QuerySelector(".gastos")!.HasAttribute("open").Should().BeFalse();
-        Importes(gastos).Should().Equal("0,58 €", "0,90 €", "0,57 €");
+        Importes(gastos).Should().Equal("0,90 €", "0,87 €");
         Texto(gastos).Should().Contain("el 30 % del precio").And.NotContain("Falta");
         gastos.QuerySelectorAll(".gastos button").Should().BeEmpty("los gastos no se ponen en cada receta");
     }
@@ -308,21 +308,20 @@ public class EscandalloRecetasTest
     {
         var gastos = Gastos(Receta(1, "Carrot cake", Leche) with { Raciones = 12, MinutosElaboracion = 20 }, null);
 
-        Cifras(gastos).First().Should().Be("0,37 €", "0,0275 € de leche y 0,3472 € de hacerla");
-        Importes(gastos).Should().Equal("—", "—", "—");
-        Texto(gastos).Should().Contain("Hacerla: 0,35 € (20 min para 12 raciones).").And.Contain("Falta: el precio de venta.");
+        Cifras(gastos).First().Should().Be("0,53 €", "0,0275 € de leche y 0,50 € de hacerla");
+        Importes(gastos).Should().Equal("—", "—");
+        Texto(gastos).Should().Contain("Hacerla: 0,50 € (20 min para 12 raciones).").And.Contain("Falta: el precio de venta.");
     }
 
     [Test]
-    public void Gastos_SinMinutosNiHoras_DicenQueFalta()
+    public void Gastos_SinMinutos_DicenQueFalta()
     {
-        var gastos = Gastos(Receta(1, "Ice latte", Leche), 3.30m, horas: null);
+        var gastos = Gastos(Receta(1, "Ice latte", Leche), 3.30m);
 
         Cifras(gastos).First().Should().Be("0,33 €");
         Texto(gastos.QuerySelector(".desglose")!).Should().Be("En «Cuesta» solo cuentan los ingredientes.");
-        Importes(gastos).Should().Equal("1,20 €", "0,90 €", "0,57 €");
-        Texto(gastos).Should().Contain(
-            "Falta: los minutos de elaboración, en el Recetario; las horas de trabajo al mes, en los gastos de la primera página.");
+        Importes(gastos).Should().Equal("0,90 €", "—");
+        Texto(gastos).Should().Contain("Falta: los minutos de elaboración, en el Recetario.");
     }
 
     [Test]
@@ -348,14 +347,12 @@ public class EscandalloRecetasTest
         var abierta = boton.ClickAsync(new());
         Guardar(vista).HasAttribute("disabled").Should().BeTrue();
 
-        vista.FindAll("input")[0].Input("4000");
-        vista.FindAll("input")[1].Input("320");
-        vista.FindAll("input")[2].Input("10000");
-        Texto(vista.Find(".coste-hora")).Should().Be("Una hora de trabajo cuesta 12,50 €. Cada receta paga sus minutos.");
+        vista.FindAll("input")[0].Input("18");
+        Texto(vista.Find(".ejemplo")).Should().Be("Ejemplo: 10 minutos de trabajo cuestan 3,00 €.");
         Guardar(vista).Click();
         await abierta;
 
-        var esperados = new GastosMensuales { Personal = 4000m, HorasPagadas = 320m, PorcentajeLocal = 30m, Ventas = 10000m };
+        var esperados = new GastosMensuales { CosteHora = 18m, PorcentajeLocal = 30m };
         _escandallos.Verify(s => s.GuardarGastosAsync(esperados), Times.Once);
         puestos.Should().Be(esperados, "la página los usa sin recargar");
     }

@@ -41,26 +41,21 @@ public static class CalculadoraEscandallo
         };
     }
 
-    /// <summary>Lo que cuesta una hora de trabajo, igual en todas las recetas. Null si falta algo: 0 € parecería un dato bueno.</summary>
-    public static decimal? CosteHora(decimal? personal, decimal? horas) =>
-        personal > 0 && horas > 0 ? personal / horas : null;
-
     /// <summary>
-    /// Reparte los gastos sin contar ningún euro dos veces. De media, a cada receta le toca el personal según su precio (si
-    /// es el 36 % de las ventas, el 36 % de lo que se cobra). De ahí sale primero hacerla, por sus minutos, y el resto va
-    /// aparte. Si hacerla cuesta más que la media, no hay resto. El local es un porcentaje del precio.
+    /// Hacerla son sus minutos de elaboración a lo que cuesta la hora; el local, un porcentaje del precio sin IVA. Lo que
+    /// falte sale null y no 0 €, que parecería un dato bueno.
     /// </summary>
+    // shortcut: no cuenta el tiempo de cobrar, servir o limpiar; para eso harían falta las ventas y las horas del mes.
     public static RepartoGastos Repartir(Escandallo escandallo, GastosMensuales gastos)
     {
-        var hacerla = escandallo.Receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 and var raciones }
-            ? minutos * CosteHora(gastos.Personal, gastos.HorasPagadas) / 60 / raciones
+        decimal? hacerla = gastos.CosteHora > 0
+                           && escandallo.Receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 and var raciones }
+            ? minutos * gastos.CosteHora / 60 / raciones
             : null;
-        var ventaSinIva = escandallo.PrecioVenta > 0 ? escandallo.PrecioVenta / (1 + IvaVenta) : null;
-        var media = gastos is { Personal: > 0, Ventas: > 0 } ? ventaSinIva * gastos.Personal / gastos.Ventas : null;
-        // Sin los minutos no se sabe qué parte es hacerla, pero el total del personal sigue siendo la media.
-        decimal? resto = media is { } m ? Math.Max(0, m - (hacerla ?? 0)) : null;
-        var local = ventaSinIva * gastos.PorcentajeLocal / 100;
-        return new RepartoGastos(hacerla, resto, local, escandallo.Margen - (hacerla ?? 0) - resto - local);
+        var local = escandallo.PrecioVenta > 0
+            ? escandallo.PrecioVenta / (1 + IvaVenta) * gastos.PorcentajeLocal / 100
+            : null;
+        return new RepartoGastos(hacerla, local, escandallo.Margen - hacerla - local);
     }
 
     public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>

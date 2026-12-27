@@ -27,7 +27,7 @@ public class GastosMigracionTest
     }
 
     [Test]
-    public async Task Migrar_ConservaElPersonalYLasVentasYEmpiezaConEl30PorCientoDeLocal()
+    public async Task Migrar_ElPersonalDelMesNoSeConvierteEnPrecioPorHora()
     {
         var conexion = $"Data Source={_dbPath}";
         using (var contexto = new AppDbContext(conexion))
@@ -39,7 +39,8 @@ public class GastosMigracionTest
 
         await DatabaseInitializer.EnsureInitializedAsync(conexion);
 
-        (await new EscandallosEfRepository(conexion).GetGastosAsync()).Should().Be(
-            new GastosMensuales { Personal = 4000.5m, HorasPagadas = null, PorcentajeLocal = 30m, Ventas = 11000m });
+        var repositorio = new EscandallosEfRepository(conexion);
+        (await repositorio.GetGastosAsync()).Should().BeNull("4000 € al mes no son 4000 € la hora: se vuelven a pedir");
+        (await repositorio.GuardarGastosAsync(new GastosMensuales { CosteHora = 18m })).IsSuccess.Should().BeTrue();
     }
 }

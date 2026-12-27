@@ -1,6 +1,6 @@
 @using CafeStock.Back.Services.Escandallos
 
-@* Lo que queda después de pagar el resto del personal y el local. Hacerla no sale aquí: ya va dentro de «Cuesta».
+@* Lo que queda después de pagar también el local. Hacerla no sale aquí: ya va dentro de «Cuesta».
    Solo para el Admin (sale de los sueldos): sus gastos los carga EscandalloRecetas, que ni los pide para los demás. *@
 <details class="gastos">
     <summary>Más gastos</summary>
@@ -11,9 +11,8 @@
     else
     {
         var reparto = CalculadoraEscandallo.Repartir(Escandallo, Gastos);
-        var falta = LoQueFalta(Gastos).ToList();
+        var falta = LoQueFalta().ToList();
         <dl>
-            <div><dt>Resto del personal</dt><dd>@Importe(reparto.RestoPersonal)</dd></div>
             <div><dt>Local y máquinas</dt><dd>@Importe(reparto.Local)</dd></div>
             <div class="total"><dt>Queda de verdad</dt><dd>@Importe(reparto.Queda)</dd></div>
         </dl>
@@ -21,7 +20,6 @@
         {
             <p>Falta: @string.Join("; ", falta).</p>
         }
-        <p>Resto del personal: cobrar, servir, limpiar… Es la media según el precio, menos lo que cuesta hacerla.</p>
         <p>Local y máquinas: el @Gastos.PorcentajeLocal.ToString("0.##") % del precio, aproximado.</p>
         <p>Por ración y sin IVA.</p>
     }
@@ -33,13 +31,10 @@
 
     private static string Importe(decimal? importe) => importe is { } i ? TextosEscandallo.Euros(i) : "—";
 
-    private IEnumerable<string> LoQueFalta(GastosMensuales gastos)
+    private IEnumerable<string> LoQueFalta()
     {
         if (Escandallo.Receta.MinutosElaboracion is not > 0) yield return "los minutos de elaboración, en el Recetario";
         if (Escandallo.Receta.Raciones <= 0) yield return "las raciones, en el Recetario";
-        if (CalculadoraEscandallo.CosteHora(gastos.Personal, gastos.HorasPagadas) is null)
-            yield return "las horas de trabajo al mes, en los gastos de la primera página";
-        if (gastos.Ventas <= 0) yield return "las ventas del mes, en los gastos de la primera página";
         if (Escandallo.CosteRacion is null) yield return "ingredientes por enlazar o sin precio";
         if (Escandallo.PrecioVenta is not > 0) yield return "el precio de venta";
     }

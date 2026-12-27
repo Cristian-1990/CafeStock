@@ -73,12 +73,8 @@ public class EscandalloService : IEscandalloService
     public async Task<Result<GastosMensuales, DomainError>> GuardarGastosAsync(GastosMensuales gastos)
     {
         List<string> errores = [];
-        if (gastos.Personal <= 0)
-            errores.Add("El gasto de personal debe ser mayor que 0");
-        if (gastos.HorasPagadas is not > 0)
-            errores.Add("Las horas de trabajo del mes deben ser mayores que 0");
-        if (gastos.Ventas <= 0)
-            errores.Add("Las ventas del mes deben ser mayores que 0");
+        if (gastos.CosteHora <= 0)
+            errores.Add("El precio de la hora debe ser mayor que 0");
         if (gastos.PorcentajeLocal is < 0 or > 100)
             errores.Add("El local y las máquinas deben estar entre el 0 y el 100 %");
         if (errores.Count > 0)
@@ -86,7 +82,7 @@ public class EscandalloService : IEscandalloService
 
         var resultado = await _repository.GuardarGastosAsync(gastos);
         if (resultado.IsSuccess)
-            Log.Information("Gastos mensuales del escandallo guardados");   // sin importes ni horas: son sueldos
+            Log.Information("Gastos mensuales del escandallo guardados");   // sin importes: son sueldos
         return resultado;
     }
 }

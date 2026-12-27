@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CafeStock.Back.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261227200809_AddHorasPagadas")]
-    partial class AddHorasPagadas
+    [Migration("20261227203143_AddCosteHora")]
+    partial class AddCosteHora
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -103,16 +103,10 @@ namespace CafeStock.Back.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("INTEGER");
 
-                    b.Property<decimal?>("HorasPagadas")
+                    b.Property<decimal>("CosteHora")
                         .HasColumnType("TEXT");
 
-                    b.Property<decimal>("Local")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("Personal")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("Ventas")
+                    b.Property<decimal>("PorcentajeLocal")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
