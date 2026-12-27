@@ -9,7 +9,7 @@
     <summary>Más gastos</summary>
     @if (_gastos is null)
     {
-        <p>Pon lo que cuestan al mes el personal y el local, y verás lo que queda de verdad en cada receta.</p>
+        <p>Pon lo que cuestan al mes el personal y el local, y verás lo que cuesta hacer cada receta y lo que queda de verdad.</p>
     }
     else if (CalculadoraEscandallo.Repartir(Escandallo, _gastos) is { } reparto)
     {
@@ -22,7 +22,22 @@
     }
     else
     {
-        <p>Para calcularlo faltan ingredientes por enlazar o el precio de venta.</p>
+        <p>Para saber lo que queda de verdad faltan ingredientes por enlazar o el precio de venta.</p>
+    }
+    @if (_gastos is not null)
+    {
+        @* Aparte del reparto y sin depender del precio de venta. *@
+        <div class="hacerla">
+            @if (CalculadoraEscandallo.CosteDeHacer(Escandallo.Receta, _gastos) is { } hacerla)
+            {
+                <p class="hacerla-coste">Hacerla cuesta <strong>@TextosEscandallo.Euros(hacerla)</strong> por ración</p>
+                <p>@Escandallo.Receta.MinutosElaboracion min para @(Escandallo.Receta.Raciones == 1 ? "1 ración" : $"{Escandallo.Receta.Raciones} raciones"). Ya está incluido en Personal, no se suma.</p>
+            }
+            else
+            {
+                <p>Para saber lo que cuesta hacerla falta: @string.Join("; ", LoQueFalta(_gastos)).</p>
+            }
+        </div>
     }
     <MudButton Variant="Variant.Text" Color="Color.Primary" Style="min-height:var(--touch-min);" OnClick="CambiarAsync">
         @(_gastos is null ? "Poner gastos del mes" : "Cambiar gastos del mes")
@@ -35,6 +50,14 @@
     private GastosMensuales? _gastos;
 
     protected override async Task OnInitializedAsync() => _gastos = await EscandalloService.GetGastosAsync();
+
+    private IEnumerable<string> LoQueFalta(GastosMensuales gastos)
+    {
+        if (Escandallo.Receta.MinutosElaboracion is not > 0) yield return "los minutos de elaboración, en el Recetario";
+        if (Escandallo.Receta.Raciones <= 0) yield return "las raciones, en el Recetario";
+        if (gastos.HorasPagadas is not > 0) yield return "las horas de trabajo al mes, en los gastos del mes";
+        if (gastos.Personal <= 0) yield return "el gasto de personal, en los gastos del mes";
+    }
 
     private async Task CambiarAsync()
     {

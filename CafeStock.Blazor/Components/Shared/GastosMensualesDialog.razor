@@ -1,3 +1,5 @@
+@using CafeStock.Back.Services.Escandallos
+
 @* Pide los gastos de un mes normal. No guarda nada: los devuelve y los guarda GastosEscandallo. *@
 <MudDialog>
     <DialogContent>
@@ -6,6 +8,19 @@
         <MudNumericField T="decimal?" @bind-Value="_personal" Label="Personal" Min="0" HideSpinButtons="true" Immediate="true"
                          HelperText="Sueldos con la Seguridad Social. El tuyo también, si trabajas allí." Format="0.##"
                          Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-4"/>
+        <MudNumericField T="decimal?" @bind-Value="_horas" Label="Horas de trabajo al mes" Min="0" HideSpinButtons="true" Immediate="true"
+                         HelperText="Las horas que pagas entre todos. Las tuyas también, si trabajas allí." Format="0.##"
+                         Adornment="Adornment.End" AdornmentText="h" Variant="Variant.Outlined" Class="mb-1"/>
+        <MudText Class="coste-hora mb-4" aria-live="polite" Style="min-height:1.6em; color:var(--text-muted); font-variant-numeric:tabular-nums;">
+            @if (_horas <= 0)
+            {
+                <strong>Pon más de 0 horas o deja la casilla vacía.</strong>
+            }
+            else if (CalculadoraEscandallo.CosteHora(_personal, _horas) is { } costeHora)
+            {
+                <text>Sale a @TextosEscandallo.Euros(costeHora) la hora.</text>
+            }
+        </MudText>
         <MudNumericField T="decimal?" @bind-Value="_local" Label="Local y máquinas" Min="0" HideSpinButtons="true" Immediate="true"
                          HelperText="Alquiler, luz, agua, internet, seguros, gestoría. De las máquinas, el arreglo y lo que cuestan repartido entre los meses que duran."
                          Format="0.##" Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-4"/>
@@ -14,7 +29,7 @@
                          Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-3"/>
 
         @* La comprobación de quien lo rellena: si los dos juntos pasan de 10 €, algún dato está mal o se pierde dinero. *@
-        <MudText aria-live="polite" Style="min-height:1.6em; color:var(--text-muted); font-variant-numeric:tabular-nums;">
+        <MudText Class="reparto" aria-live="polite" Style="min-height:1.6em; color:var(--text-muted); font-variant-numeric:tabular-nums;">
             @if (PuedeAceptar)
             {
                 <text>De cada 10 € que vendes, @TextosEscandallo.Euros(_personal!.Value / _ventas!.Value * 10) son de personal y @TextosEscandallo.Euros(_local!.Value / _ventas.Value * 10) del local.</text>
@@ -36,18 +51,20 @@
     [Parameter] public GastosMensuales? Gastos { get; set; }
 
     private decimal? _personal;
+    private decimal? _horas;
     private decimal? _local;
     private decimal? _ventas;
 
-    private bool PuedeAceptar => _personal >= 0 && _local >= 0 && _ventas > 0;
+    private bool PuedeAceptar => _personal >= 0 && _local >= 0 && _ventas > 0 && (_horas is null || _horas > 0);
 
     protected override void OnInitialized() =>
-        (_personal, _local, _ventas) = (Gastos?.Personal, Gastos?.Local, Gastos?.Ventas);
+        (_personal, _horas, _local, _ventas) = (Gastos?.Personal, Gastos?.HorasPagadas, Gastos?.Local, Gastos?.Ventas);
 
     private void Aceptar() => MudDialog.Close(DialogResult.Ok(new GastosMensuales
     {
         Personal = _personal!.Value,
         Local = _local!.Value,
-        Ventas = _ventas!.Value
+        Ventas = _ventas!.Value,
+        HorasPagadas = _horas
     }));
 }
