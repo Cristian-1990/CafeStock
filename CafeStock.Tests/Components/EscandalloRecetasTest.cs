@@ -126,6 +126,19 @@ public class EscandalloRecetasTest
     }
 
     [Test]
+    public void Lista_UsaLosSubgruposDelRecetario()
+    {
+        RecetaRecetario De(string titulo, string categoria, string? subgrupo) => new(titulo.GetHashCode(), titulo, categoria, 1, [Leche], subgrupo);
+        Hay((De("Aguacate", "Salados", "Tostadas especiales"), null), (De("Caprese", "Salados", "Rellenos"), null),
+            (De("Cheesecake", "Reposteria", "Tartas"), null), (De("Lemon pie", "Reposteria", null), null),
+            (De("Ice latte", "Cafe", "Bebidas con café"), null), (De("Smoothie", "Bebidas", "Bebidas sin café"), null));
+
+        Pintar(grupo: GrupoReceta.Comida).FindAll(".subgrupo, .receta-nombre").Select(Texto).Should().Equal(
+            "Tartas (1)", "Cheesecake", "Repostería (1)", "Lemon pie", "Rellenos (1)", "Caprese", "Tostadas especiales (1)", "Aguacate");
+        Pintar(grupo: GrupoReceta.Bebida).FindAll(".subgrupo").Select(Texto).Should().Equal("Bebidas con café (1)", "Bebidas sin café (1)");
+    }
+
+    [Test]
     public void AbrirUnaRecetaYVolver_SigueEnElMismoGrupo()
     {
         Hay((Receta(7, "Ice latte", Leche), null));

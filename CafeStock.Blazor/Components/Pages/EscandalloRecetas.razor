@@ -68,15 +68,21 @@ else
             @foreach (var grupo in visibles.GroupBy(e => e.Receta.Grupo).OrderBy(g => g.Key))
             {
                 <h2 class="grupo">@grupo.Key <span class="nota">(@grupo.Count())</span></h2>
-                @foreach (var e in grupo)
+                @* Los mismos subgrupos del Recetario. Las recetas sueltas van al final de su categoría. *@
+                @foreach (var subgrupo in grupo.GroupBy(e => (e.Receta.Tipo, e.Receta.Subgrupo))
+                             .OrderBy(g => g.Key.Tipo).ThenBy(g => g.Key.Subgrupo is null).ThenBy(g => g.Key.Subgrupo))
                 {
-                    <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?{EnGrupo}receta={e.Receta.Id}")"
-                       aria-current="@(e == elegida ? "true" : null)">
-                        <span class="receta-nombre">@e.Receta.Titulo</span>
-                        <span class="receta-coste">@(e.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</span>
-                        <span class="nota">@TextosEscandallo.Categoria(e.Receta)</span>
-                        @Etiqueta(e)
-                    </a>
+                    <h3 class="subgrupo">@(subgrupo.Key.Subgrupo ?? TextosEscandallo.Categoria(subgrupo.First().Receta)) <span class="nota">(@subgrupo.Count())</span></h3>
+                    @foreach (var e in subgrupo)
+                    {
+                        <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?{EnGrupo}receta={e.Receta.Id}")"
+                           aria-current="@(e == elegida ? "true" : null)">
+                            <span class="receta-nombre">@e.Receta.Titulo</span>
+                            <span class="receta-coste">@(e.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</span>
+                            <span class="nota">@TextosEscandallo.Categoria(e.Receta)</span>
+                            @Etiqueta(e)
+                        </a>
+                    }
                 }
             }
         </section>

@@ -34,7 +34,7 @@ public class RecetarioHttpClientTest
         // El mismo JSON que comprueba RecetasApiTest en el Recetario.
         var recetario = Contesta("""
             [{
-                "id": 7, "titulo": "Ice matcha", "categoria": "Bebidas", "raciones": 1,
+                "id": 7, "titulo": "Ice matcha", "categoria": "Bebidas", "subgrupo": "Bebidas sin café", "raciones": 1,
                 "ingredientes": [
                     { "nombre": "Matcha ceremonial", "cantidad": 1.2, "unidad": "Gramos" },
                     { "nombre": "Leche", "cantidad": 240, "unidad": "Mililitros" }
@@ -49,7 +49,15 @@ public class RecetarioHttpClientTest
         [
             new IngredienteReceta("Matcha ceremonial", 1.2m, UnidadReceta.Gramos),
             new IngredienteReceta("Leche", 240m, UnidadReceta.Mililitros)
-        ])]);
+        ], "Bebidas sin café")]);
+    }
+
+    [Test]
+    public async Task GetRecetas_RecetarioQueAunNoMandaElSubgrupo_FuncionaIgual()
+    {
+        var recetario = Contesta("""[{ "id": 7, "titulo": "Té", "categoria": "Bebidas", "raciones": 1, "ingredientes": [] }]""");
+
+        (await Cliente(recetario).GetRecetasAsync()).Value.Single().Subgrupo.Should().BeNull();
     }
 
     [TestCase("null", TestName = "Respuesta vacía")]

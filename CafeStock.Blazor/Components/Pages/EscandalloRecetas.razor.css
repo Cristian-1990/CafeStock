@@ -67,6 +67,13 @@
     color: var(--text-espresso);
 }
 
+.subgrupo {
+    margin: 16px 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-espresso);
+}
+
 .receta {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
