@@ -1,0 +1,46 @@
+@* Pide los gastos de la cafetería. No guarda nada: los devuelve y los guarda GastosGenerales. *@
+<MudDialog>
+    <DialogContent>
+        <MudText Class="mb-4">Se ponen una sola vez y valen para todas las recetas.</MudText>
+
+        <MudNumericField T="decimal?" @bind-Value="_costeHora" Label="Precio de una hora de trabajo" Min="0" HideSpinButtons="true" Immediate="true"
+                         HelperText="Lo que le cuesta a la empresa un trabajador, de media: sueldo bruto y Seguridad Social." Format="0.##"
+                         Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-1"/>
+        <MudText Class="ejemplo mb-4" aria-live="polite" Style="min-height:1.6em; color:var(--text-muted); font-variant-numeric:tabular-nums;">
+            @if (_costeHora > 0)
+            {
+                <text>Ejemplo: 10 minutos de trabajo cuestan @TextosEscandallo.Euros(_costeHora.Value / 6).</text>
+            }
+        </MudText>
+        <MudNumericField T="decimal?" @bind-Value="_local" Label="Precio de una hora de local y máquinas" Min="0" HideSpinButtons="true" Immediate="true"
+                         HelperText="Suma alquiler, luz, seguros y máquinas de un mes y divídelo entre las horas que abres. Ejemplo: 1500 € entre 300 horas son 5 €."
+                         Format="0.##" Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Style="min-height:var(--touch-min);" OnClick="@(() => MudDialog.Cancel())">Cancelar</MudButton>
+        <MudButton Style="min-height:var(--touch-min);" Color="Color.Primary" Variant="Variant.Filled"
+                   OnClick="Aceptar" Disabled="@(!PuedeAceptar)">
+            Guardar
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public GastosMensuales? Gastos { get; set; }
+
+    private decimal? _costeHora;
+    private decimal? _local;
+
+    private bool PuedeAceptar => _costeHora > 0 && _local > 0;
+
+    protected override void OnInitialized() =>
+        (_costeHora, _local) = (Gastos?.CosteHora, Gastos?.CosteHoraLocal is > 0 and var local ? local : null);
+
+    private void Aceptar() => MudDialog.Close(DialogResult.Ok(new GastosMensuales
+    {
+        CosteHora = _costeHora!.Value,
+        CosteHoraLocal = _local!.Value
+    }));
+}

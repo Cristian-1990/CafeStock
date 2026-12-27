@@ -1,0 +1,79 @@
+using CafeStock.Back.Models;
+
+namespace CafeStock.Back.Services.Escandallos;
+
+/// <summary>Cálculo puro del coste de una receta, sin base de datos ni red.</summary>
+public static class CalculadoraEscandallo
+{
+    /// <summary>A partir de aquí se avisa de que la receta sale cara. En hostelería se suele recomendar entre el 25 y el 35 %.</summary>
+    public const decimal PorcentajeAlto = 35m;
+
+    /// <summary>
+    /// Usa Producto.PrecioUnitario (el último precio pagado) y no el histórico porque responde a "cuánto me
+    /// cuesta hacerla hoy", no a lo que costó.
+    /// </summary>
+    // shortcut: un único precio, sin separar el IVA (así lo pidió el dueño); si el de carta lo lleva, esa parte sale dentro de lo que queda.
+    public static Escandallo Calcular(
+        RecetaRecetario receta,
+        IReadOnlyDictionary<(string Clave, UnidadReceta Unidad), EnlaceIngrediente> enlaces,
+        IReadOnlyDictionary<int, Producto> productos,
+        decimal? precioVenta)
+    {
+        var lineas = receta.Ingredientes.Select(i => CalcularLinea(i, enlaces, productos)).ToList();
+
+        // Sin ingredientes o sin raciones no hay coste que dar: 0 € parecería un dato bueno.
+        decimal? coste = lineas.Count > 0 && receta.Raciones > 0 && lineas.All(l => l.Coste is not null)
+            ? lineas.Sum(l => l.Coste!.Value) / receta.Raciones
+            : null;
+        var venta = precioVenta > 0 ? precioVenta : null;
+
+        return new Escandallo
+        {
+            Receta = receta,
+            Lineas = lineas,
+            CosteRacion = coste,
+            PrecioVenta = precioVenta,
+            PorcentajeCoste = coste / venta * 100,
+            Margen = venta - coste
+        };
+    }
+
+    /// <summary>
+    /// El trabajo y el local son los minutos de elaboración por lo que cuesta cada hora. Lo que falte sale null y no 0 €,
+    /// que parecería un dato bueno.
+    /// </summary>
+    // shortcut: no cuenta el tiempo sin elaborar (servir, limpiar, local vacío); para eso harían falta las ventas del mes.
+    public static RepartoGastos Repartir(Escandallo escandallo, GastosMensuales gastos)
+    {
+        decimal? PorSusMinutos(decimal costeHora) =>
+            costeHora > 0 && escandallo.Receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 and var raciones }
+                ? minutos * costeHora / 60 / raciones
+                : null;
+
+        var hacerla = PorSusMinutos(gastos.CosteHora);
+        var local = PorSusMinutos(gastos.CosteHoraLocal);
+        return new RepartoGastos(hacerla, local, escandallo.Margen - hacerla - local);
+    }
+
+    public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>
+        (OrdenAlfabetico.Clave(nombre), unidad);
+
+    private static LineaEscandallo CalcularLinea(
+        IngredienteReceta ingrediente,
+        IReadOnlyDictionary<(string Clave, UnidadReceta Unidad), EnlaceIngrediente> enlaces,
+        IReadOnlyDictionary<int, Producto> productos)
+    {
+        var enlace = enlaces.GetValueOrDefault(ClaveDe(ingrediente.Nombre, ingrediente.Unidad));
+        if (enlace is { SinCoste: true })
+            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinCoste, null, 0m, enlace);
+
+        if (enlace?.ProductoId is not { } productoId || enlace.ContenidoPorUnidad <= 0
+            || !productos.TryGetValue(productoId, out var producto))
+            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinEnlazar, null, null, enlace);
+
+        return producto.PrecioUnitario <= 0
+            ? new LineaEscandallo(ingrediente, EstadoLineaEscandallo.ProductoSinPrecio, producto, null, enlace)
+            : new LineaEscandallo(ingrediente, EstadoLineaEscandallo.Calculada, producto,
+                ingrediente.Cantidad / enlace.ContenidoPorUnidad * producto.PrecioUnitario, enlace);
+    }
+}

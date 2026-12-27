@@ -1,0 +1,32 @@
+@* Siluetas de Bebida y Comida. Son las mismas del Recetario (IconoCategoria), para que las dos apps se reconozcan.
+   Toman el color del texto; las rayas claras son del color de la tarjeta. *@
+<svg class="icono-grupo" viewBox="0 0 96 64" fill="currentColor" aria-hidden="true">
+    @switch (Grupo)
+    {
+        case GrupoReceta.Bebida:
+            @* Vaso grande con pajita, vaso ancho del shakerato y copa de balón *@
+            <path d="M18 12 L22 1 L25.5 2.2 L22 12Z"/>
+            <path d="M5 11 H31 L27.5 58 Q27.3 60 25 60 H11 Q8.700 60 8.500 58Z"/>
+            <path class="raya" d="M11 18 L13.200 50"/>
+            <path d="M35 33 H63 L60.300 58 Q60 60 58 60 H40 Q38 60 37.700 58Z"/>
+            <path class="raya" d="M39 53 H59 M41 38.500 L42 47"/>
+            <path d="M80 12 L84 1 L87.500 2.200 L84 12Z"/>
+            <path d="M70 11 H90 C97 27 93 42 82 43.500 V55 Q90 55.500 91 60 H69 Q70 55.500 78 55 V43.500 C67 42 63 27 70 11Z"/>
+            <path class="raya" d="M72.500 18 Q69.500 28 73 35"/>
+            break;
+        case GrupoReceta.Comida:
+            @* Mollete cerrado de lado, con dos lonchas de jamón que cuelgan por fuera del pan *@
+            <path class="borde" d="M7 42 H89 Q91 60 74 60 H22 Q5 60 7 42Z"/>
+            <path class="borde" d="M42 31 H93 Q98 41 91 48 Q85 50 80 55 Q71 60 63 53 Q58 47 51 47 Q43 45 42 31Z"/>
+            <path class="raya" d="M58 40 Q66 41 71 45 T88 41"/>
+            <path class="borde" d="M2 31 H54 Q58 44 49 52 Q39 58 31 51 Q25 46 19 50 Q9 52 5 44 Q1 38 2 31Z"/>
+            <path class="raya" d="M10 39 Q19 43 27 39.500 T46 42"/>
+            <path class="borde" d="M4 28 Q6 12 30 11 H66 Q90 12 92 28 Q92 32 87 32 H9 Q4 32 4 28Z"/>
+            <path class="raya" d="M19 23 Q23 18 32 17"/>
+            break;
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public GrupoReceta Grupo { get; set; }
+}

@@ -1,0 +1,18 @@
+.icono-grupo {
+    height: 4rem;
+    max-width: 100%;
+    color: var(--text-muted);
+}
+
+.raya {
+    fill: none;
+    stroke: var(--bg-surface);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+.borde {
+    stroke: var(--bg-surface);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+}

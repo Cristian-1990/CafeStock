@@ -1,0 +1,45 @@
+@using CafeStock.Back.Services.Escandallos
+
+@* A dónde va lo que se cobra por una ración. Solo para el Admin (sale de los sueldos): sus gastos los carga
+   EscandalloRecetas, que ni los pide para los demás. *@
+<details class="gastos">
+    <summary>Desglose del precio</summary>
+    @if (Gastos is null)
+    {
+        <p>Falta poner los gastos de personal y local. Se ponen una sola vez, en la <a href="escandallo">primera página del escandallo</a>.</p>
+    }
+    else
+    {
+        var reparto = CalculadoraEscandallo.Repartir(Escandallo, Gastos);
+        var falta = LoQueFalta().ToList();
+        <dl>
+            @foreach (var (nombre, importe) in new[]
+                      {
+                          ("Precio de venta", Escandallo.PrecioVenta), ("Ingredientes", Escandallo.CosteRacion), ("Trabajador", reparto.Hacerla),
+                          ("Local y máquinas", reparto.Local), ("Queda de verdad", reparto.Queda)
+                      })
+            {
+                <div><dt>@nombre</dt><dd class="parte">@((importe / Escandallo.PrecioVenta)?.ToString("0 %"))</dd><dd>@(importe is { } i ? TextosEscandallo.Euros(i) : "—")</dd></div>
+            }
+        </dl>
+        @if (falta.Count > 0)
+        {
+            <p>Falta: @string.Join("; ", falta).</p>
+        }
+        <p>El trabajador y el local se cobran por los minutos de elaboración. El % es la parte del precio de venta.</p>
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired] public Escandallo Escandallo { get; set; } = default!;
+    [Parameter, EditorRequired] public GastosMensuales? Gastos { get; set; }
+
+    private IEnumerable<string> LoQueFalta()
+    {
+        if (Escandallo.Receta.MinutosElaboracion is not > 0) yield return "los minutos de elaboración, en el Recetario";
+        if (Escandallo.Receta.Raciones <= 0) yield return "las raciones, en el Recetario";
+        if (Gastos?.CosteHoraLocal is not > 0) yield return "el precio de una hora de local, en los gastos de la primera página";
+        if (Escandallo.CosteRacion is null) yield return "ingredientes por enlazar o sin precio";
+        if (Escandallo.PrecioVenta is not > 0) yield return "el precio de venta";
+    }
+}

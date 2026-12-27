@@ -61,6 +61,8 @@ Se abre en <http://localhost:5294>. En el modo **Development** (el de `dotnet ru
 
 **Correo (opcional):** copia `CafeStock.Blazor/appsettings.json.example` como `appsettings.json` y rellena la sección `Email`. Ese fichero contiene credenciales y no se sube al repositorio; sin él todo funciona salvo el envío de correo.
 
+**Recetario (opcional):** el escandallo pide las recetas a la app Recetario, en `http://localhost:5063`. Si está en otra dirección, cámbiala con `Recetario:Url` en `appsettings.json` o con la variable de entorno `Recetario__Url`. Si no está en marcha, el resto de CafeStock funciona igual.
+
 ---
 
 ## Acceso y roles
@@ -70,7 +72,7 @@ Cada página declara qué política necesita (`[Authorize(Policy = ...)]`); ocul
 | Rol | Puede entrar en |
 |-----|-----------------|
 | **Trabajador** | Inicio, Stock, Realizar stock, Café y Recepcionar |
-| **Encargado** | Lo anterior + Proveedores, Productos, Facturas e Informes |
+| **Encargado** | Lo anterior + Proveedores, Productos, Escandallo, Facturas e Informes |
 | **Admin** | Lo anterior + Usuarios (altas, cambios de rol, contraseñas y bajas) |
 
 Detalles de seguridad:

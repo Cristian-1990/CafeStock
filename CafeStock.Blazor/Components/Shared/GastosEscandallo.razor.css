@@ -1,0 +1,64 @@
+.gastos {
+    margin-top: 16px;
+    font-variant-numeric: tabular-nums;
+    border-top: 1px solid rgba(var(--rgb-borde), 0.16);
+}
+
+.gastos summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.gastos summary::before {
+    content: "▸";
+    margin-right: 8px;
+}
+
+.gastos[open] summary::before {
+    content: "▾";
+}
+
+.gastos p {
+    margin: 0 0 8px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.gastos dl {
+    margin: 0 0 8px;
+}
+
+.gastos dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 4.5rem;
+    gap: 12px;
+    padding: 6px 0;
+    color: var(--text-espresso);
+}
+
+.gastos dt {
+    font-weight: 400;
+}
+
+.gastos dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.gastos .parte {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.gastos dl > div:last-child dt, .gastos dl > div:last-child dd {
+    font-weight: 700;
+}
+
+.gastos dl > div:last-child {
+    border-top: 1px solid rgba(var(--rgb-borde), 0.16);
+}
