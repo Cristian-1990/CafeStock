@@ -24,8 +24,7 @@ public static class EscandalloMapper
     public static GastosMensuales ToGastosMensuales(this GastosMensualesEntity entity) => new()
     {
         Personal = entity.Personal,
-        Local = entity.Local,
-        Ventas = entity.Ventas,
-        HorasPagadas = entity.HorasPagadas
+        HorasPagadas = entity.HorasPagadas,
+        PorcentajeLocal = entity.PorcentajeLocal
     };
 }

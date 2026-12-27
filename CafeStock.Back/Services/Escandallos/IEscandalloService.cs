@@ -15,7 +15,7 @@ public interface IEscandalloService
     /// <summary>Guarda el precio de carta de una receta, por ración y con IVA.</summary>
     Task<Result<PrecioVentaReceta, DomainError>> GuardarPrecioVentaAsync(int recetaId, decimal precio);
 
-    /// <summary>Gastos de personal y local. Null si no se han puesto. Son sueldos: pedirlos solo para el Admin.</summary>
+    /// <summary>Gastos de personal y local, los mismos para todas las recetas. Null si no se han puesto. Son sueldos: pedirlos solo para el Admin.</summary>
     Task<GastosMensuales?> GetGastosAsync();
 
     Task<Result<GastosMensuales, DomainError>> GuardarGastosAsync(GastosMensuales gastos);

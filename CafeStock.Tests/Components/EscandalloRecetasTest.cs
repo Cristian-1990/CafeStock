@@ -272,75 +272,76 @@ public class EscandalloRecetasTest
         _escandallos.Verify(s => s.GetGastosAsync(), Times.Never);
     }
 
-    [Test]
-    public void Gastos_ElAdmin_LosVePlegadosConLoQueQueda()
+    private AngleSharp.Dom.IElement Gastos(RecetaRecetario receta, decimal? venta, decimal? horas = 320m)
     {
         _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);
-        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m });
-        Hay((Receta(1, "Ice latte", Leche), 3.30m));
-
-        var gastos = Pintar(1).Find(".gastos");
-
-        gastos.HasAttribute("open").Should().BeFalse();
-        gastos.QuerySelectorAll("dd").Select(Texto).Should().Equal("1,20 €", "0,45 €", "1,02 €");
-    }
-
-    private AngleSharp.Dom.IElement Gastos(RecetaRecetario receta, decimal? venta, decimal? horas)
-    {
-        _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);
-        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(
-            new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m, HorasPagadas = horas });
+        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(new GastosMensuales { Personal = 4000m, HorasPagadas = horas });
         Hay((receta, venta));
         return Pintar(receta.Id).Find(".gastos");
     }
 
-    [Test]
-    public void Hacerla_SaleAparteYNoCambiaElReparto()
-    {
-        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3.30m, 320m);
+    private static IEnumerable<string> Importes(AngleSharp.Dom.IElement gastos) => gastos.QuerySelectorAll("dd").Select(Texto);
 
-        Texto(gastos.QuerySelector(".hacerla")!).Should().Be(
-            "Hacerla cuesta 0,63 € por ración 3 min para 1 ración. Ya está incluido en Personal, no se suma.");
-        gastos.QuerySelectorAll("dd").Select(Texto).Should().Equal("1,20 €", "0,45 €", "1,02 €");
+    [Test]
+    public void Gastos_ElAdmin_LosVePlegadosYCalculadosSolos()
+    {
+        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3.30m);
+
+        gastos.HasAttribute("open").Should().BeFalse();
+        Importes(gastos).Should().Equal("0,63 €", "0,90 €", "1,15 €");
+        Texto(gastos).Should().Contain("Personal: 3 min para 1 ración.").And.Contain("el 30 % del precio").And.NotContain("Falta");
+        gastos.QuerySelectorAll("button").Should().BeEmpty("los gastos no se ponen en cada receta");
     }
 
     [Test]
-    public void Hacerla_SinPrecioDeVenta_TambienSale()
+    public void Gastos_SinPrecioDeVenta_EnseñanElPersonalYDicenQueFalta()
     {
-        var gastos = Gastos(Receta(1, "Carrot cake", Leche) with { Raciones = 12, MinutosElaboracion = 20 }, null, 320m);
+        var gastos = Gastos(Receta(1, "Carrot cake", Leche) with { Raciones = 12, MinutosElaboracion = 20 }, null);
 
-        Texto(gastos.QuerySelector(".hacerla")!).Should().StartWith("Hacerla cuesta 0,35 € por ración 20 min para 12 raciones.");
-        gastos.QuerySelectorAll("dd").Should().BeEmpty();
+        Importes(gastos).Should().Equal("0,35 €", "—", "—");
+        Texto(gastos).Should().Contain("20 min para 12 raciones.").And.Contain("Falta: el precio de venta.");
     }
 
-    [TestCase(null, 320, "los minutos de elaboración, en el Recetario.")]
-    [TestCase(20, null, "las horas de trabajo al mes, en los gastos del mes.")]
-    [TestCase(null, null, "los minutos de elaboración, en el Recetario; las horas de trabajo al mes, en los gastos del mes.")]
-    public void Hacerla_SiFaltaAlgo_DiceQue(int? minutos, int? horas, string falta) =>
-        Texto(Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = minutos }, 3.30m, horas).QuerySelector(".hacerla")!)
-            .Should().Be($"Para saber lo que cuesta hacerla falta: {falta}");
+    [Test]
+    public void Gastos_SinMinutosNiHoras_DicenQueFalta()
+    {
+        var gastos = Gastos(Receta(1, "Ice latte", Leche), 3.30m, horas: null);
+
+        Importes(gastos).Should().Equal("—", "0,90 €", "—");
+        Texto(gastos).Should().Contain(
+            "Falta: los minutos de elaboración, en el Recetario; las horas de trabajo al mes, en los gastos de la primera página.");
+    }
 
     [Test]
-    public async Task DialogoGastos_EnseñaLoQueSaleLaHoraYDevuelveLasHoras()
+    public void GastosGenerales_SoloEnLaPrimeraPaginaYSoloParaElAdmin()
     {
+        Hay((Receta(1, "Ice latte", Leche), 3.30m));
+        Pintar().FindComponents<GastosGenerales>().Should().BeEmpty();
+
+        _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);
+        Pintar().FindComponents<GastosGenerales>().Should().ContainSingle();
+        Pintar(1).FindComponents<GastosGenerales>().Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task GastosGenerales_GuardaLosDeTodasLasRecetas()
+    {
+        _escandallos.Setup(s => s.GuardarGastosAsync(It.IsAny<GastosMensuales>()))
+            .ReturnsAsync((GastosMensuales g) => Result.Success<GastosMensuales, DomainError>(g));
         _contexto.Render<MudPopoverProvider>();
         var vista = _contexto.Render<MudDialogProvider>();
-        var guardados = new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m, HorasPagadas = 320m };
-        IDialogReference dialogo = null!;
-        await vista.InvokeAsync(async () => dialogo = await _contexto.Services.GetRequiredService<IDialogService>()
-            .ShowAsync<GastosMensualesDialog>("Gastos", new DialogParameters<GastosMensualesDialog> { { d => d.Gastos, guardados } }));
-        Texto(vista.Find(".coste-hora")).Should().Be("Sale a 12,50 € la hora.");
-
-        vista.FindAll("input")[1].Input("0");
-        Texto(vista.Find(".coste-hora")).Should().Be("Pon más de 0 horas o deja la casilla vacía.");
+        var boton = _contexto.Render<GastosGenerales>().Find("button");
+        var abierta = boton.ClickAsync(new());
         Guardar(vista).HasAttribute("disabled").Should().BeTrue();
-        vista.FindAll("input")[1].Input("");
-        Texto(vista.Find(".coste-hora")).Should().BeEmpty();
-        Guardar(vista).HasAttribute("disabled").Should().BeFalse("las horas son opcionales");
 
-        vista.FindAll("input")[1].Input("160");
+        vista.FindAll("input")[0].Input("4000");
+        vista.FindAll("input")[1].Input("320");
+        Texto(vista.Find(".coste-hora")).Should().Be("Una hora de trabajo cuesta 12,50 €. Cada receta paga sus minutos.");
         Guardar(vista).Click();
-        (await dialogo.Result)!.Data.Should().Be(guardados with { HorasPagadas = 160m });
+        await abierta;
+
+        _escandallos.Verify(s => s.GuardarGastosAsync(
+            new GastosMensuales { Personal = 4000m, HorasPagadas = 320m, PorcentajeLocal = 30m }), Times.Once);
     }
 
     // ---- Diálogo ----

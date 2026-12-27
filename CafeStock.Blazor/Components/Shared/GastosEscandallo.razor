@@ -1,47 +1,37 @@
 @using CafeStock.Back.Services.Escandallos
 @inject IEscandalloService EscandalloService
-@inject IDialogService DialogService
-@inject ISnackbar Snackbar
 
-@* Personal y local de una ración. Va plegado y dentro de un AuthorizeView de Admin (ver EscandalloRecetas): sale de los
-   sueldos, y quien no es Admin ni siquiera llega a cargarlo. *@
+@* Personal y local de una ración, calculados solos con los gastos generales (ver GastosGenerales). Va plegado y dentro de
+   un AuthorizeView de Admin (ver EscandalloRecetas): sale de los sueldos, y quien no es Admin ni siquiera llega a cargarlo. *@
 <details class="gastos">
     <summary>Más gastos</summary>
     @if (_gastos is null)
     {
-        <p>Pon lo que cuestan al mes el personal y el local, y verás lo que cuesta hacer cada receta y lo que queda de verdad.</p>
-    }
-    else if (CalculadoraEscandallo.Repartir(Escandallo, _gastos) is { } reparto)
-    {
-        <dl>
-            <div><dt>Personal</dt><dd>@TextosEscandallo.Euros(reparto.Personal)</dd></div>
-            <div><dt>Local y máquinas</dt><dd>@TextosEscandallo.Euros(reparto.Local)</dd></div>
-            <div class="total"><dt>Queda de verdad</dt><dd>@TextosEscandallo.Euros(reparto.Queda)</dd></div>
-        </dl>
-        <p>Por ración y sin IVA. Es una media: cada receta paga según su precio.</p>
+        <p>Falta poner los gastos de personal y local. Se ponen una sola vez, en la <a href="escandallo">primera página del escandallo</a>.</p>
     }
     else
     {
-        <p>Para saber lo que queda de verdad faltan ingredientes por enlazar o el precio de venta.</p>
+        var reparto = CalculadoraEscandallo.Repartir(Escandallo, _gastos);
+        var falta = LoQueFalta(_gastos).ToList();
+        <dl>
+            <div><dt>Personal</dt><dd>@Importe(reparto.Personal)</dd></div>
+            <div><dt>Local y máquinas</dt><dd>@Importe(reparto.Local)</dd></div>
+            <div class="total"><dt>Queda de verdad</dt><dd>@Importe(reparto.Queda)</dd></div>
+        </dl>
+        @if (reparto.Personal is not null)
+        {
+            <p>Personal: @Escandallo.Receta.MinutosElaboracion min para @(Escandallo.Receta.Raciones == 1 ? "1 ración" : $"{Escandallo.Receta.Raciones} raciones").</p>
+        }
+        @if (reparto.Local is not null)
+        {
+            <p>Local y máquinas: el @_gastos.PorcentajeLocal.ToString("0.##") % del precio, aproximado.</p>
+        }
+        @if (falta.Count > 0)
+        {
+            <p>Falta: @string.Join("; ", falta).</p>
+        }
+        <p>Por ración y sin IVA.</p>
     }
-    @if (_gastos is not null)
-    {
-        @* Aparte del reparto y sin depender del precio de venta. *@
-        <div class="hacerla">
-            @if (CalculadoraEscandallo.CosteDeHacer(Escandallo.Receta, _gastos) is { } hacerla)
-            {
-                <p class="hacerla-coste">Hacerla cuesta <strong>@TextosEscandallo.Euros(hacerla)</strong> por ración</p>
-                <p>@Escandallo.Receta.MinutosElaboracion min para @(Escandallo.Receta.Raciones == 1 ? "1 ración" : $"{Escandallo.Receta.Raciones} raciones"). Ya está incluido en Personal, no se suma.</p>
-            }
-            else
-            {
-                <p>Para saber lo que cuesta hacerla falta: @string.Join("; ", LoQueFalta(_gastos)).</p>
-            }
-        </div>
-    }
-    <MudButton Variant="Variant.Text" Color="Color.Primary" Style="min-height:var(--touch-min);" OnClick="CambiarAsync">
-        @(_gastos is null ? "Poner gastos del mes" : "Cambiar gastos del mes")
-    </MudButton>
 </details>
 
 @code {
@@ -51,24 +41,15 @@
 
     protected override async Task OnInitializedAsync() => _gastos = await EscandalloService.GetGastosAsync();
 
+    private static string Importe(decimal? importe) => importe is { } i ? TextosEscandallo.Euros(i) : "—";
+
     private IEnumerable<string> LoQueFalta(GastosMensuales gastos)
     {
         if (Escandallo.Receta.MinutosElaboracion is not > 0) yield return "los minutos de elaboración, en el Recetario";
         if (Escandallo.Receta.Raciones <= 0) yield return "las raciones, en el Recetario";
-        if (gastos.HorasPagadas is not > 0) yield return "las horas de trabajo al mes, en los gastos del mes";
-        if (gastos.Personal <= 0) yield return "el gasto de personal, en los gastos del mes";
-    }
-
-    private async Task CambiarAsync()
-    {
-        var dialogo = await DialogService.ShowAsync<GastosMensualesDialog>("Gastos del mes",
-            new DialogParameters<GastosMensualesDialog> { { d => d.Gastos, _gastos } },
-            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
-        if (await dialogo.Result is not { Canceled: false, Data: GastosMensuales nuevos }) return;
-
-        var resultado = await EscandalloService.GuardarGastosAsync(nuevos);
-        if (resultado.IsSuccess) _gastos = resultado.Value;
-        Snackbar.Add(resultado.IsSuccess ? "Gastos guardados" : resultado.Error.Message,
-            resultado.IsSuccess ? Severity.Success : Severity.Error);
+        if (CalculadoraEscandallo.CosteHora(gastos.Personal, gastos.HorasPagadas) is null)
+            yield return "las horas de trabajo al mes, en los gastos de la primera página";
+        if (Escandallo.CosteRacion is null) yield return "ingredientes por enlazar o sin precio";
+        if (Escandallo.PrecioVenta is not > 0) yield return "el precio de venta";
     }
 }

@@ -1,0 +1,24 @@
+@using CafeStock.Back.Services.Escandallos
+@inject IEscandalloService EscandalloService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+@* El único sitio donde se ponen los gastos: valen para todas las recetas. Va dentro de un AuthorizeView de Admin. *@
+<MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Tune"
+           Style="min-height:var(--touch-min);" OnClick="CambiarAsync">
+    Gastos de personal y local
+</MudButton>
+
+@code {
+    private async Task CambiarAsync()
+    {
+        var dialogo = await DialogService.ShowAsync<GastosMensualesDialog>("Gastos de personal y local",
+            new DialogParameters<GastosMensualesDialog> { { d => d.Gastos, await EscandalloService.GetGastosAsync() } },
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialogo.Result is not { Canceled: false, Data: GastosMensuales nuevos }) return;
+
+        var resultado = await EscandalloService.GuardarGastosAsync(nuevos);
+        Snackbar.Add(resultado.IsSuccess ? "Gastos guardados para todas las recetas" : resultado.Error.Message,
+            resultado.IsSuccess ? Severity.Success : Severity.Error);
+    }
+}

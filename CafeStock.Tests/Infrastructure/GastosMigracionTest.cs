@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CafeStock.Tests.Infrastructure;
 
 [TestFixture]
-public class HorasPagadasMigracionTest
+public class GastosMigracionTest
 {
     private string _dbPath;
 
@@ -27,7 +27,7 @@ public class HorasPagadasMigracionTest
     }
 
     [Test]
-    public async Task Migrar_ConservaLosGastosQueYaHabia()
+    public async Task Migrar_ConservaElPersonalYEmpiezaConEl30PorCientoDeLocal()
     {
         var conexion = $"Data Source={_dbPath}";
         using (var contexto = new AppDbContext(conexion))
@@ -40,6 +40,6 @@ public class HorasPagadasMigracionTest
         await DatabaseInitializer.EnsureInitializedAsync(conexion);
 
         (await new EscandallosEfRepository(conexion).GetGastosAsync()).Should().Be(
-            new GastosMensuales { Personal = 4000.5m, Local = 1500m, Ventas = 11000m, HorasPagadas = null });
+            new GastosMensuales { Personal = 4000.5m, HorasPagadas = null, PorcentajeLocal = 30m });
     }
 }

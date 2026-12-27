@@ -41,33 +41,24 @@ public static class CalculadoraEscandallo
         };
     }
 
-    /// <summary>
-    /// Reparte los gastos del mes según el precio: si el personal es el 36 % de las ventas, se lleva el 36 % de lo que
-    /// se cobra. Null si la receta no tiene margen que repartir.
-    /// </summary>
-    // shortcut: es una media, no sabe que una receta da más trabajo que otra; para eso harían falta los minutos de cada receta.
-    public static RepartoGastos? Repartir(Escandallo escandallo, GastosMensuales gastos)
-    {
-        if (escandallo is not { Margen: { } margen, PrecioVenta: { } precio } || gastos.Ventas <= 0) return null;
-
-        var parte = precio / (1 + IvaVenta) / gastos.Ventas;
-        var personal = gastos.Personal * parte;
-        var local = gastos.Local * parte;
-        return new RepartoGastos(personal, local, margen - personal - local);
-    }
-
-    /// <summary>Lo que cuesta una hora de trabajo. Null si falta el personal o las horas: 0 € parecería un dato bueno.</summary>
+    /// <summary>Lo que cuesta una hora de trabajo, igual en todas las recetas. Null si falta algo: 0 € parecería un dato bueno.</summary>
     public static decimal? CosteHora(decimal? personal, decimal? horas) =>
         personal > 0 && horas > 0 ? personal / horas : null;
 
     /// <summary>
-    /// El trabajo de hacer una ración. Es un dato aparte: ya va dentro del Personal de <see cref="Repartir"/>, no se suma.
-    /// Null si falta algún dato.
+    /// El personal son los minutos de elaboración de la receta por lo que cuesta la hora; el local, un porcentaje del
+    /// precio de venta sin IVA.
     /// </summary>
-    public static decimal? CosteDeHacer(RecetaRecetario receta, GastosMensuales gastos) =>
-        receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 }
-            ? minutos * CosteHora(gastos.Personal, gastos.HorasPagadas) / 60 / receta.Raciones
+    public static RepartoGastos Repartir(Escandallo escandallo, GastosMensuales gastos)
+    {
+        var personal = escandallo.Receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 and var raciones }
+            ? minutos * CosteHora(gastos.Personal, gastos.HorasPagadas) / 60 / raciones
             : null;
+        var local = escandallo.PrecioVenta > 0
+            ? escandallo.PrecioVenta / (1 + IvaVenta) * gastos.PorcentajeLocal / 100
+            : null;
+        return new RepartoGastos(personal, local, escandallo.Margen - personal - local);
+    }
 
     public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>
         (OrdenAlfabetico.Clave(nombre), unidad);

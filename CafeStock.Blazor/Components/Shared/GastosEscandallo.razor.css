@@ -28,17 +28,6 @@
     color: var(--text-muted);
 }
 
-.gastos .hacerla {
-    padding-top: 8px;
-    border-top: 1px solid rgba(var(--rgb-borde), 0.16);
-}
-
-.gastos .hacerla-coste {
-    margin-bottom: 2px;
-    font-size: 1rem;
-    color: var(--text-espresso);
-}
-
 .gastos dl {
     margin: 0 0 8px;
 }

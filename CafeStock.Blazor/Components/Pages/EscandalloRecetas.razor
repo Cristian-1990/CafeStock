@@ -64,6 +64,12 @@ else
                 var visibles = Filtrar();
                 var buscando = !string.IsNullOrWhiteSpace(_busqueda);
             }
+            @if (inicio)
+            {
+                <AuthorizeView Policy="@Politicas.Admin">
+                    <GastosGenerales/>
+                </AuthorizeView>
+            }
             @if (visibles.Count == 0 && buscando)
             {
                 <p class="nota">Ninguna receta se llama así.</p>
