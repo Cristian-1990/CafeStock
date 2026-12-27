@@ -95,6 +95,25 @@ namespace CafeStock.Back.Migrations
                     b.ToTable("EnlacesIngrediente");
                 });
 
+            modelBuilder.Entity("CafeStock.Back.Entity.GastosMensualesEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Local")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Personal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Ventas")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GastosMensuales");
+                });
+
             modelBuilder.Entity("CafeStock.Back.Entity.HojaCafeEntity", b =>
                 {
                     b.Property<int>("Id")

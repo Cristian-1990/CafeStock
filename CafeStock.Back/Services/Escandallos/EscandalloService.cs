@@ -67,4 +67,22 @@ public class EscandalloService : IEscandalloService
             Log.Information("Precio de venta guardado: RecetaId={RecetaId}, Precio={Precio}", recetaId, precio);
         return resultado;
     }
+
+    public Task<GastosMensuales?> GetGastosAsync() => _repository.GetGastosAsync();
+
+    public async Task<Result<GastosMensuales, DomainError>> GuardarGastosAsync(GastosMensuales gastos)
+    {
+        List<string> errores = [];
+        if (gastos.Personal < 0 || gastos.Local < 0)
+            errores.Add("Los gastos no pueden ser negativos");
+        if (gastos.Ventas <= 0)
+            errores.Add("Las ventas del mes deben ser mayores que 0");
+        if (errores.Count > 0)
+            return Result.Failure<GastosMensuales, DomainError>(EscandalloErrors.Validation(errores));
+
+        var resultado = await _repository.GuardarGastosAsync(gastos);
+        if (resultado.IsSuccess)
+            Log.Information("Gastos mensuales del escandallo guardados");   // sin importes: son sueldos
+        return resultado;
+    }
 }

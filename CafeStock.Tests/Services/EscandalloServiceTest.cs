@@ -72,6 +72,41 @@ public class EscandalloServiceTest
     }
 
     [Test]
+    public async Task RepartirGastos_CadaRecetaPagaSegunSuPrecio()
+    {
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m }); // 3 € sin IVA
+        var escandallo = await CalcularAsync(Receta(1, Leche, Cafe, Hielos));
+
+        var reparto = CalculadoraEscandallo.Repartir(escandallo,
+            new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m })!;
+
+        reparto.Personal.Should().BeApproximately(1.2m, 0.0001m);
+        reparto.Local.Should().BeApproximately(0.45m, 0.0001m);
+        reparto.Queda.Should().BeApproximately(3m - 0.762m - 1.2m - 0.45m, 0.0001m);
+    }
+
+    [Test]
+    public async Task RepartirGastos_SinPrecioDeVentaOSinVentas_NoInventaNada()
+    {
+        var gastos = new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m };
+        CalculadoraEscandallo.Repartir(await CalcularAsync(Receta(1, Leche)), gastos).Should().BeNull();
+
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m });
+        CalculadoraEscandallo.Repartir(await CalcularAsync(Receta(1, Leche)), gastos with { Ventas = 0 }).Should().BeNull();
+    }
+
+    [TestCase(-1, 0, 100)]
+    [TestCase(0, -1, 100)]
+    [TestCase(10, 10, 0)]
+    public async Task GuardarGastos_NoValidos_NoLleganALaBase(decimal personal, decimal local, decimal ventas)
+    {
+        var resultado = await _service.GuardarGastosAsync(new GastosMensuales { Personal = personal, Local = local, Ventas = ventas });
+
+        resultado.Error.Should().BeOfType<EscandalloError.Validation>();
+        _repository.Verify(r => r.GuardarGastosAsync(It.IsAny<GastosMensuales>()), Times.Never);
+    }
+
+    [Test]
     public async Task VariasRaciones_ElCosteEsPorRacion()
     {
         (await CalcularAsync(Receta(4, Leche, Cafe))).CosteRacion.Should().Be(0.1905m);

@@ -41,6 +41,21 @@ public static class CalculadoraEscandallo
         };
     }
 
+    /// <summary>
+    /// Reparte los gastos del mes según el precio: si el personal es el 36 % de las ventas, se lleva el 36 % de lo que
+    /// se cobra. Null si la receta no tiene margen que repartir.
+    /// </summary>
+    // shortcut: es una media, no sabe que una receta da más trabajo que otra; para eso harían falta los minutos de cada receta.
+    public static RepartoGastos? Repartir(Escandallo escandallo, GastosMensuales gastos)
+    {
+        if (escandallo is not { Margen: { } margen, PrecioVenta: { } precio } || gastos.Ventas <= 0) return null;
+
+        var parte = precio / (1 + IvaVenta) / gastos.Ventas;
+        var personal = gastos.Personal * parte;
+        var local = gastos.Local * parte;
+        return new RepartoGastos(personal, local, margen - personal - local);
+    }
+
     public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>
         (OrdenAlfabetico.Clave(nombre), unidad);
 

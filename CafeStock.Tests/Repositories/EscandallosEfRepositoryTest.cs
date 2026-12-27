@@ -37,6 +37,18 @@ public class EscandallosEfRepositoryTest
         new() { Nombre = nombre, Unidad = unidad, ProductoId = productoId, ContenidoPorUnidad = contenido };
 
     [Test]
+    public async Task GuardarGastos_LaSegundaVezCambiaLosQueHabia()
+    {
+        (await _repository.GetGastosAsync()).Should().BeNull();
+
+        await _repository.GuardarGastosAsync(new GastosMensuales { Personal = 1m, Local = 2m, Ventas = 3m });
+        var nuevos = new GastosMensuales { Personal = 4000.5m, Local = 1500m, Ventas = 11000m };
+        (await _repository.GuardarGastosAsync(nuevos)).IsSuccess.Should().BeTrue();
+
+        (await _repository.GetGastosAsync()).Should().Be(nuevos);
+    }
+
+    [Test]
     public async Task GuardarEnlace_ConservaTodosLosCampos()
     {
         var leche = await CrearProductoAsync("Leche entera");

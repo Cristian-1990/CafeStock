@@ -28,6 +28,7 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
     public DbSet<PaqueteCafeEntity> PaquetesCafe { get; set; } = null!;
     public DbSet<EnlaceIngredienteEntity> EnlacesIngrediente { get; set; } = null!;
     public DbSet<PrecioVentaRecetaEntity> PreciosVentaReceta { get; set; } = null!;
+    public DbSet<GastosMensualesEntity> GastosMensuales { get; set; } = null!;
     public DbSet<MovimientoStockEntity> MovimientosStock { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) //
@@ -127,6 +128,7 @@ public partial class AppDbContext : IdentityDbContext<IdentityUser>
             .IsUnique();
         modelBuilder.Entity<PrecioVentaRecetaEntity>().HasKey(p => p.RecetaId);
         modelBuilder.Entity<PrecioVentaRecetaEntity>().Property(p => p.RecetaId).ValueGeneratedNever();
+        modelBuilder.Entity<GastosMensualesEntity>().Property(g => g.Id).ValueGeneratedNever();
 
         // Hojas de café: cada paquete nace en una hoja (Restrict: una hoja con paquetes no se borra) y es de un
         // producto (Cascade, como el resto del historial del producto). El registro de uso apunta, de forma

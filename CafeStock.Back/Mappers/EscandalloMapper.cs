@@ -20,4 +20,11 @@ public static class EscandalloMapper
         RecetaId = entity.RecetaId,
         Precio = entity.Precio
     };
+
+    public static GastosMensuales ToGastosMensuales(this GastosMensualesEntity entity) => new()
+    {
+        Personal = entity.Personal,
+        Local = entity.Local,
+        Ventas = entity.Ventas
+    };
 }

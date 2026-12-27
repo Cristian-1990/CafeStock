@@ -14,4 +14,8 @@ public interface IEscandalloRepository
 
     /// <summary>Pone o cambia el precio de venta de una receta.</summary>
     Task<Result<PrecioVentaReceta, DomainError>> GuardarPrecioVentaAsync(PrecioVentaReceta precio);
+
+    /// <summary>Null si todavía no se han puesto.</summary>
+    Task<GastosMensuales?> GetGastosAsync();
+    Task<Result<GastosMensuales, DomainError>> GuardarGastosAsync(GastosMensuales gastos);
 }

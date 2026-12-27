@@ -93,4 +93,37 @@ public class EscandallosEfRepository : IEscandalloRepository
             return Result.Failure<PrecioVentaReceta, DomainError>(EscandalloErrors.DatabaseError(ex.Message));
         }
     }
+
+    public async Task<GastosMensuales?> GetGastosAsync()
+    {
+        await InitializeAsync();
+        using var context = CreateContext();
+        return (await context.GastosMensuales.FindAsync(GastosMensualesEntity.IdUnico))?.ToGastosMensuales();
+    }
+
+    public async Task<Result<GastosMensuales, DomainError>> GuardarGastosAsync(GastosMensuales gastos)
+    {
+        await InitializeAsync();
+        using var context = CreateContext();
+        try
+        {
+            var entity = await context.GastosMensuales.FindAsync(GastosMensualesEntity.IdUnico);
+            if (entity is null)
+            {
+                entity = new GastosMensualesEntity();
+                context.GastosMensuales.Add(entity);
+            }
+            entity.Personal = gastos.Personal;
+            entity.Local = gastos.Local;
+            entity.Ventas = gastos.Ventas;
+
+            await context.SaveChangesAsync();
+            return Result.Success<GastosMensuales, DomainError>(entity.ToGastosMensuales());
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Error al guardar los gastos mensuales");
+            return Result.Failure<GastosMensuales, DomainError>(EscandalloErrors.DatabaseError(ex.Message));
+        }
+    }
 }
