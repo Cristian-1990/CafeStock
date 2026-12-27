@@ -72,7 +72,7 @@ Cada página declara qué política necesita (`[Authorize(Policy = ...)]`); ocul
 | Rol | Puede entrar en |
 |-----|-----------------|
 | **Trabajador** | Inicio, Stock, Realizar stock, Café y Recepcionar |
-| **Encargado** | Lo anterior + Proveedores, Productos, Facturas e Informes |
+| **Encargado** | Lo anterior + Proveedores, Productos, Escandallo, Facturas e Informes |
 | **Admin** | Lo anterior + Usuarios (altas, cambios de rol, contraseñas y bajas) |
 
 Detalles de seguridad:

@@ -8,6 +8,9 @@ public static class CalculadoraEscandallo
     /// <summary>IVA de hostelería (10 %), que va incluido en el precio de carta.</summary>
     public const decimal IvaVenta = 0.10m;
 
+    /// <summary>A partir de aquí se avisa de que la receta sale cara. En hostelería se suele recomendar entre el 25 y el 35 %.</summary>
+    public const decimal PorcentajeAlto = 35m;
+
     /// <summary>
     /// Usa Producto.PrecioUnitario (el último precio pagado) y no el histórico porque responde a "cuánto me
     /// cuesta hacerla hoy", no a lo que costó.
@@ -48,15 +51,15 @@ public static class CalculadoraEscandallo
     {
         var enlace = enlaces.GetValueOrDefault(ClaveDe(ingrediente.Nombre, ingrediente.Unidad));
         if (enlace is { SinCoste: true })
-            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinCoste, null, 0m);
+            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinCoste, null, 0m, enlace);
 
         if (enlace?.ProductoId is not { } productoId || enlace.ContenidoPorUnidad <= 0
             || !productos.TryGetValue(productoId, out var producto))
-            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinEnlazar, null, null);
+            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinEnlazar, null, null, enlace);
 
         return producto.PrecioUnitario <= 0
-            ? new LineaEscandallo(ingrediente, EstadoLineaEscandallo.ProductoSinPrecio, producto, null)
+            ? new LineaEscandallo(ingrediente, EstadoLineaEscandallo.ProductoSinPrecio, producto, null, enlace)
             : new LineaEscandallo(ingrediente, EstadoLineaEscandallo.Calculada, producto,
-                ingrediente.Cantidad / enlace.ContenidoPorUnidad * producto.PrecioUnitario);
+                ingrediente.Cantidad / enlace.ContenidoPorUnidad * producto.PrecioUnitario, enlace);
     }
 }

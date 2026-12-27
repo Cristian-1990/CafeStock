@@ -1,0 +1,266 @@
+@page "/escandallo"
+@attribute [Authorize(Policy = Politicas.Encargado)]
+@using CafeStock.Back.Services.Escandallos
+@inject IEscandalloService EscandalloService
+@inject IProductoService ProductoService
+@inject IProveedorService ProveedorService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<PageTitle>Escandallo</PageTitle>
+
+<div class="mb-4" style="background-color:rgba(var(--rgb-borde),0.10); border-radius:12px; padding:16px 24px; display:inline-block;">
+    <MudText Typo="Typo.h4" Style="color:var(--color-dark); margin:0;">Escandallo</MudText>
+    <MudText Typo="Typo.body1" Style="color:var(--text-muted); margin:0;">Lo que cuesta hacer cada receta, por ración</MudText>
+</div>
+
+@if (_cargando)
+{
+    <div><MudProgressCircular Color="Color.Primary" Indeterminate="true"/></div>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Style="min-height:var(--touch-min);" OnClick="ReintentarAsync">
+        Reintentar
+    </MudButton>
+}
+else if (_escandallos.Count == 0)
+{
+    <MudAlert Severity="Severity.Info">El Recetario todavía no tiene recetas.</MudAlert>
+}
+else
+{
+    var elegida = _escandallos.FirstOrDefault(e => e.Receta.Id == RecetaId);
+
+    @if (_pendientes > 0)
+    {
+        <p class="aviso-pendientes">
+            @(_pendientes == 1 ? "Queda 1 ingrediente" : $"Quedan {_pendientes} ingredientes") por enlazar o sin precio.
+        </p>
+    }
+
+    <div class="escandallo @(elegida is null ? null : "escandallo--con-detalle")">
+        <section class="lista" aria-label="Recetas">
+            <MudTextField @bind-Value="_busqueda" Label="Buscar receta" Variant="Variant.Outlined" Immediate="true" Clearable="true"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="mb-3"/>
+            @{ var visibles = Filtrar(); }
+            @if (visibles.Count == 0)
+            {
+                <p class="nota">Ninguna receta se llama así.</p>
+            }
+            @foreach (var e in visibles)
+            {
+                <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?receta={e.Receta.Id}")"
+                   aria-current="@(e == elegida ? "true" : null)">
+                    <span class="receta-nombre">@e.Receta.Titulo</span>
+                    <span class="receta-coste">@(e.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</span>
+                    <span class="nota">@TextosEscandallo.Categoria(e.Receta.Categoria)</span>
+                    @Etiqueta(e)
+                </a>
+            }
+        </section>
+
+        <section id="detalle" class="detalle" aria-label="Detalle de la receta">
+            @if (elegida is null)
+            {
+                <p class="nota">Elige una receta para ver de dónde sale su coste.</p>
+            }
+            else
+            {
+                <a class="volver" href="escandallo">← Todas las recetas</a>
+                <div class="detalle-titulo">
+                    <h2>@elegida.Receta.Titulo</h2>
+                    @Etiqueta(elegida)
+                </div>
+
+                <dl class="cifras">
+                    <div><dt>Cuesta</dt><dd>@(elegida.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</dd></div>
+                    <div><dt>Se vende a</dt><dd>@(elegida.PrecioVenta is { } venta ? TextosEscandallo.Euros(venta) : "—")</dd></div>
+                    <div><dt>Queda</dt><dd>@(elegida.Margen is { } margen ? TextosEscandallo.Euros(margen) : "—")</dd></div>
+                </dl>
+                <p class="nota">Por ración. Lo que cuesta y lo que queda van sin IVA; el precio de venta, con IVA.</p>
+
+                <div class="precio-venta">
+                    <MudNumericField @key="elegida.Receta.Id" T="decimal?" @bind-Value="_precioVenta" Label="Precio de venta, con IVA"
+                                     Min="0" HideSpinButtons="true" Immediate="true" Format="0.00"
+                                     Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Style="min-height:var(--touch-min);"
+                               Disabled="@(_guardando || _precioVenta is not > 0 || _precioVenta == elegida.PrecioVenta)"
+                               OnClick="@(() => GuardarPrecioVentaAsync(elegida.Receta.Id))">
+                        Guardar precio
+                    </MudButton>
+                </div>
+
+                <h3>Ingredientes@(elegida.Receta.Raciones == 1 ? "" : $" para {elegida.Receta.Raciones} raciones")</h3>
+                <ul class="ingredientes">
+                    @foreach (var linea in elegida.Lineas)
+                    {
+                        <li>
+                            <div>
+                                <span class="ingrediente-nombre">@linea.Ingrediente.Nombre</span>
+                                <span class="nota">· @TextosEscandallo.Cantidad(linea.Ingrediente)</span>
+                                <div class="nota">@Explicacion(linea)</div>
+                            </div>
+                            <span class="ingrediente-coste">@(linea is { Estado: EstadoLineaEscandallo.Calculada, Coste: { } importe } ? TextosEscandallo.Euros(importe) : "")</span>
+                            <MudButton Variant="@(linea.Coste is null ? Variant.Filled : Variant.Text)" Color="Color.Primary"
+                                       Style="min-height:var(--touch-min);" Disabled="_guardando"
+                                       aria-label="@($"{Accion(linea)}: {linea.Ingrediente.Nombre}")"
+                                       OnClick="@(() => EnlazarAsync(linea))">
+                                @Accion(linea)
+                            </MudButton>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "receta")] public int? RecetaId { get; set; }
+
+    private IReadOnlyList<Escandallo> _escandallos = [];
+    private IReadOnlyList<Producto> _productos = [];
+    private IReadOnlyDictionary<int, string> _proveedores = new Dictionary<int, string>();
+    private int _pendientes;
+    private string? _busqueda;
+    private decimal? _precioVenta;
+    private int? _recetaDelPrecio;
+    private string? _irA;
+    private string? _error;
+    private bool _cargando = true;
+    private bool _guardando;
+
+    // Aquí y no en OnInitializedAsync: si el Recetario está apagado tarda unos segundos en contestar, y así se ve
+    // la página cargando en vez de una en blanco.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await CargarAsync();
+            StateHasChanged();
+        }
+        else if (_irA is { } id)
+        {
+            _irA = null;
+            await JS.InvokeVoidAsync("cafeStock.irEnMovil", id);
+        }
+    }
+
+    protected override void OnParametersSet() => PonerPrecioDeLaReceta();
+
+    private Task ReintentarAsync()
+    {
+        _cargando = true;
+        return CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        var resultado = await EscandalloService.GetAllAsync();
+        _error = resultado.IsFailure ? resultado.Error.Message : null;
+        if (resultado.IsSuccess)
+        {
+            _escandallos = resultado.Value;
+            _productos = (await ProductoService.GetAllAsync()).ToList();
+            _proveedores = (await ProveedorService.GetAllAsync()).ToDictionary(p => p.Id, p => p.Nombre);
+            _pendientes = _escandallos.SelectMany(e => e.Lineas).Where(l => l.Coste is null)
+                .Select(l => CalculadoraEscandallo.ClaveDe(l.Ingrediente.Nombre, l.Ingrediente.Unidad))
+                .Distinct().Count();
+            PonerPrecioDeLaReceta();
+        }
+        _cargando = false;
+    }
+
+    // Solo al cambiar de receta: al enlazar un ingrediente no se pierde un precio a medio escribir.
+    private void PonerPrecioDeLaReceta()
+    {
+        var elegida = _escandallos.FirstOrDefault(e => e.Receta.Id == RecetaId);
+        if (elegida?.Receta.Id == _recetaDelPrecio) return;
+        _irA = elegida is null ? $"receta-{_recetaDelPrecio}" : "detalle";
+        _recetaDelPrecio = elegida?.Receta.Id;
+        _precioVenta = elegida?.PrecioVenta;
+    }
+
+    private List<Escandallo> Filtrar()
+    {
+        var clave = OrdenAlfabetico.Clave(_busqueda);
+        return _escandallos.Where(e => OrdenAlfabetico.Clave(e.Receta.Titulo).Contains(clave)).ToList();
+    }
+
+    private async Task GuardarPrecioVentaAsync(int recetaId)
+    {
+        if (_guardando || _precioVenta is not { } precio) return;
+        _guardando = true;
+        try
+        {
+            var resultado = await EscandalloService.GuardarPrecioVentaAsync(recetaId, precio);
+            Avisar(resultado.IsSuccess ? null : resultado.Error.Message, "Precio de venta guardado");
+            if (resultado.IsSuccess) await CargarAsync();
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
+    private async Task EnlazarAsync(LineaEscandallo linea)
+    {
+        var parametros = new DialogParameters<EnlazarIngredienteDialog>
+        {
+            { d => d.Ingrediente, linea.Ingrediente },
+            { d => d.Enlace, linea.Enlace },
+            { d => d.Productos, _productos },
+            { d => d.Proveedores, _proveedores }
+        };
+        var dialogo = await DialogService.ShowAsync<EnlazarIngredienteDialog>("Enlazar ingrediente", parametros,
+            new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+        if (await dialogo.Result is not { Canceled: false, Data: EnlazarIngredienteDialog.Resultado datos } || _guardando) return;
+
+        _guardando = true;
+        try
+        {
+            var enlace = await EscandalloService.GuardarEnlaceAsync(datos.Enlace);
+            var error = enlace.IsFailure ? enlace.Error.Message : null;
+            if (error is null && datos is { PrecioNuevo: { } precio, Enlace.ProductoId: { } productoId })
+            {
+                var actualizado = await ProductoService.ActualizarPrecioUnitarioAsync(productoId, precio);
+                error = actualizado.IsFailure ? actualizado.Error.Message : null;
+            }
+            Avisar(error, $"«{linea.Ingrediente.Nombre}» guardado");
+            await CargarAsync();
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
+    private void Avisar(string? error, string bien) =>
+        Snackbar.Add(error ?? bien, error is null ? Severity.Success : Severity.Error);
+
+    private static string Accion(LineaEscandallo linea) => linea.Estado switch
+    {
+        EstadoLineaEscandallo.SinEnlazar => "Enlazar",
+        EstadoLineaEscandallo.ProductoSinPrecio => "Poner precio",
+        _ => "Cambiar"
+    };
+
+    private static string Explicacion(LineaEscandallo linea) => linea.Estado switch
+    {
+        EstadoLineaEscandallo.SinEnlazar => "Sin enlazar",
+        EstadoLineaEscandallo.SinCoste => "No cuenta para el coste",
+        EstadoLineaEscandallo.ProductoSinPrecio => $"{linea.Producto!.Nombre}: no tiene precio",
+        _ => linea.Producto!.Nombre
+    };
+
+    private static RenderFragment Etiqueta(Escandallo e) => e switch
+    {
+        { Completo: false } => @<span class="etiqueta etiqueta--falta">Coste incompleto</span>,
+        { PorcentajeCoste: null } => @<span class="etiqueta etiqueta--falta">Sin precio de venta</span>,
+        { PorcentajeCoste: > CalculadoraEscandallo.PorcentajeAlto } => @<span class="etiqueta etiqueta--alto">Coste alto: @e.PorcentajeCoste.Value.ToString("0") %</span>,
+        _ => @<span class="etiqueta etiqueta--bien">@e.PorcentajeCoste.Value.ToString("0") % de coste</span>
+    };
+}

@@ -1,0 +1,149 @@
+@* Dice qué producto se compra para un ingrediente de receta y cuánto trae. No guarda nada: devuelve un
+   Resultado y lo guarda la página (ver Escandallo.razor). *@
+<MudDialog>
+    <DialogContent>
+        <MudText Class="mb-3">
+            Qué compras para <strong>@Ingrediente.Nombre</strong>. Vale para todas las recetas que lo llevan en @NombreUnidad.
+        </MudText>
+
+        <MudCheckBox @bind-Value="_sinCoste" Color="Color.Primary" Class="mb-2"
+                     Label="No cuenta para el coste (agua, hielo...)"/>
+
+        @if (!_sinCoste)
+        {
+            <MudAutocomplete T="Producto" Value="_producto" ValueChanged="ElegirProducto"
+                             Label="Producto" Placeholder="Escribe el nombre del producto..."
+                             SearchFunc="BuscarProductos" ToStringFunc="@(p => p?.Nombre)"
+                             MaxItems="null" Clearable="true" Variant="Variant.Outlined" Class="mb-4">
+                <ItemTemplate Context="producto">
+                    <div>@producto.Nombre</div>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">@Detalle(producto)</div>
+                </ItemTemplate>
+                <NoItemsTemplate>
+                    <div class="pa-3" style="color:var(--text-muted);">Ningún producto se llama así.</div>
+                </NoItemsTemplate>
+            </MudAutocomplete>
+
+            @if (_producto is not null)
+            {
+                @if (_producto.PrecioUnitario <= 0)
+                {
+                    <MudNumericField T="decimal?" @bind-Value="_precio" Label="Precio de compra, sin IVA"
+                                     HelperText="Este producto todavía no tiene precio."
+                                     Min="0" HideSpinButtons="true" Immediate="true" Format="0.####"
+                                     Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-4"/>
+                }
+
+                <MudNumericField T="decimal?" @bind-Value="_contenido" Label="@PreguntaContenido"
+                                 Min="0" HideSpinButtons="true" Immediate="true" Format="0.####"
+                                 Adornment="Adornment.End" AdornmentText="@TextosEscandallo.Unidad(Ingrediente.Unidad)"
+                                 HelperText="@Ayuda" HelperTextOnFocus="false"
+                                 Variant="Variant.Outlined" Class="mb-3"/>
+
+                @* La comprobación de quien lo rellena: si aquí sale un disparate, la cantidad está mal puesta. *@
+                <MudText aria-live="polite" Style="min-height:1.6em; color:var(--text-muted); font-variant-numeric:tabular-nums;">
+                    @if (_contenido > 0 && Precio > 0)
+                    {
+                        <text>Así, @TextosEscandallo.Cantidad(Ingrediente) cuestan <strong>@TextosEscandallo.Euros(Ingrediente.Cantidad / _contenido.Value * Precio.Value)</strong>.</text>
+                    }
+                </MudText>
+            }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Style="min-height:var(--touch-min);" OnClick="Cancelar">Cancelar</MudButton>
+        <MudButton Style="min-height:var(--touch-min);" Color="Color.Primary" Variant="Variant.Filled"
+                   OnClick="Aceptar" Disabled="@(!PuedeAceptar)">
+            Guardar
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    /// <param name="PrecioNuevo">Precio de compra escrito aquí para un producto que no lo tenía. Null si no hace falta.</param>
+    public record Resultado(EnlaceIngrediente Enlace, decimal? PrecioNuevo);
+
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IngredienteReceta Ingrediente { get; set; } = default!;
+    [Parameter] public EnlaceIngrediente? Enlace { get; set; }
+    [Parameter] public IReadOnlyList<Producto> Productos { get; set; } = [];
+    [Parameter] public IReadOnlyDictionary<int, string> Proveedores { get; set; } = new Dictionary<int, string>();
+
+    private bool _sinCoste;
+    private Producto? _producto;
+    private decimal? _contenido;
+    private decimal? _precio;
+
+    private decimal? Precio => _producto?.PrecioUnitario > 0 ? _producto.PrecioUnitario : _precio;
+
+    private string NombreUnidad => Ingrediente.Unidad switch
+    {
+        UnidadReceta.Gramos => "gramos",
+        UnidadReceta.Mililitros => "mililitros",
+        _ => "unidades"
+    };
+
+    // Se pregunta por lo que se paga y no por "la unidad": hay productos en gramos cuyo precio es el del paquete.
+    private string PreguntaContenido => Precio > 0
+        ? $"Por {Precio.Value:0.00##} €, ¿cuánto te llevas?"
+        : "Por ese precio, ¿cuánto te llevas?";
+
+    // El espresso se mide en ml y el café se compra por kilos: hay que decir cuánto sale ya preparado.
+    private string? Ayuda => Ingrediente.Unidad == UnidadReceta.Mililitros && _producto?.Unidad != UnidadMedida.Litros
+        ? "Pon los ml que salen. Por ejemplo, de 1 kg de café salen unos 55 espressos dobles de 30 ml: 1650 ml."
+        : null;
+
+    private bool PuedeAceptar => _sinCoste || (_producto is not null && _contenido > 0 && Precio > 0);
+
+    protected override void OnInitialized()
+    {
+        if (Enlace is null) return;
+        _sinCoste = Enlace.SinCoste;
+        _producto = Productos.FirstOrDefault(p => p.Id == Enlace.ProductoId);
+        _contenido = Enlace.ContenidoPorUnidad > 0 ? Enlace.ContenidoPorUnidad : null;
+    }
+
+    private void ElegirProducto(Producto? producto)
+    {
+        _producto = producto;
+        _precio = null;
+        // Solo lo que es seguro: un kilo son 1000 g y un litro 1000 ml. Lo demás depende del envase.
+        _contenido = (producto?.Unidad, Ingrediente.Unidad) switch
+        {
+            (UnidadMedida.Kg, UnidadReceta.Gramos) => 1000m,
+            (UnidadMedida.Litros, UnidadReceta.Mililitros) => 1000m,
+            _ => null
+        };
+    }
+
+    private Task<IEnumerable<Producto>> BuscarProductos(string? texto, CancellationToken cancelacion)
+    {
+        var clave = OrdenAlfabetico.Clave(texto);
+        return Task.FromResult<IEnumerable<Producto>>(Productos
+            .Where(p => OrdenAlfabetico.Clave(p.Nombre).Contains(clave))
+            .OrdenarAlfabeticamente(p => p.Nombre)
+            .ToList());
+    }
+
+    // El proveedor distingue productos que se llaman igual (hay dos "Azúcar blanco").
+    private string Detalle(Producto producto)
+    {
+        var proveedor = producto.ProveedorId is { } id ? Proveedores.GetValueOrDefault(id) : null;
+        var precio = producto.PrecioUnitario > 0 ? $"{producto.PrecioUnitario:0.00##} €" : "sin precio";
+        return proveedor is null ? precio : $"{proveedor.Trim()} · {precio}";
+    }
+
+    private void Aceptar() => MudDialog.Close(DialogResult.Ok(new Resultado(
+        new EnlaceIngrediente
+        {
+            Nombre = Ingrediente.Nombre,
+            Unidad = Ingrediente.Unidad,
+            SinCoste = _sinCoste,
+            ProductoId = _sinCoste ? null : _producto!.Id,
+            ContenidoPorUnidad = _sinCoste ? 0 : _contenido!.Value
+        },
+        _sinCoste || _producto!.PrecioUnitario > 0 ? null : _precio)));
+
+    private void Cancelar() => MudDialog.Cancel();
+}

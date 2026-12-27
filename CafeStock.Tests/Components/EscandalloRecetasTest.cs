@@ -1,0 +1,245 @@
+using Bunit;
+using CafeStock.Back.Errors.Common;
+using CafeStock.Back.Errors.Escandallos;
+using CafeStock.Back.Models;
+using CafeStock.Back.Services.Escandallos;
+using CafeStock.Back.Services.Productos;
+using CafeStock.Back.Services.Proveedores;
+using CafeStock.Blazor.Components.Pages;
+using CafeStock.Blazor.Components.Shared;
+using CSharpFunctionalExtensions;
+using FluentAssertions;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using MudBlazor;
+using MudBlazor.Services;
+
+namespace CafeStock.Tests.Components;
+
+[TestFixture]
+[SetCulture("es-ES"), SetUICulture("es-ES")]   // la cultura de la app (CulturaApp), no la del equipo
+public class EscandalloRecetasTest
+{
+    private static readonly Producto LecheEntera = new() { Id = 1, Nombre = "Leche entera", Unidad = UnidadMedida.Litros, PrecioUnitario = 1.32m };
+    private static readonly Producto Sirope = new() { Id = 3, Nombre = "Sirope", Unidad = UnidadMedida.Bote };
+
+    private BunitContext _contexto = null!;
+    private Mock<IEscandalloService> _escandallos = null!;
+    private Mock<IProductoService> _productos = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _contexto = new BunitContext();
+        _contexto.JSInterop.Mode = JSRuntimeMode.Loose;
+        _contexto.Services.AddMudServices();
+        _escandallos = new Mock<IEscandalloService>();
+        _productos = new Mock<IProductoService>();
+        var proveedores = new Mock<IProveedorService>();
+        proveedores.Setup(p => p.GetAllAsync()).ReturnsAsync([]);
+        _productos.Setup(p => p.GetAllAsync()).ReturnsAsync([LecheEntera, Sirope]);
+        _productos.Setup(p => p.ActualizarPrecioUnitarioAsync(It.IsAny<int>(), It.IsAny<decimal>()))
+            .ReturnsAsync(Result.Success<Producto, DomainError>(Sirope));
+        _escandallos.Setup(s => s.GuardarEnlaceAsync(It.IsAny<EnlaceIngrediente>()))
+            .ReturnsAsync((EnlaceIngrediente e) => Result.Success<EnlaceIngrediente, DomainError>(e));
+        _escandallos.Setup(s => s.GuardarPrecioVentaAsync(It.IsAny<int>(), It.IsAny<decimal>()))
+            .ReturnsAsync((int id, decimal p) => Result.Success<PrecioVentaReceta, DomainError>(new() { RecetaId = id, Precio = p }));
+        _contexto.Services.AddSingleton(_escandallos.Object);
+        _contexto.Services.AddSingleton(_productos.Object);
+        _contexto.Services.AddSingleton(proveedores.Object);
+    }
+
+    [TearDown]
+    public async Task TearDown() => await _contexto.DisposeAsync();
+
+    /// <summary>Recetas calculadas de verdad: leche a 1,32 € el litro, hielo sin coste y sirope sin precio.</summary>
+    private void Hay(params (RecetaRecetario Receta, decimal? Venta)[] recetas)
+    {
+        var enlaces = new EnlaceIngrediente[]
+        {
+            new() { Nombre = "Leche", Unidad = UnidadReceta.Mililitros, ProductoId = 1, ContenidoPorUnidad = 1000m },
+            new() { Nombre = "Hielos", Unidad = UnidadReceta.Unidades, SinCoste = true },
+            new() { Nombre = "Sirope", Unidad = UnidadReceta.Mililitros, ProductoId = 3, ContenidoPorUnidad = 700m }
+        }.ToDictionary(e => CalculadoraEscandallo.ClaveDe(e.Nombre, e.Unidad));
+        var productos = new[] { LecheEntera, Sirope }.ToDictionary(p => p.Id);
+        _escandallos.Setup(s => s.GetAllAsync()).ReturnsAsync(Result.Success<IReadOnlyList<Escandallo>, DomainError>(
+            recetas.Select(r => CalculadoraEscandallo.Calcular(r.Receta, enlaces, productos, r.Venta)).ToList()));
+    }
+
+    private static RecetaRecetario Receta(int id, string titulo, params IngredienteReceta[] ingredientes) =>
+        new(id, titulo, "Cafe", 1, [.. ingredientes]);
+
+    private static readonly IngredienteReceta Leche = new("Leche", 250m, UnidadReceta.Mililitros);   // 0,33 €
+    private static readonly IngredienteReceta Hielos = new("Hielos", 4m, UnidadReceta.Unidades);
+    private static readonly IngredienteReceta UnSirope = new("Sirope", 20m, UnidadReceta.Mililitros);
+    private static readonly IngredienteReceta Canela = new("Canela", 1m, UnidadReceta.Gramos);
+
+    private IRenderedComponent<EscandalloRecetas> Pintar(int? receta = null)
+    {
+        _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo(receta is null ? "escandallo" : $"escandallo?receta={receta}");
+        return _contexto.Render<EscandalloRecetas>();
+    }
+
+    private static string Texto(AngleSharp.Dom.IElement e) =>
+        string.Join(' ', e.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+    [Test]
+    public void Lista_DiceElCosteYComoVaCadaReceta()
+    {
+        Hay((Receta(1, "Barata", Leche), 3.30m), (Receta(2, "Cara", Leche), 0.55m),
+            (Receta(3, "Sin precio", Leche), null), (Receta(4, "A medias", Leche, Canela), 3.30m));
+
+        Pintar().FindAll(".receta").Select(Texto).Should().Equal(
+            "Barata 0,33 € Café 11 % de coste",
+            "Cara 0,33 € Café Coste alto: 66 %",
+            "Sin precio 0,33 € Café Sin precio de venta",
+            "A medias — Café Coste incompleto");
+    }
+
+    [Test]
+    public void Detalle_ExplicaCadaIngrediente()
+    {
+        Hay((Receta(1, "Prueba", Leche, Hielos, UnSirope, Canela), 3.30m));
+
+        var pagina = Pintar(1);
+
+        pagina.FindAll(".cifras dd").Select(Texto).Should().Equal("—", "3,30 €", "—");
+        pagina.FindAll(".ingredientes li").Select(Texto).Should().Equal(
+            "Leche · 250 ml Leche entera 0,33 € Cambiar",
+            "Hielos · 4 ud. No cuenta para el coste Cambiar",
+            "Sirope · 20 ml Sirope: no tiene precio Poner precio",
+            "Canela · 1 g Sin enlazar Enlazar");
+    }
+
+    [Test]
+    public void Pendientes_CuentaCadaIngredienteUnaSolaVez()
+    {
+        Hay((Receta(1, "Una", Canela, UnSirope), null), (Receta(2, "Otra", Canela), null));
+
+        Texto(Pintar().Find(".aviso-pendientes")).Should().StartWith("Quedan 2 ingredientes");
+    }
+
+    [Test]
+    public void Buscar_IgnoraTildesYMayusculas()
+    {
+        Hay((Receta(1, "Té frío", Leche), null), (Receta(2, "Smoothie", Leche), null));
+        var pagina = Pintar();
+
+        pagina.Find(".lista input").Input("TE FRIO");
+
+        pagina.FindAll(".receta-nombre").Select(Texto).Should().Equal("Té frío");
+    }
+
+    [Test]
+    public void RecetarioApagado_AvisaYDejaReintentar()
+    {
+        _escandallos.Setup(s => s.GetAllAsync()).ReturnsAsync(
+            Result.Failure<IReadOnlyList<Escandallo>, DomainError>(EscandalloErrors.RecetarioNoDisponible("apagado")));
+        var pagina = Pintar();
+        pagina.Markup.Should().Contain("Comprueba que el Recetario está encendido");
+
+        Hay((Receta(1, "Ice latte", Leche), null));
+        pagina.Find("button").Click();
+
+        pagina.FindAll(".receta-nombre").Select(Texto).Should().Equal("Ice latte");
+    }
+
+    [Test]
+    public void PrecioDeVenta_SeGuardaParaLaRecetaElegida()
+    {
+        Hay((Receta(7, "Ice latte", Leche), null));
+        var pagina = Pintar(7);
+
+        pagina.Find(".precio-venta input").Input("3,50");
+        pagina.Find(".precio-venta button").Click();
+
+        _escandallos.Verify(s => s.GuardarPrecioVentaAsync(7, 3.50m), Times.Once);
+    }
+
+    [Test]
+    public void CambiarDeReceta_NoArrastraElPrecioDeLaAnterior()
+    {
+        Hay((Receta(1, "Una", Leche), 3.30m), (Receta(2, "Otra", Leche), null));
+        var pagina = Pintar(1);
+        pagina.Find(".precio-venta input").GetAttribute("value").Should().Be("3,30");
+
+        _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo("escandallo?receta=2");
+
+        pagina.WaitForAssertion(() => pagina.Find(".precio-venta input").GetAttribute("value").Should().BeNullOrEmpty());
+    }
+
+    // ---- Diálogo ----
+
+    private async Task<(IRenderedComponent<MudDialogProvider> Vista, IDialogReference Dialogo)> AbrirAsync(
+        IngredienteReceta ingrediente, EnlaceIngrediente? enlace = null)
+    {
+        _contexto.Render<MudPopoverProvider>();
+        var vista = _contexto.Render<MudDialogProvider>();
+        IDialogReference dialogo = null!;
+        await vista.InvokeAsync(async () => dialogo = await _contexto.Services.GetRequiredService<IDialogService>()
+            .ShowAsync<EnlazarIngredienteDialog>("Enlazar", new DialogParameters<EnlazarIngredienteDialog>
+            {
+                { d => d.Ingrediente, ingrediente },
+                { d => d.Enlace, enlace },
+                { d => d.Productos, [LecheEntera, Sirope] }
+            }));
+        return (vista, dialogo);
+    }
+
+    private static AngleSharp.Dom.IElement Guardar(IRenderedComponent<MudDialogProvider> vista) =>
+        vista.FindAll("button").Single(b => Texto(b) == "Guardar");
+
+    private static async Task<EnlazarIngredienteDialog.Resultado> ResultadoAsync(IDialogReference dialogo) =>
+        (EnlazarIngredienteDialog.Resultado)(await dialogo.Result)!.Data!;
+
+    [Test]
+    public async Task Dialogo_ElegirUnProductoPorLitros_ProponeMilMililitrosYEnseñaLoQueCuesta()
+    {
+        var (vista, dialogo) = await AbrirAsync(Leche);
+        Guardar(vista).HasAttribute("disabled").Should().BeTrue();
+
+        await vista.InvokeAsync(() => vista.FindComponent<MudAutocomplete<Producto>>().Instance.ValueChanged.InvokeAsync(LecheEntera));
+
+        vista.Markup.Should().NotContain("Pon los ml que salen");
+        Texto(vista.Find("[aria-live=polite]")).Should().Be("Así, 250 ml cuestan 0,33 €.");
+        Guardar(vista).Click();
+        (await ResultadoAsync(dialogo)).Should().Be(new EnlazarIngredienteDialog.Resultado(
+            new EnlaceIngrediente { Nombre = "Leche", Unidad = UnidadReceta.Mililitros, ProductoId = 1, ContenidoPorUnidad = 1000m }, null));
+    }
+
+    [Test]
+    public async Task Dialogo_ProductoSinPrecio_LoPideYLoDevuelve()
+    {
+        var (vista, dialogo) = await AbrirAsync(UnSirope,
+            new EnlaceIngrediente { Nombre = "Sirope", Unidad = UnidadReceta.Mililitros, ProductoId = 3, ContenidoPorUnidad = 700m });
+        Guardar(vista).HasAttribute("disabled").Should().BeTrue();
+
+        await vista.InvokeAsync(() => vista.FindComponents<MudNumericField<decimal?>>()[0].Instance.ValueChanged.InvokeAsync(8.40m));
+        vista.Markup.Should().Contain("Pon los ml que salen");
+        Guardar(vista).Click();
+
+        var resultado = await ResultadoAsync(dialogo);
+        resultado.PrecioNuevo.Should().Be(8.40m);
+        resultado.Enlace.ProductoId.Should().Be(3);
+        resultado.Enlace.ContenidoPorUnidad.Should().Be(700m);
+    }
+
+    [Test]
+    public async Task Dialogo_NoCuenta_DevuelveElEnlaceSinProducto()
+    {
+        var (vista, dialogo) = await AbrirAsync(Hielos,
+            new EnlaceIngrediente { Nombre = "Hielos", Unidad = UnidadReceta.Unidades, SinCoste = true });
+
+        Guardar(vista).Click();
+
+        (await ResultadoAsync(dialogo)).Should().Be(new EnlazarIngredienteDialog.Resultado(
+            new EnlaceIngrediente { Nombre = "Hielos", Unidad = UnidadReceta.Unidades, SinCoste = true }, null));
+    }
+
+    [TestCase(0, "0,00 €")]
+    [TestCase(0.004, "< 0,01 €")]
+    [TestCase(1.5, "1,50 €")]
+    public void Euros_NoEscondeLoQueNoLlegaAUnCentimo(decimal importe, string esperado) =>
+        CafeStock.Blazor.Services.TextosEscandallo.Euros(importe).Should().Be(esperado);
+}

@@ -21,8 +21,9 @@ public record Escandallo
     public bool Completo => CosteRacion is not null;
 }
 
-/// <summary>Un ingrediente de la receta entera (no por ración). Coste es null si no se puede calcular.</summary>
-public record LineaEscandallo(IngredienteReceta Ingrediente, EstadoLineaEscandallo Estado, Producto? Producto, decimal? Coste);
+/// <summary>Un ingrediente de la receta entera (no por ración). Coste es null si no se puede calcular y Enlace si no se ha enlazado.</summary>
+public record LineaEscandallo(IngredienteReceta Ingrediente, EstadoLineaEscandallo Estado, Producto? Producto, decimal? Coste,
+    EnlaceIngrediente? Enlace);
 
 public enum EstadoLineaEscandallo
 {
