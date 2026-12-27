@@ -1,9 +1,9 @@
 @using CafeStock.Back.Services.Escandallos
 
-@* Lo que queda después de pagar también el local. Hacerla no sale aquí: ya va dentro de «Cuesta».
-   Solo para el Admin (sale de los sueldos): sus gastos los carga EscandalloRecetas, que ni los pide para los demás. *@
+@* A dónde va lo que se cobra por una ración. Solo para el Admin (sale de los sueldos): sus gastos los carga
+   EscandalloRecetas, que ni los pide para los demás. *@
 <details class="gastos">
-    <summary>Más gastos</summary>
+    <summary>Desglose del precio</summary>
     @if (Gastos is null)
     {
         <p>Falta poner los gastos de personal y local. Se ponen una sola vez, en la <a href="escandallo">primera página del escandallo</a>.</p>
@@ -13,15 +13,20 @@
         var reparto = CalculadoraEscandallo.Repartir(Escandallo, Gastos);
         var falta = LoQueFalta().ToList();
         <dl>
-            <div><dt>Local y máquinas</dt><dd>@Importe(reparto.Local)</dd></div>
-            <div class="total"><dt>Queda de verdad</dt><dd>@Importe(reparto.Queda)</dd></div>
+            @foreach (var (nombre, importe) in new[]
+                      {
+                          ("Precio sin IVA", reparto.Cobrado), ("Ingredientes", Escandallo.CosteRacion), ("Trabajador", reparto.Hacerla),
+                          ("Local y máquinas", reparto.Local), ("Queda de verdad", reparto.Queda)
+                      })
+            {
+                <div><dt>@nombre</dt><dd class="parte">@((importe / reparto.Cobrado)?.ToString("0 %"))</dd><dd>@(importe is { } i ? TextosEscandallo.Euros(i) : "—")</dd></div>
+            }
         </dl>
         @if (falta.Count > 0)
         {
             <p>Falta: @string.Join("; ", falta).</p>
         }
-        <p>Local y máquinas: el @Gastos.PorcentajeLocal.ToString("0.##") % del precio, aproximado.</p>
-        <p>Por ración y sin IVA.</p>
+        <p>El trabajador y el local se cobran por los minutos de elaboración. El % es la parte del precio sin IVA.</p>
     }
 </details>
 
@@ -29,12 +34,11 @@
     [Parameter, EditorRequired] public Escandallo Escandallo { get; set; } = default!;
     [Parameter, EditorRequired] public GastosMensuales? Gastos { get; set; }
 
-    private static string Importe(decimal? importe) => importe is { } i ? TextosEscandallo.Euros(i) : "—";
-
     private IEnumerable<string> LoQueFalta()
     {
         if (Escandallo.Receta.MinutosElaboracion is not > 0) yield return "los minutos de elaboración, en el Recetario";
         if (Escandallo.Receta.Raciones <= 0) yield return "las raciones, en el Recetario";
+        if (Gastos?.CosteHoraLocal is not > 0) yield return "el precio de una hora de local, en los gastos de la primera página";
         if (Escandallo.CosteRacion is null) yield return "ingredientes por enlazar o sin precio";
         if (Escandallo.PrecioVenta is not > 0) yield return "el precio de venta";
     }

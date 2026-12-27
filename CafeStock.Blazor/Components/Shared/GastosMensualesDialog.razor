@@ -12,9 +12,9 @@
                 <text>Ejemplo: 10 minutos de trabajo cuestan @TextosEscandallo.Euros(_costeHora.Value / 6).</text>
             }
         </MudText>
-        <MudNumericField T="decimal?" @bind-Value="_local" Label="Local y máquinas" Min="0" Max="100" HideSpinButtons="true" Immediate="true"
-                         HelperText="Parte fija del precio de venta para alquiler, luz, seguros y máquinas. Si no lo sabes, deja el 30."
-                         Format="0.##" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined"/>
+        <MudNumericField T="decimal?" @bind-Value="_local" Label="Precio de una hora de local y máquinas" Min="0" HideSpinButtons="true" Immediate="true"
+                         HelperText="Suma alquiler, luz, seguros y máquinas de un mes y divídelo entre las horas que abres. Ejemplo: 1500 € entre 300 horas son 5 €."
+                         Format="0.##" Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
     </DialogContent>
     <DialogActions>
         <MudButton Style="min-height:var(--touch-min);" OnClick="@(() => MudDialog.Cancel())">Cancelar</MudButton>
@@ -33,14 +33,14 @@
     private decimal? _costeHora;
     private decimal? _local;
 
-    private bool PuedeAceptar => _costeHora > 0 && _local is >= 0 and <= 100;
+    private bool PuedeAceptar => _costeHora > 0 && _local > 0;
 
     protected override void OnInitialized() =>
-        (_costeHora, _local) = (Gastos?.CosteHora, (Gastos ?? new GastosMensuales()).PorcentajeLocal);
+        (_costeHora, _local) = (Gastos?.CosteHora, Gastos?.CosteHoraLocal is > 0 and var local ? local : null);
 
     private void Aceptar() => MudDialog.Close(DialogResult.Ok(new GastosMensuales
     {
         CosteHora = _costeHora!.Value,
-        PorcentajeLocal = _local!.Value
+        CosteHoraLocal = _local!.Value
     }));
 }

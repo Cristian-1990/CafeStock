@@ -24,6 +24,6 @@ public static class EscandalloMapper
     public static GastosMensuales ToGastosMensuales(this GastosMensualesEntity entity) => new()
     {
         CosteHora = entity.CosteHora,
-        PorcentajeLocal = entity.PorcentajeLocal
+        CosteHoraLocal = entity.CosteHoraLocal
     };
 }

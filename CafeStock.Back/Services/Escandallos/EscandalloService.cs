@@ -74,9 +74,9 @@ public class EscandalloService : IEscandalloService
     {
         List<string> errores = [];
         if (gastos.CosteHora <= 0)
-            errores.Add("El precio de la hora debe ser mayor que 0");
-        if (gastos.PorcentajeLocal is < 0 or > 100)
-            errores.Add("El local y las máquinas deben estar entre el 0 y el 100 %");
+            errores.Add("El precio de la hora de trabajo debe ser mayor que 0");
+        if (gastos.CosteHoraLocal <= 0)
+            errores.Add("El precio de la hora de local debe ser mayor que 0");
         if (errores.Count > 0)
             return Result.Failure<GastosMensuales, DomainError>(EscandalloErrors.Validation(errores));
 

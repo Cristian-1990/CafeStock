@@ -7,5 +7,5 @@ public class GastosMensualesEntity
 
     public int Id { get; set; } = IdUnico;
     public decimal CosteHora { get; set; }
-    public decimal PorcentajeLocal { get; set; }
+    public decimal CosteHoraLocal { get; set; }
 }

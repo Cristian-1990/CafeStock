@@ -41,6 +41,23 @@ public class GastosMigracionTest
 
         var repositorio = new EscandallosEfRepository(conexion);
         (await repositorio.GetGastosAsync()).Should().BeNull("4000 € al mes no son 4000 € la hora: se vuelven a pedir");
-        (await repositorio.GuardarGastosAsync(new GastosMensuales { CosteHora = 18m })).IsSuccess.Should().BeTrue();
+        (await repositorio.GuardarGastosAsync(new GastosMensuales { CosteHora = 18m, CosteHoraLocal = 6m })).IsSuccess.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task Migrar_ConservaElPrecioDeLaHoraYElPorcentajeDelLocalNoPasaAEuros()
+    {
+        var conexion = $"Data Source={_dbPath}";
+        using (var contexto = new AppDbContext(conexion))
+        {
+            await contexto.GetService<IMigrator>().MigrateAsync("20261227203143_AddCosteHora");
+            await contexto.Database.ExecuteSqlRawAsync(
+                "INSERT INTO GastosMensuales (Id, CosteHora, PorcentajeLocal) VALUES (1, '16.5', '30.0')");
+        }
+
+        await DatabaseInitializer.EnsureInitializedAsync(conexion);
+
+        (await new EscandallosEfRepository(conexion).GetGastosAsync()).Should().Be(
+            new GastosMensuales { CosteHora = 16.5m, CosteHoraLocal = 0m }, "con 0 la app pide ponerlo");
     }
 }

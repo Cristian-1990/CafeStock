@@ -41,9 +41,8 @@ public class EscandallosEfRepositoryTest
     {
         (await _repository.GetGastosAsync()).Should().BeNull();
 
-        await _repository.GuardarGastosAsync(new GastosMensuales { CosteHora = 1m });
-        (await _repository.GetGastosAsync())!.PorcentajeLocal.Should().Be(30m);
-        var nuevos = new GastosMensuales { CosteHora = 18.5m, PorcentajeLocal = 12.5m };
+        await _repository.GuardarGastosAsync(new GastosMensuales { CosteHora = 1m, CosteHoraLocal = 2m });
+        var nuevos = new GastosMensuales { CosteHora = 18.5m, CosteHoraLocal = 12.5m };
         (await _repository.GuardarGastosAsync(nuevos)).IsSuccess.Should().BeTrue();
 
         (await _repository.GetGastosAsync()).Should().Be(nuevos);

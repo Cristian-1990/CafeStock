@@ -42,20 +42,21 @@ public static class CalculadoraEscandallo
     }
 
     /// <summary>
-    /// Hacerla son sus minutos de elaboración a lo que cuesta la hora; el local, un porcentaje del precio sin IVA. Lo que
-    /// falte sale null y no 0 €, que parecería un dato bueno.
+    /// El trabajo y el local son los minutos de elaboración por lo que cuesta cada hora. Lo que falte sale null y no 0 €,
+    /// que parecería un dato bueno.
     /// </summary>
-    // shortcut: no cuenta el tiempo de cobrar, servir o limpiar; para eso harían falta las ventas y las horas del mes.
+    // shortcut: no cuenta el tiempo sin elaborar (servir, limpiar, local vacío); para eso harían falta las ventas del mes.
     public static RepartoGastos Repartir(Escandallo escandallo, GastosMensuales gastos)
     {
-        decimal? hacerla = gastos.CosteHora > 0
-                           && escandallo.Receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 and var raciones }
-            ? minutos * gastos.CosteHora / 60 / raciones
-            : null;
-        var local = escandallo.PrecioVenta > 0
-            ? escandallo.PrecioVenta / (1 + IvaVenta) * gastos.PorcentajeLocal / 100
-            : null;
-        return new RepartoGastos(hacerla, local, escandallo.Margen - hacerla - local);
+        decimal? PorSusMinutos(decimal costeHora) =>
+            costeHora > 0 && escandallo.Receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 and var raciones }
+                ? minutos * costeHora / 60 / raciones
+                : null;
+
+        var hacerla = PorSusMinutos(gastos.CosteHora);
+        var local = PorSusMinutos(gastos.CosteHoraLocal);
+        var cobrado = escandallo.PrecioVenta > 0 ? escandallo.PrecioVenta / (1 + IvaVenta) : null;
+        return new RepartoGastos(cobrado, hacerla, local, escandallo.Margen - hacerla - local);
     }
 
     public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>
