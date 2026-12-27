@@ -59,12 +59,12 @@ public class EscandalloServiceTest
     [Test]
     public async Task TodoEnlazado_CalculaCostePorcentajeYMargen()
     {
-        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m }); // 3 € sin IVA
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3m });
 
         var escandallo = await CalcularAsync(Receta(1, Leche, Cafe, Hielos));
 
         escandallo.CosteRacion.Should().Be(0.762m);
-        escandallo.PrecioVenta.Should().Be(3.30m);
+        escandallo.PrecioVenta.Should().Be(3m);
         escandallo.PorcentajeCoste.Should().BeApproximately(25.4m, 0.0001m);
         escandallo.Margen.Should().BeApproximately(2.238m, 0.0001m);
         escandallo.Lineas.Select(l => l.Estado).Should().Equal(
@@ -72,9 +72,9 @@ public class EscandalloServiceTest
     }
 
     [Test]
-    public async Task RepartirGastos_TodoSumaLoQueSeCobraSinIva()
+    public async Task RepartirGastos_TodoSumaElPrecioDeVenta()
     {
-        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m }); // 3 € sin IVA
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3m });
         var escandallo = await CalcularAsync(Receta(1, Leche, Cafe, Hielos) with { MinutosElaboracion = 3 });
 
         var reparto = CalculadoraEscandallo.Repartir(escandallo, new GastosMensuales { CosteHora = 18m, CosteHoraLocal = 6m });
@@ -105,7 +105,7 @@ public class EscandalloServiceTest
     [Test]
     public async Task RepartirGastos_SinMinutos_NoDiceLoQueQueda()
     {
-        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m });
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3m });
 
         var reparto = CalculadoraEscandallo.Repartir(await CalcularAsync(Receta(1, Leche)), new GastosMensuales { CosteHora = 18m, CosteHoraLocal = 6m });
 
@@ -142,7 +142,7 @@ public class EscandalloServiceTest
     [TestCase("Sirope", UnidadReceta.Mililitros, EstadoLineaEscandallo.ProductoSinPrecio)]
     public async Task FaltaUnDato_ElCosteQuedaIncompletoYNoSumaAMedias(string nombre, UnidadReceta unidad, EstadoLineaEscandallo estado)
     {
-        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m });
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3m });
 
         var escandallo = await CalcularAsync(Receta(1, Leche, new IngredienteReceta(nombre, 2m, unidad)));
 

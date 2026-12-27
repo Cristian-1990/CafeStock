@@ -10,9 +10,8 @@ public record GastosMensuales
     public decimal CosteHoraLocal { get; set; }
 }
 
-/// <summary>Lo que le toca a una ración, sin IVA. Null lo que no se puede calcular.</summary>
-/// <param name="Cobrado">El precio de venta sin IVA.</param>
+/// <summary>Lo que le toca a una ración. Null lo que no se puede calcular.</summary>
 /// <param name="Hacerla">El trabajo de hacerla. Es parte de lo que cuesta, junto a los ingredientes.</param>
 /// <param name="Local">El local y las máquinas durante los mismos minutos.</param>
 /// <param name="Queda">Lo que queda después de pagar ingredientes, hacerla y local.</param>
-public record RepartoGastos(decimal? Cobrado, decimal? Hacerla, decimal? Local, decimal? Queda);
+public record RepartoGastos(decimal? Hacerla, decimal? Local, decimal? Queda);

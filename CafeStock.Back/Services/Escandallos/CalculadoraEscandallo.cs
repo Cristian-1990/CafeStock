@@ -5,9 +5,6 @@ namespace CafeStock.Back.Services.Escandallos;
 /// <summary>Cálculo puro del coste de una receta, sin base de datos ni red.</summary>
 public static class CalculadoraEscandallo
 {
-    /// <summary>IVA de hostelería (10 %), que va incluido en el precio de carta.</summary>
-    public const decimal IvaVenta = 0.10m;
-
     /// <summary>A partir de aquí se avisa de que la receta sale cara. En hostelería se suele recomendar entre el 25 y el 35 %.</summary>
     public const decimal PorcentajeAlto = 35m;
 
@@ -15,7 +12,7 @@ public static class CalculadoraEscandallo
     /// Usa Producto.PrecioUnitario (el último precio pagado) y no el histórico porque responde a "cuánto me
     /// cuesta hacerla hoy", no a lo que costó.
     /// </summary>
-    // shortcut: da por hecho que los precios de compra van sin IVA; si alguno lo lleva incluido su coste sale algo alto, hasta que Producto guarde su IVA.
+    // shortcut: un único precio, sin separar el IVA (así lo pidió el dueño); si el de carta lo lleva, esa parte sale dentro de lo que queda.
     public static Escandallo Calcular(
         RecetaRecetario receta,
         IReadOnlyDictionary<(string Clave, UnidadReceta Unidad), EnlaceIngrediente> enlaces,
@@ -28,7 +25,7 @@ public static class CalculadoraEscandallo
         decimal? coste = lineas.Count > 0 && receta.Raciones > 0 && lineas.All(l => l.Coste is not null)
             ? lineas.Sum(l => l.Coste!.Value) / receta.Raciones
             : null;
-        var ventaSinIva = precioVenta > 0 ? precioVenta / (1 + IvaVenta) : null;
+        var venta = precioVenta > 0 ? precioVenta : null;
 
         return new Escandallo
         {
@@ -36,8 +33,8 @@ public static class CalculadoraEscandallo
             Lineas = lineas,
             CosteRacion = coste,
             PrecioVenta = precioVenta,
-            PorcentajeCoste = coste / ventaSinIva * 100,
-            Margen = ventaSinIva - coste
+            PorcentajeCoste = coste / venta * 100,
+            Margen = venta - coste
         };
     }
 
@@ -55,8 +52,7 @@ public static class CalculadoraEscandallo
 
         var hacerla = PorSusMinutos(gastos.CosteHora);
         var local = PorSusMinutos(gastos.CosteHoraLocal);
-        var cobrado = escandallo.PrecioVenta > 0 ? escandallo.PrecioVenta / (1 + IvaVenta) : null;
-        return new RepartoGastos(cobrado, hacerla, local, escandallo.Margen - hacerla - local);
+        return new RepartoGastos(hacerla, local, escandallo.Margen - hacerla - local);
     }
 
     public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>

@@ -15,18 +15,18 @@
         <dl>
             @foreach (var (nombre, importe) in new[]
                       {
-                          ("Precio sin IVA", reparto.Cobrado), ("Ingredientes", Escandallo.CosteRacion), ("Trabajador", reparto.Hacerla),
+                          ("Precio de venta", Escandallo.PrecioVenta), ("Ingredientes", Escandallo.CosteRacion), ("Trabajador", reparto.Hacerla),
                           ("Local y máquinas", reparto.Local), ("Queda de verdad", reparto.Queda)
                       })
             {
-                <div><dt>@nombre</dt><dd class="parte">@((importe / reparto.Cobrado)?.ToString("0 %"))</dd><dd>@(importe is { } i ? TextosEscandallo.Euros(i) : "—")</dd></div>
+                <div><dt>@nombre</dt><dd class="parte">@((importe / Escandallo.PrecioVenta)?.ToString("0 %"))</dd><dd>@(importe is { } i ? TextosEscandallo.Euros(i) : "—")</dd></div>
             }
         </dl>
         @if (falta.Count > 0)
         {
             <p>Falta: @string.Join("; ", falta).</p>
         }
-        <p>El trabajador y el local se cobran por los minutos de elaboración. El % es la parte del precio sin IVA.</p>
+        <p>El trabajador y el local se cobran por los minutos de elaboración. El % es la parte del precio de venta.</p>
     }
 </details>
 

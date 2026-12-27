@@ -93,8 +93,8 @@ public class EscandalloRecetasTest
     [Test]
     public void Lista_DiceElCosteYComoVaCadaReceta()
     {
-        Hay((Receta(1, "Barata", Leche), 3.30m), (Receta(2, "Cara", Leche), 0.55m),
-            (Receta(3, "Sin precio", Leche), null), (Receta(4, "A medias", Leche, Canela), 3.30m));
+        Hay((Receta(1, "Barata", Leche), 3m), (Receta(2, "Cara", Leche), 0.50m),
+            (Receta(3, "Sin precio", Leche), null), (Receta(4, "A medias", Leche, Canela), 3m));
 
         Pintar(grupo: GrupoReceta.Bebida).FindAll(".receta").Select(Texto).Should().Equal(
             "Barata 0,33 € Café 11 % de coste",
@@ -178,7 +178,7 @@ public class EscandalloRecetasTest
     [Test]
     public void Detalle_ExplicaCadaIngrediente()
     {
-        Hay((Receta(1, "Prueba", Leche, Hielos, UnSirope, Canela), 3.30m));
+        Hay((Receta(1, "Prueba", Leche, Hielos, UnSirope, Canela), 3m));
 
         var pagina = Pintar(1);
 
@@ -240,21 +240,21 @@ public class EscandalloRecetasTest
     {
         _escandallos.Setup(s => s.GuardarPrecioVentaAsync(7, 0)).ReturnsAsync(
             Result.Failure<PrecioVentaReceta, DomainError>(EscandalloErrors.Validation(["mayor que 0"])));
-        Hay((Receta(7, "Ice latte", Leche), 3.30m));
+        Hay((Receta(7, "Ice latte", Leche), 3m));
         var pagina = Pintar(7);
 
         pagina.Find(".cifras input").Change("");
 
-        pagina.WaitForAssertion(() => pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,30"));
+        pagina.WaitForAssertion(() => pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,00"));
         _contexto.Services.GetRequiredService<ISnackbar>().ShownSnackbars.Should().ContainSingle(a => a.Severity == Severity.Error);
     }
 
     [Test]
     public void CambiarDeReceta_NoArrastraElPrecioDeLaAnterior()
     {
-        Hay((Receta(1, "Una", Leche), 3.30m), (Receta(2, "Otra", Leche), null));
+        Hay((Receta(1, "Una", Leche), 3m), (Receta(2, "Otra", Leche), null));
         var pagina = Pintar(1);
-        pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,30");
+        pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,00");
 
         _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo("escandallo?receta=2");
 
@@ -266,7 +266,7 @@ public class EscandalloRecetasTest
     [Test]
     public void Gastos_QuienNoEsAdmin_NiLosVeNiSeCargan()
     {
-        Hay((Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3.30m));
+        Hay((Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3m));
 
         var pagina = Pintar(1, GrupoReceta.Bebida);
 
@@ -291,7 +291,7 @@ public class EscandalloRecetasTest
     [Test]
     public void Gastos_ElAdmin_LosVePlegadosYCalculadosSolos()
     {
-        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3.30m);
+        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3m);
 
         Cifras(gastos).Should().Equal(["1,23 €", "€", "1,77 €"], "cuesta los ingredientes (0,33 €) y hacerla (0,90 €)");
         Texto(gastos.QuerySelector(".desglose")!).Should().Be("Ingredientes: 0,33 €. Trabajador: 0,90 € (3 min para 1 ración).");
@@ -316,7 +316,7 @@ public class EscandalloRecetasTest
     [Test]
     public void Gastos_SinMinutos_DicenQueFalta()
     {
-        var gastos = Gastos(Receta(1, "Ice latte", Leche), 3.30m);
+        var gastos = Gastos(Receta(1, "Ice latte", Leche), 3m);
 
         Cifras(gastos).First().Should().Be("0,33 €");
         Texto(gastos.QuerySelector(".desglose")!).Should().Be("En «Cuesta» solo cuentan los ingredientes.");
@@ -327,7 +327,7 @@ public class EscandalloRecetasTest
     [Test]
     public void Gastos_SinPrecioDelLocal_LoPiden()
     {
-        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3.30m, local: 0m);
+        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3m, local: 0m);
 
         Texto(gastos).Should().Contain("Falta: el precio de una hora de local, en los gastos de la primera página.");
     }
@@ -335,7 +335,7 @@ public class EscandalloRecetasTest
     [Test]
     public void GastosGenerales_SoloEnLaPrimeraPaginaYSoloParaElAdmin()
     {
-        Hay((Receta(1, "Ice latte", Leche), 3.30m));
+        Hay((Receta(1, "Ice latte", Leche), 3m));
         Pintar().FindComponents<GastosGenerales>().Should().BeEmpty();
 
         _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);

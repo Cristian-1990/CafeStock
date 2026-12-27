@@ -129,7 +129,7 @@ else
                             <dd>
                                 <MudNumericField @key="(elegida.Receta.Id, _preciosRechazados)" T="decimal?" Value="_precioVenta"
                                                  ValueChanged="@(precio => GuardarPrecioVentaAsync(elegida, precio))"
-                                                 aria-label="Precio de venta por ración, con IVA" Placeholder="0,00"
+                                                 aria-label="Precio de venta por ración" Placeholder="0,00"
                                                  Min="0" HideSpinButtons="true" Format="0.00" Margin="Margin.Dense"
                                                  Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
                             </dd>
@@ -146,7 +146,7 @@ else
                             <text>Ingredientes: @Importe(elegida.CosteRacion). Trabajador: @Importe(hacerla) (@elegida.Receta.MinutosElaboracion min para @(elegida.Receta.Raciones == 1 ? "1 ración" : $"{elegida.Receta.Raciones} raciones")).</text>
                         }
                     </p>
-                    <p class="nota">Por ración. Escribe el precio de venta con IVA y se guarda solo. Lo que cuesta y lo que queda van sin IVA.</p>
+                    <p class="nota">Por ración. Escribe el precio de venta y se guarda solo.</p>
 
                     <h3>Ingredientes@(elegida.Receta.Raciones == 1 ? "" : $" para {elegida.Receta.Raciones} raciones")</h3>
                     <ul class="ingredientes">

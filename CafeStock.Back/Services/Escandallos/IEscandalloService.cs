@@ -12,7 +12,7 @@ public interface IEscandalloService
     /// <summary>Enlaza un ingrediente con su producto. Vale para todas las recetas que lo llevan con esa unidad.</summary>
     Task<Result<EnlaceIngrediente, DomainError>> GuardarEnlaceAsync(EnlaceIngrediente enlace);
 
-    /// <summary>Guarda el precio de carta de una receta, por ración y con IVA.</summary>
+    /// <summary>Guarda el precio de carta de una receta, por ración.</summary>
     Task<Result<PrecioVentaReceta, DomainError>> GuardarPrecioVentaAsync(int recetaId, decimal precio);
 
     /// <summary>Gastos de personal y local, los mismos para todas las recetas. Null si no se han puesto. Son sueldos: pedirlos solo para el Admin.</summary>
