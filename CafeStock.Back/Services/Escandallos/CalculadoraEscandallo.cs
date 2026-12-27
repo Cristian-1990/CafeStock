@@ -1,0 +1,62 @@
+using CafeStock.Back.Models;
+
+namespace CafeStock.Back.Services.Escandallos;
+
+/// <summary>Cálculo puro del coste de una receta, sin base de datos ni red.</summary>
+public static class CalculadoraEscandallo
+{
+    /// <summary>IVA de hostelería (10 %), que va incluido en el precio de carta.</summary>
+    public const decimal IvaVenta = 0.10m;
+
+    /// <summary>
+    /// Usa Producto.PrecioUnitario (el último precio pagado) y no el histórico porque responde a "cuánto me
+    /// cuesta hacerla hoy", no a lo que costó.
+    /// </summary>
+    // shortcut: da por hecho que los precios de compra van sin IVA; si alguno lo lleva incluido su coste sale algo alto, hasta que Producto guarde su IVA.
+    public static Escandallo Calcular(
+        RecetaRecetario receta,
+        IReadOnlyDictionary<(string Clave, UnidadReceta Unidad), EnlaceIngrediente> enlaces,
+        IReadOnlyDictionary<int, Producto> productos,
+        decimal? precioVenta)
+    {
+        var lineas = receta.Ingredientes.Select(i => CalcularLinea(i, enlaces, productos)).ToList();
+
+        // Sin ingredientes o sin raciones no hay coste que dar: 0 € parecería un dato bueno.
+        decimal? coste = lineas.Count > 0 && receta.Raciones > 0 && lineas.All(l => l.Coste is not null)
+            ? lineas.Sum(l => l.Coste!.Value) / receta.Raciones
+            : null;
+        var ventaSinIva = precioVenta > 0 ? precioVenta / (1 + IvaVenta) : null;
+
+        return new Escandallo
+        {
+            Receta = receta,
+            Lineas = lineas,
+            CosteRacion = coste,
+            PrecioVenta = precioVenta,
+            PorcentajeCoste = coste / ventaSinIva * 100,
+            Margen = ventaSinIva - coste
+        };
+    }
+
+    public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>
+        (OrdenAlfabetico.Clave(nombre), unidad);
+
+    private static LineaEscandallo CalcularLinea(
+        IngredienteReceta ingrediente,
+        IReadOnlyDictionary<(string Clave, UnidadReceta Unidad), EnlaceIngrediente> enlaces,
+        IReadOnlyDictionary<int, Producto> productos)
+    {
+        var enlace = enlaces.GetValueOrDefault(ClaveDe(ingrediente.Nombre, ingrediente.Unidad));
+        if (enlace is { SinCoste: true })
+            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinCoste, null, 0m);
+
+        if (enlace?.ProductoId is not { } productoId || enlace.ContenidoPorUnidad <= 0
+            || !productos.TryGetValue(productoId, out var producto))
+            return new LineaEscandallo(ingrediente, EstadoLineaEscandallo.SinEnlazar, null, null);
+
+        return producto.PrecioUnitario <= 0
+            ? new LineaEscandallo(ingrediente, EstadoLineaEscandallo.ProductoSinPrecio, producto, null)
+            : new LineaEscandallo(ingrediente, EstadoLineaEscandallo.Calculada, producto,
+                ingrediente.Cantidad / enlace.ContenidoPorUnidad * producto.PrecioUnitario);
+    }
+}

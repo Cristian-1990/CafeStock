@@ -89,6 +89,7 @@ try
 
     // Registrar dependencias del Back (repositorios, validadores y servicios) en el contenedor del host
     builder.Services.AddCafeStockBack(connectionString);
+    builder.Services.AddEscandallo(connectionString, new Uri(builder.Configuration["Recetario:Url"] ?? "http://localhost:5063"));
 
     // Autenticación: usuarios y roles con ASP.NET Core Identity (guardados en la misma base de
     // datos) y sesión por cookie. SignInManager vive aquí y no en el Back porque necesita HttpContext.
