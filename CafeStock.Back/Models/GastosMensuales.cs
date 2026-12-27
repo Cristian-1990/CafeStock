@@ -10,6 +10,9 @@ public record GastosMensuales
     public decimal Local { get; set; }
 
     public decimal Ventas { get; set; }
+
+    /// <summary>Horas pagadas entre todos. Null si no se han puesto: el resto se calcula igual.</summary>
+    public decimal? HorasPagadas { get; set; }
 }
 
 /// <summary>Parte del personal y del local que le toca a una ración, y lo que queda después de pagarlo todo. Sin IVA.</summary>

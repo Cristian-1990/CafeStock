@@ -106,6 +106,53 @@ public class EscandalloServiceTest
         _repository.Verify(r => r.GuardarGastosAsync(It.IsAny<GastosMensuales>()), Times.Never);
     }
 
+    [TestCase(0)]
+    [TestCase(-1)]
+    public async Task GuardarGastos_ConHorasQueNoSonMayoresQueCero_NoLleganALaBase(decimal horas)
+    {
+        var resultado = await _service.GuardarGastosAsync(new GastosMensuales { Personal = 1m, Local = 1m, Ventas = 1m, HorasPagadas = horas });
+
+        resultado.Error.Should().BeOfType<EscandalloError.Validation>();
+        _repository.Verify(r => r.GuardarGastosAsync(It.IsAny<GastosMensuales>()), Times.Never);
+    }
+
+    private static RecetaRecetario ParaHacer(int? minutos, int raciones) => new(1, "Carrot cake", "Reposteria", raciones, [], null, minutos);
+
+    [Test]
+    public void CosteDeHacer_EsElTrabajoDeUnaRacion()
+    {
+        var gastos = new GastosMensuales { Personal = 4000m, HorasPagadas = 320m };
+
+        CalculadoraEscandallo.CosteDeHacer(ParaHacer(20, 12), gastos).Should().BeApproximately(0.3472m, 0.0001m);
+    }
+
+    [TestCase(null, 12, 4000, 320, TestName = "Sin minutos")]
+    [TestCase(0, 12, 4000, 320, TestName = "Con 0 minutos")]
+    [TestCase(20, 0, 4000, 320, TestName = "Sin raciones")]
+    [TestCase(20, 12, 4000, null, TestName = "Sin horas")]
+    [TestCase(20, 12, 4000, 0, TestName = "Con 0 horas")]
+    [TestCase(20, 12, 0, 320, TestName = "Sin personal")]
+    public void CosteDeHacer_SiFaltaUnDato_EsNullYNoCero(int? minutos, int raciones, int personal, int? horas)
+    {
+        var gastos = new GastosMensuales { Personal = personal, HorasPagadas = horas };
+
+        CalculadoraEscandallo.CosteDeHacer(ParaHacer(minutos, raciones), gastos).Should().BeNull();
+    }
+
+    [Test]
+    public async Task RepartirGastos_LosMinutosYLasHorasNoCambianNada()
+    {
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m });
+        var gastos = new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m };
+        var receta = Receta(1, Leche, Cafe, Hielos);
+
+        var antes = CalculadoraEscandallo.Repartir(await CalcularAsync(receta), gastos);
+        var ahora = CalculadoraEscandallo.Repartir(await CalcularAsync(receta with { MinutosElaboracion = 20 }), gastos with { HorasPagadas = 320m });
+
+        antes.Should().NotBeNull();
+        ahora.Should().Be(antes);
+    }
+
     [Test]
     public async Task VariasRaciones_ElCosteEsPorRacion()
     {

@@ -100,6 +100,9 @@ namespace CafeStock.Back.Migrations
                     b.Property<int>("Id")
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal?>("HorasPagadas")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("Local")
                         .HasColumnType("TEXT");
 

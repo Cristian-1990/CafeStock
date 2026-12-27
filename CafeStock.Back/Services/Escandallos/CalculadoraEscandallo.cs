@@ -56,6 +56,19 @@ public static class CalculadoraEscandallo
         return new RepartoGastos(personal, local, margen - personal - local);
     }
 
+    /// <summary>Lo que cuesta una hora de trabajo. Null si falta el personal o las horas: 0 € parecería un dato bueno.</summary>
+    public static decimal? CosteHora(decimal? personal, decimal? horas) =>
+        personal > 0 && horas > 0 ? personal / horas : null;
+
+    /// <summary>
+    /// El trabajo de hacer una ración. Es un dato aparte: ya va dentro del Personal de <see cref="Repartir"/>, no se suma.
+    /// Null si falta algún dato.
+    /// </summary>
+    public static decimal? CosteDeHacer(RecetaRecetario receta, GastosMensuales gastos) =>
+        receta is { MinutosElaboracion: > 0 and var minutos, Raciones: > 0 }
+            ? minutos * CosteHora(gastos.Personal, gastos.HorasPagadas) / 60 / receta.Raciones
+            : null;
+
     public static (string Clave, UnidadReceta Unidad) ClaveDe(string nombre, UnidadReceta unidad) =>
         (OrdenAlfabetico.Clave(nombre), unidad);
 

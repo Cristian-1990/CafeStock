@@ -25,6 +25,7 @@ public static class EscandalloMapper
     {
         Personal = entity.Personal,
         Local = entity.Local,
-        Ventas = entity.Ventas
+        Ventas = entity.Ventas,
+        HorasPagadas = entity.HorasPagadas
     };
 }

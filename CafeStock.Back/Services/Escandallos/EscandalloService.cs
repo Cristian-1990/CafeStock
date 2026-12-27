@@ -77,12 +77,14 @@ public class EscandalloService : IEscandalloService
             errores.Add("Los gastos no pueden ser negativos");
         if (gastos.Ventas <= 0)
             errores.Add("Las ventas del mes deben ser mayores que 0");
+        if (gastos.HorasPagadas <= 0)
+            errores.Add("Las horas de trabajo del mes deben ser mayores que 0");
         if (errores.Count > 0)
             return Result.Failure<GastosMensuales, DomainError>(EscandalloErrors.Validation(errores));
 
         var resultado = await _repository.GuardarGastosAsync(gastos);
         if (resultado.IsSuccess)
-            Log.Information("Gastos mensuales del escandallo guardados");   // sin importes: son sueldos
+            Log.Information("Gastos mensuales del escandallo guardados");   // sin importes ni horas: son sueldos
         return resultado;
     }
 }
