@@ -41,22 +41,36 @@ else
         </p>
     }
 
-    <div class="escandallo @(elegida is null ? null : "escandallo--con-detalle")">
-        <section class="lista" aria-label="Recetas">
+    @* De entrada, solo los iconos y el buscador: las recetas salen al elegir o al buscar, como en el Recetario. *@
+    var inicio = elegida is null && _grupo is null && string.IsNullOrWhiteSpace(_busqueda);
+
+    <div class="escandallo @(inicio ? "escandallo--inicio" : elegida is null ? null : "escandallo--con-detalle")">
+        <section id="lista" class="lista" aria-label="Recetas">
+            <nav class="grupos" aria-label="Tipo de receta">
+                @foreach (var grupo in _escandallos.Select(e => e.Receta.Grupo).Distinct().Order())
+                {
+                    <a class="grupo-tarjeta" href="@($"escandallo?grupo={grupo}")" aria-current="@(grupo == _grupo ? "true" : null)">
+                        @if (grupo != GrupoReceta.Otras)
+                        {
+                            <IconoGrupo Grupo="grupo"/>
+                        }
+                        @grupo
+                    </a>
+                }
+            </nav>
             <MudTextField @bind-Value="_busqueda" Label="Buscar receta" Variant="Variant.Outlined" Immediate="true" Clearable="true"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="mb-3"/>
             @{ var visibles = Filtrar(); }
-            @if (visibles.Count == 0)
+            @if (visibles.Count == 0 && !string.IsNullOrWhiteSpace(_busqueda))
             {
                 <p class="nota">Ninguna receta se llama así.</p>
             }
-            @* Bebida, Comida y Otras: el orden alfabético ya es el que se quiere. *@
-            @foreach (var grupo in visibles.GroupBy(e => TextosEscandallo.Grupo(e.Receta.Tipo)).OrderBy(g => g.Key, StringComparer.Ordinal))
+            @foreach (var grupo in visibles.GroupBy(e => e.Receta.Grupo).OrderBy(g => g.Key))
             {
                 <h2 class="grupo">@grupo.Key <span class="nota">(@grupo.Count())</span></h2>
                 @foreach (var e in grupo)
                 {
-                    <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?receta={e.Receta.Id}")"
+                    <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?{EnGrupo}receta={e.Receta.Id}")"
                        aria-current="@(e == elegida ? "true" : null)">
                         <span class="receta-nombre">@e.Receta.Titulo</span>
                         <span class="receta-coste">@(e.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</span>
@@ -67,68 +81,77 @@ else
             }
         </section>
 
-        <section id="detalle" class="detalle" aria-label="Detalle de la receta">
-            @if (elegida is null)
-            {
-                <p class="nota">Elige una receta para ver de dónde sale su coste.</p>
-            }
-            else
-            {
-                <a class="volver" href="escandallo">← Todas las recetas</a>
-                <div class="detalle-titulo">
-                    @* Sin foto, o con el Recetario apagado, el hueco desaparece. *@
-                    <img @key="elegida.Receta.Id" class="foto" src="@($"escandallo/foto/{elegida.Receta.Id}")" alt="" onerror="this.hidden = true"/>
-                    <h2>@elegida.Receta.Titulo</h2>
-                    @Etiqueta(elegida)
-                </div>
-
-                <dl class="cifras">
-                    <div><dt>Cuesta</dt><dd>@(elegida.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</dd></div>
-                    <div>
-                        <dt>Se vende a</dt>
-                        <dd>
-                            <MudNumericField @key="(elegida.Receta.Id, _preciosRechazados)" T="decimal?" Value="_precioVenta"
-                                             ValueChanged="@(precio => GuardarPrecioVentaAsync(elegida, precio))"
-                                             aria-label="Precio de venta por ración, con IVA" Placeholder="0,00"
-                                             Min="0" HideSpinButtons="true" Format="0.00" Margin="Margin.Dense"
-                                             Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
-                        </dd>
+        @if (!inicio)
+        {
+            <section id="detalle" class="detalle" aria-label="Detalle de la receta">
+                @if (elegida is null)
+                {
+                    <p class="nota">Elige una receta para ver de dónde sale su coste.</p>
+                }
+                else
+                {
+                    <a class="volver" href="@($"escandallo?{EnGrupo}".TrimEnd('?', '&'))">← Todas las recetas</a>
+                    <div class="detalle-titulo">
+                        @* Sin foto, o con el Recetario apagado, el hueco desaparece. *@
+                        <img @key="elegida.Receta.Id" class="foto" src="@($"escandallo/foto/{elegida.Receta.Id}")" alt="" onerror="this.hidden = true"/>
+                        <h2>@elegida.Receta.Titulo</h2>
+                        @Etiqueta(elegida)
                     </div>
-                    <div><dt>Queda</dt><dd>@(elegida.Margen is { } margen ? TextosEscandallo.Euros(margen) : "—")</dd></div>
-                </dl>
-                <p class="nota">Por ración. Escribe el precio de venta con IVA y se guarda solo. Lo que cuesta y lo que queda van sin IVA.</p>
 
-                <h3>Ingredientes@(elegida.Receta.Raciones == 1 ? "" : $" para {elegida.Receta.Raciones} raciones")</h3>
-                <ul class="ingredientes">
-                    @foreach (var linea in elegida.Lineas)
-                    {
-                        <li>
-                            <div>
-                                <span class="ingrediente-nombre">@linea.Ingrediente.Nombre</span>
-                                <span class="nota">· @TextosEscandallo.Cantidad(linea.Ingrediente)</span>
-                                <div class="nota">@Explicacion(linea)</div>
-                            </div>
-                            <span class="ingrediente-coste">@(linea is { Estado: EstadoLineaEscandallo.Calculada, Coste: { } importe } ? TextosEscandallo.Euros(importe) : "")</span>
-                            <MudButton Variant="@(linea.Coste is null ? Variant.Filled : Variant.Text)" Color="Color.Primary"
-                                       Style="min-height:var(--touch-min);" Disabled="_guardando"
-                                       aria-label="@($"{Accion(linea)}: {linea.Ingrediente.Nombre}")"
-                                       OnClick="@(() => EnlazarAsync(linea))">
-                                @Accion(linea)
-                            </MudButton>
-                        </li>
-                    }
-                </ul>
+                    <dl class="cifras">
+                        <div><dt>Cuesta</dt><dd>@(elegida.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</dd></div>
+                        <div>
+                            <dt>Se vende a</dt>
+                            <dd>
+                                <MudNumericField @key="(elegida.Receta.Id, _preciosRechazados)" T="decimal?" Value="_precioVenta"
+                                                 ValueChanged="@(precio => GuardarPrecioVentaAsync(elegida, precio))"
+                                                 aria-label="Precio de venta por ración, con IVA" Placeholder="0,00"
+                                                 Min="0" HideSpinButtons="true" Format="0.00" Margin="Margin.Dense"
+                                                 Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
+                            </dd>
+                        </div>
+                        <div><dt>Queda</dt><dd>@(elegida.Margen is { } margen ? TextosEscandallo.Euros(margen) : "—")</dd></div>
+                    </dl>
+                    <p class="nota">Por ración. Escribe el precio de venta con IVA y se guarda solo. Lo que cuesta y lo que queda van sin IVA.</p>
 
-                <AuthorizeView Policy="@Politicas.Admin">
-                    <GastosEscandallo Escandallo="elegida"/>
-                </AuthorizeView>
-            }
-        </section>
+                    <h3>Ingredientes@(elegida.Receta.Raciones == 1 ? "" : $" para {elegida.Receta.Raciones} raciones")</h3>
+                    <ul class="ingredientes">
+                        @foreach (var linea in elegida.Lineas)
+                        {
+                            <li>
+                                <div>
+                                    <span class="ingrediente-nombre">@linea.Ingrediente.Nombre</span>
+                                    <span class="nota">· @TextosEscandallo.Cantidad(linea.Ingrediente)</span>
+                                    <div class="nota">@Explicacion(linea)</div>
+                                </div>
+                                <span class="ingrediente-coste">@(linea is { Estado: EstadoLineaEscandallo.Calculada, Coste: { } importe } ? TextosEscandallo.Euros(importe) : "")</span>
+                                <MudButton Variant="@(linea.Coste is null ? Variant.Filled : Variant.Text)" Color="Color.Primary"
+                                           Style="min-height:var(--touch-min);" Disabled="_guardando"
+                                           aria-label="@($"{Accion(linea)}: {linea.Ingrediente.Nombre}")"
+                                           OnClick="@(() => EnlazarAsync(linea))">
+                                    @Accion(linea)
+                                </MudButton>
+                            </li>
+                        }
+                    </ul>
+
+                    <AuthorizeView Policy="@Politicas.Admin">
+                        <GastosEscandallo Escandallo="elegida"/>
+                    </AuthorizeView>
+                }
+            </section>
+        }
     </div>
 }
 
 @code {
     [SupplyParameterFromQuery(Name = "receta")] public int? RecetaId { get; set; }
+    [SupplyParameterFromQuery(Name = "grupo")] public string? GrupoElegido { get; set; }
+
+    private GrupoReceta? _grupo;
+
+    // Para que al abrir una receta y volver se siga en el mismo grupo.
+    private string? EnGrupo => _grupo is null ? null : $"grupo={_grupo}&";
 
     private IReadOnlyList<Escandallo> _escandallos = [];
     private IReadOnlyList<Producto> _productos = [];
@@ -159,7 +182,17 @@ else
         }
     }
 
-    protected override void OnParametersSet() => PonerPrecioDeLaReceta();
+    protected override void OnParametersSet()
+    {
+        GrupoReceta? grupo = Enum.TryParse<GrupoReceta>(GrupoElegido, ignoreCase: true, out var g) && Enum.IsDefined(g) ? g : null;
+        if (grupo != _grupo)
+        {
+            _grupo = grupo;
+            _busqueda = null;
+            _irA = "lista";
+        }
+        PonerPrecioDeLaReceta();
+    }
 
     private Task ReintentarAsync()
     {
@@ -196,6 +229,10 @@ else
 
     private List<Escandallo> Filtrar()
     {
+        if (string.IsNullOrWhiteSpace(_busqueda))
+            return _escandallos.Where(e => e.Receta.Grupo == _grupo).ToList();
+
+        // El buscador mira en todas, también con un grupo elegido.
         var clave = OrdenAlfabetico.Clave(_busqueda);
         return _escandallos.Where(e => OrdenAlfabetico.Clave(e.Receta.Titulo).Contains(clave)).ToList();
     }

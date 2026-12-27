@@ -81,9 +81,9 @@ public class EscandalloRecetasTest
     private static readonly IngredienteReceta UnSirope = new("Sirope", 20m, UnidadReceta.Mililitros);
     private static readonly IngredienteReceta Canela = new("Canela", 1m, UnidadReceta.Gramos);
 
-    private IRenderedComponent<EscandalloRecetas> Pintar(int? receta = null)
+    private IRenderedComponent<EscandalloRecetas> Pintar(int? receta = null, GrupoReceta? grupo = null)
     {
-        _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo(receta is null ? "escandallo" : $"escandallo?receta={receta}");
+        _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo($"escandallo?grupo={grupo}&receta={receta}");
         return _contexto.Render<EscandalloRecetas>();
     }
 
@@ -96,7 +96,7 @@ public class EscandalloRecetasTest
         Hay((Receta(1, "Barata", Leche), 3.30m), (Receta(2, "Cara", Leche), 0.55m),
             (Receta(3, "Sin precio", Leche), null), (Receta(4, "A medias", Leche, Canela), 3.30m));
 
-        Pintar().FindAll(".receta").Select(Texto).Should().Equal(
+        Pintar(grupo: GrupoReceta.Bebida).FindAll(".receta").Select(Texto).Should().Equal(
             "Barata 0,33 € Café 11 % de coste",
             "Cara 0,33 € Café Coste alto: 66 %",
             "Sin precio 0,33 € Café Sin precio de venta",
@@ -110,8 +110,29 @@ public class EscandalloRecetasTest
         Hay((De(1, "Banana bread", "Reposteria"), null), (De(2, "Cheesegg", "Salados"), null), (De(3, "Ice latte", "Cafe"), null),
             (De(4, "Smoothie", "Bebidas"), null), (De(5, "Sopa", "Nueva"), null));
 
-        Pintar().FindAll(".grupo, .receta-nombre").Select(Texto).Should().Equal(
-            "Bebida (2)", "Ice latte", "Smoothie", "Comida (2)", "Banana bread", "Cheesegg", "Otras (1)", "Sopa");
+        var pagina = Pintar();
+        pagina.FindAll(".grupo-tarjeta").Select(Texto).Should().Equal("Bebida", "Comida", "Otras");
+        pagina.FindAll(".receta, .detalle").Should().BeEmpty("de entrada solo salen los iconos y el buscador");
+
+        List<string> Recetas(GrupoReceta grupo)
+        {
+            _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo($"escandallo?grupo={grupo}");
+            return pagina.FindAll(".grupo, .receta-nombre").Select(Texto).ToList();
+        }
+        Recetas(GrupoReceta.Bebida).Should().Equal("Bebida (2)", "Ice latte", "Smoothie");
+        Recetas(GrupoReceta.Comida).Should().Equal("Comida (2)", "Banana bread", "Cheesegg");
+        Recetas(GrupoReceta.Otras).Should().Equal("Otras (1)", "Sopa");
+        pagina.Find(".grupo-tarjeta[aria-current]").TextContent.Trim().Should().Be("Otras");
+    }
+
+    [Test]
+    public void AbrirUnaRecetaYVolver_SigueEnElMismoGrupo()
+    {
+        Hay((Receta(7, "Ice latte", Leche), null));
+
+        Pintar(grupo: GrupoReceta.Bebida).Find(".receta").GetAttribute("href").Should().Be("escandallo?grupo=Bebida&receta=7");
+        Pintar(7, GrupoReceta.Bebida).Find(".volver").GetAttribute("href").Should().Be("escandallo?grupo=Bebida");
+        Pintar(7).Find(".volver").GetAttribute("href").Should().Be("escandallo");
     }
 
     [Test]
@@ -160,7 +181,7 @@ public class EscandalloRecetasTest
         Hay((Receta(1, "Ice latte", Leche), null));
         pagina.Find("button").Click();
 
-        pagina.FindAll(".receta-nombre").Select(Texto).Should().Equal("Ice latte");
+        pagina.FindAll(".grupo-tarjeta").Select(Texto).Should().Equal("Bebida");
     }
 
     [Test]

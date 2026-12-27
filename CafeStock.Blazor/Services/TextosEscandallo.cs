@@ -54,12 +54,4 @@ public static partial class TextosEscandallo
         CategoriaReceta.Reposteria => "Repostería",
         _ => receta.Categoria
     };
-
-    /// <summary>En qué parte de la lista va cada receta.</summary>
-    public static string Grupo(CategoriaReceta tipo) => tipo switch
-    {
-        CategoriaReceta.Cafe or CategoriaReceta.Bebidas => "Bebida",
-        CategoriaReceta.Reposteria or CategoriaReceta.Salados => "Comida",
-        _ => "Otras"
-    };
 }

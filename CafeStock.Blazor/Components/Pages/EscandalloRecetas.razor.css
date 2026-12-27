@@ -18,8 +18,47 @@
 }
 
 /* Hueco para la cabecera fija de la app cuando se llega desplazando la página. */
-.receta, .detalle {
+.lista, .receta, .detalle {
     scroll-margin-top: 84px;
+}
+
+/* Primera página: solo los iconos y el buscador, sin columna de detalle. */
+.escandallo--inicio {
+    grid-template-columns: minmax(0, 640px);
+}
+
+.grupos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.grupo-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    min-height: 132px;
+    padding: 16px 8px;
+    font-weight: 600;
+    color: var(--text-espresso);
+    text-decoration: none;
+    background-color: var(--bg-surface);
+    border: 3px solid transparent;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.grupo-tarjeta:hover, .grupo-tarjeta[aria-current] {
+    border-color: var(--accent-gold);
+}
+
+.grupo-tarjeta:active {
+    transform: scale(0.98);
+    transition-duration: 0.12s;
 }
 
 .grupo {
