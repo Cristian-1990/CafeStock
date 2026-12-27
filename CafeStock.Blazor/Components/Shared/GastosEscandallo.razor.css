@@ -33,9 +33,9 @@
 }
 
 .gastos dl > div {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 4.5rem;
     gap: 12px;
-    justify-content: space-between;
     padding: 6px 0;
     color: var(--text-espresso);
 }
@@ -47,12 +47,18 @@
 .gastos dd {
     margin: 0;
     font-weight: 600;
+    text-align: right;
 }
 
-.gastos .total, .gastos .total dt, .gastos .total dd {
+.gastos .parte {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.gastos dl > div:last-child dt, .gastos dl > div:last-child dd {
     font-weight: 700;
 }
 
-.gastos .total {
+.gastos dl > div:last-child {
     border-top: 1px solid rgba(var(--rgb-borde), 0.16);
 }

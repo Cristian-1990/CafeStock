@@ -5,7 +5,9 @@ namespace CafeStock.Back.Models;
 /// el coste salga siempre de la receta actual.
 /// </summary>
 /// <param name="Subgrupo">"Rellenos", "Tartas"... Null si el Recetario no la agrupa o es una versión que aún no lo manda.</param>
-public record RecetaRecetario(int Id, string Titulo, string Categoria, int Raciones, List<IngredienteReceta> Ingredientes, string? Subgrupo = null)
+/// <param name="MinutosElaboracion">Trabajo de la receta entera, sin horno ni esperas. Null si el Recetario aún no lo manda.</param>
+public record RecetaRecetario(int Id, string Titulo, string Categoria, int Raciones, List<IngredienteReceta> Ingredientes, string? Subgrupo = null,
+    int? MinutosElaboracion = null)
 {
     /// <summary>Otra si el Recetario estrena una categoría que aquí aún no se conoce: la receta se ve igual.</summary>
     public CategoriaReceta Tipo => Enum.TryParse<CategoriaReceta>(Categoria, out var tipo) ? tipo : CategoriaReceta.Otra;

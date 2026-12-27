@@ -93,8 +93,8 @@ public class EscandalloRecetasTest
     [Test]
     public void Lista_DiceElCosteYComoVaCadaReceta()
     {
-        Hay((Receta(1, "Barata", Leche), 3.30m), (Receta(2, "Cara", Leche), 0.55m),
-            (Receta(3, "Sin precio", Leche), null), (Receta(4, "A medias", Leche, Canela), 3.30m));
+        Hay((Receta(1, "Barata", Leche), 3m), (Receta(2, "Cara", Leche), 0.50m),
+            (Receta(3, "Sin precio", Leche), null), (Receta(4, "A medias", Leche, Canela), 3m));
 
         Pintar(grupo: GrupoReceta.Bebida).FindAll(".receta").Select(Texto).Should().Equal(
             "Barata 0,33 € Café 11 % de coste",
@@ -178,7 +178,7 @@ public class EscandalloRecetasTest
     [Test]
     public void Detalle_ExplicaCadaIngrediente()
     {
-        Hay((Receta(1, "Prueba", Leche, Hielos, UnSirope, Canela), 3.30m));
+        Hay((Receta(1, "Prueba", Leche, Hielos, UnSirope, Canela), 3m));
 
         var pagina = Pintar(1);
 
@@ -240,21 +240,21 @@ public class EscandalloRecetasTest
     {
         _escandallos.Setup(s => s.GuardarPrecioVentaAsync(7, 0)).ReturnsAsync(
             Result.Failure<PrecioVentaReceta, DomainError>(EscandalloErrors.Validation(["mayor que 0"])));
-        Hay((Receta(7, "Ice latte", Leche), 3.30m));
+        Hay((Receta(7, "Ice latte", Leche), 3m));
         var pagina = Pintar(7);
 
         pagina.Find(".cifras input").Change("");
 
-        pagina.WaitForAssertion(() => pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,30"));
+        pagina.WaitForAssertion(() => pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,00"));
         _contexto.Services.GetRequiredService<ISnackbar>().ShownSnackbars.Should().ContainSingle(a => a.Severity == Severity.Error);
     }
 
     [Test]
     public void CambiarDeReceta_NoArrastraElPrecioDeLaAnterior()
     {
-        Hay((Receta(1, "Una", Leche), 3.30m), (Receta(2, "Otra", Leche), null));
+        Hay((Receta(1, "Una", Leche), 3m), (Receta(2, "Otra", Leche), null));
         var pagina = Pintar(1);
-        pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,30");
+        pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,00");
 
         _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo("escandallo?receta=2");
 
@@ -266,23 +266,105 @@ public class EscandalloRecetasTest
     [Test]
     public void Gastos_QuienNoEsAdmin_NiLosVeNiSeCargan()
     {
-        Hay((Receta(1, "Ice latte", Leche), 3.30m));
+        Hay((Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3m));
 
-        Pintar(1).FindAll(".gastos").Should().BeEmpty();
+        var pagina = Pintar(1, GrupoReceta.Bebida);
+
+        pagina.FindAll(".gastos").Should().BeEmpty();
+        Cifras(pagina.Find(".detalle")).Should().Equal("0,33 €", "€", "2,67 €");
+        Texto(pagina.Find(".receta-coste")).Should().Be("0,33 €");
+        pagina.Markup.Should().NotContain("Trabajador");
         _escandallos.Verify(s => s.GetGastosAsync(), Times.Never);
     }
 
-    [Test]
-    public void Gastos_ElAdmin_LosVePlegadosConLoQueQueda()
+    private AngleSharp.Dom.IElement Gastos(RecetaRecetario receta, decimal? venta, decimal local = 6m)
     {
         _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);
-        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m });
-        Hay((Receta(1, "Ice latte", Leche), 3.30m));
+        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(new GastosMensuales { CosteHora = 18m, CosteHoraLocal = local });
+        Hay((receta, venta));
+        return Pintar(receta.Id).Find(".detalle");
+    }
 
-        var gastos = Pintar(1).Find(".gastos");
+    private static IEnumerable<string> Importes(AngleSharp.Dom.IElement gastos) => gastos.QuerySelectorAll(".gastos dd").Select(Texto);
+    private static IEnumerable<string> Cifras(AngleSharp.Dom.IElement detalle) => detalle.QuerySelectorAll(".cifras dd").Select(Texto);
 
-        gastos.HasAttribute("open").Should().BeFalse();
-        gastos.QuerySelectorAll("dd").Select(Texto).Should().Equal("1,20 €", "0,45 €", "1,02 €");
+    [Test]
+    public void Gastos_ElAdmin_LosVePlegadosYCalculadosSolos()
+    {
+        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3m);
+
+        Cifras(gastos).Should().Equal(["1,23 €", "€", "1,77 €"], "cuesta los ingredientes (0,33 €) y hacerla (0,90 €)");
+        Texto(gastos.QuerySelector(".desglose")!).Should().Be("Ingredientes: 0,33 €. Trabajador: 0,90 € (3 min para 1 ración).");
+        Texto(gastos).Should().Contain("11 % de coste", "sigue siendo solo de ingredientes");
+
+        gastos.QuerySelector(".gastos")!.HasAttribute("open").Should().BeFalse();
+        Importes(gastos).Should().Equal("100 %", "3,00 €", "11 %", "0,33 €", "30 %", "0,90 €", "10 %", "0,30 €", "49 %", "1,47 €");
+        Texto(gastos).Should().NotContain("Falta");
+        gastos.QuerySelectorAll(".gastos button").Should().BeEmpty("los gastos no se ponen en cada receta");
+    }
+
+    [Test]
+    public void Gastos_SinPrecioDeVenta_CuestaIncluyeHacerlaYDicenQueFalta()
+    {
+        var gastos = Gastos(Receta(1, "Carrot cake", Leche) with { Raciones = 12, MinutosElaboracion = 20 }, null);
+
+        Cifras(gastos).First().Should().Be("0,53 €", "0,0275 € de leche y 0,50 € de hacerla");
+        Importes(gastos).Should().Equal("", "—", "", "0,03 €", "", "0,50 €", "", "0,17 €", "", "—");
+        Texto(gastos).Should().Contain("Trabajador: 0,50 € (20 min para 12 raciones).").And.Contain("Falta: el precio de venta.");
+    }
+
+    [Test]
+    public void Gastos_SinMinutos_DicenQueFalta()
+    {
+        var gastos = Gastos(Receta(1, "Ice latte", Leche), 3m);
+
+        Cifras(gastos).First().Should().Be("0,33 €");
+        Texto(gastos.QuerySelector(".desglose")!).Should().Be("En «Cuesta» solo cuentan los ingredientes.");
+        Importes(gastos).Should().Equal("100 %", "3,00 €", "11 %", "0,33 €", "", "—", "", "—", "", "—");
+        Texto(gastos).Should().Contain("Falta: los minutos de elaboración, en el Recetario.");
+    }
+
+    [Test]
+    public void Gastos_SinPrecioDelLocal_LoPiden()
+    {
+        var gastos = Gastos(Receta(1, "Ice latte", Leche) with { MinutosElaboracion = 3 }, 3m, local: 0m);
+
+        Texto(gastos).Should().Contain("Falta: el precio de una hora de local, en los gastos de la primera página.");
+    }
+
+    [Test]
+    public void GastosGenerales_SoloEnLaPrimeraPaginaYSoloParaElAdmin()
+    {
+        Hay((Receta(1, "Ice latte", Leche), 3m));
+        Pintar().FindComponents<GastosGenerales>().Should().BeEmpty();
+
+        _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);
+        Pintar().FindComponents<GastosGenerales>().Should().ContainSingle();
+        Pintar(1).FindComponents<GastosGenerales>().Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task GastosGenerales_GuardaLosDeTodasLasRecetas()
+    {
+        _escandallos.Setup(s => s.GuardarGastosAsync(It.IsAny<GastosMensuales>()))
+            .ReturnsAsync((GastosMensuales g) => Result.Success<GastosMensuales, DomainError>(g));
+        _contexto.Render<MudPopoverProvider>();
+        var vista = _contexto.Render<MudDialogProvider>();
+        GastosMensuales? puestos = null;
+        var boton = _contexto.Render<GastosGenerales>(p => p.Bind(g => g.Gastos, puestos, g => puestos = g)).Find("button");
+        var abierta = boton.ClickAsync(new());
+        Guardar(vista).HasAttribute("disabled").Should().BeTrue();
+
+        vista.FindAll("input")[0].Input("18");
+        Guardar(vista).HasAttribute("disabled").Should().BeTrue("falta el local");
+        vista.FindAll("input")[1].Input("6");
+        Texto(vista.Find(".ejemplo")).Should().Be("Ejemplo: 10 minutos de trabajo cuestan 3,00 €.");
+        Guardar(vista).Click();
+        await abierta;
+
+        var esperados = new GastosMensuales { CosteHora = 18m, CosteHoraLocal = 6m };
+        _escandallos.Verify(s => s.GuardarGastosAsync(esperados), Times.Once);
+        puestos.Should().Be(esperados, "la página los usa sin recargar");
     }
 
     // ---- Diálogo ----

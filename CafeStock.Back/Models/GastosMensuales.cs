@@ -1,16 +1,17 @@
 namespace CafeStock.Back.Models;
 
-/// <summary>Lo que cuesta tener la cafetería abierta un mes y lo que se vende. Todo sin IVA. Solo lo ve el Admin.</summary>
+/// <summary>Los gastos de la cafetería, además de los ingredientes. Se ponen una vez y valen para todas las recetas. Solo los ve el Admin.</summary>
 public record GastosMensuales
 {
-    /// <summary>Sueldos con Seguridad Social.</summary>
-    public decimal Personal { get; set; }
+    /// <summary>Lo que le cuesta a la empresa, de media, una hora de un trabajador.</summary>
+    public decimal CosteHora { get; set; }
 
-    /// <summary>Alquiler, suministros, seguros y máquinas.</summary>
-    public decimal Local { get; set; }
-
-    public decimal Ventas { get; set; }
+    /// <summary>Lo que cuesta tener abierto el local una hora: alquiler, luz, seguros y máquinas. 0 si aún no se ha puesto.</summary>
+    public decimal CosteHoraLocal { get; set; }
 }
 
-/// <summary>Parte del personal y del local que le toca a una ración, y lo que queda después de pagarlo todo. Sin IVA.</summary>
-public record RepartoGastos(decimal Personal, decimal Local, decimal Queda);
+/// <summary>Lo que le toca a una ración. Null lo que no se puede calcular.</summary>
+/// <param name="Hacerla">El trabajo de hacerla. Es parte de lo que cuesta, junto a los ingredientes.</param>
+/// <param name="Local">El local y las máquinas durante los mismos minutos.</param>
+/// <param name="Queda">Lo que queda después de pagar ingredientes, hacerla y local.</param>
+public record RepartoGastos(decimal? Hacerla, decimal? Local, decimal? Queda);

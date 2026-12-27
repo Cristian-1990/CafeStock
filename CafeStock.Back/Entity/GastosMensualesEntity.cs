@@ -6,7 +6,6 @@ public class GastosMensualesEntity
     public const int IdUnico = 1;
 
     public int Id { get; set; } = IdUnico;
-    public decimal Personal { get; set; }
-    public decimal Local { get; set; }
-    public decimal Ventas { get; set; }
+    public decimal CosteHora { get; set; }
+    public decimal CosteHoraLocal { get; set; }
 }

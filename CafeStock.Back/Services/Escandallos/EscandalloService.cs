@@ -73,10 +73,10 @@ public class EscandalloService : IEscandalloService
     public async Task<Result<GastosMensuales, DomainError>> GuardarGastosAsync(GastosMensuales gastos)
     {
         List<string> errores = [];
-        if (gastos.Personal < 0 || gastos.Local < 0)
-            errores.Add("Los gastos no pueden ser negativos");
-        if (gastos.Ventas <= 0)
-            errores.Add("Las ventas del mes deben ser mayores que 0");
+        if (gastos.CosteHora <= 0)
+            errores.Add("El precio de la hora de trabajo debe ser mayor que 0");
+        if (gastos.CosteHoraLocal <= 0)
+            errores.Add("El precio de la hora de local debe ser mayor que 0");
         if (errores.Count > 0)
             return Result.Failure<GastosMensuales, DomainError>(EscandalloErrors.Validation(errores));
 

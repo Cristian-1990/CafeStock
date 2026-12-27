@@ -28,7 +28,7 @@
             {
                 @if (_producto.PrecioUnitario <= 0)
                 {
-                    <MudNumericField T="decimal?" @bind-Value="_precio" Label="Precio de compra, sin IVA"
+                    <MudNumericField T="decimal?" @bind-Value="_precio" Label="Precio de compra"
                                      HelperText="Este producto todavía no tiene precio."
                                      Min="0" HideSpinButtons="true" Immediate="true" Format="0.####"
                                      Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-4"/>

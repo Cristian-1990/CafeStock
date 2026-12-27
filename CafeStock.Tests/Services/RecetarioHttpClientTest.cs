@@ -35,6 +35,7 @@ public class RecetarioHttpClientTest
         var recetario = Contesta("""
             [{
                 "id": 7, "titulo": "Ice matcha", "categoria": "Bebidas", "subgrupo": "Bebidas sin café", "raciones": 1,
+                "minutosElaboracion": 3, "minutosHorneado": 15, "minutosEspera": 30,
                 "ingredientes": [
                     { "nombre": "Matcha ceremonial", "cantidad": 1.2, "unidad": "Gramos" },
                     { "nombre": "Leche", "cantidad": 240, "unidad": "Mililitros" }
@@ -49,15 +50,18 @@ public class RecetarioHttpClientTest
         [
             new IngredienteReceta("Matcha ceremonial", 1.2m, UnidadReceta.Gramos),
             new IngredienteReceta("Leche", 240m, UnidadReceta.Mililitros)
-        ], "Bebidas sin café")]);
+        ], "Bebidas sin café", 3)]);
     }
 
     [Test]
-    public async Task GetRecetas_RecetarioQueAunNoMandaElSubgrupo_FuncionaIgual()
+    public async Task GetRecetas_RecetarioQueAunNoMandaElSubgrupoNiLosMinutos_FuncionaIgual()
     {
         var recetario = Contesta("""[{ "id": 7, "titulo": "Té", "categoria": "Bebidas", "raciones": 1, "ingredientes": [] }]""");
 
-        (await Cliente(recetario).GetRecetasAsync()).Value.Single().Subgrupo.Should().BeNull();
+        var receta = (await Cliente(recetario).GetRecetasAsync()).Value.Single();
+
+        receta.Subgrupo.Should().BeNull();
+        receta.MinutosElaboracion.Should().BeNull();
     }
 
     [TestCase("null", TestName = "Respuesta vacía")]
