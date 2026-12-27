@@ -50,15 +50,20 @@ else
             {
                 <p class="nota">Ninguna receta se llama así.</p>
             }
-            @foreach (var e in visibles)
+            @* Bebida, Comida y Otras: el orden alfabético ya es el que se quiere. *@
+            @foreach (var grupo in visibles.GroupBy(e => TextosEscandallo.Grupo(e.Receta.Tipo)).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
-                <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?receta={e.Receta.Id}")"
-                   aria-current="@(e == elegida ? "true" : null)">
-                    <span class="receta-nombre">@e.Receta.Titulo</span>
-                    <span class="receta-coste">@(e.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</span>
-                    <span class="nota">@TextosEscandallo.Categoria(e.Receta.Categoria)</span>
-                    @Etiqueta(e)
-                </a>
+                <h2 class="grupo">@grupo.Key <span class="nota">(@grupo.Count())</span></h2>
+                @foreach (var e in grupo)
+                {
+                    <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?receta={e.Receta.Id}")"
+                       aria-current="@(e == elegida ? "true" : null)">
+                        <span class="receta-nombre">@e.Receta.Titulo</span>
+                        <span class="receta-coste">@(e.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</span>
+                        <span class="nota">@TextosEscandallo.Categoria(e.Receta)</span>
+                        @Etiqueta(e)
+                    </a>
+                }
             }
         </section>
 

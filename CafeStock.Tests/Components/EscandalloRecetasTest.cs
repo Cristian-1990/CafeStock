@@ -98,6 +98,17 @@ public class EscandalloRecetasTest
     }
 
     [Test]
+    public void Lista_SeparaBebidaDeComida()
+    {
+        RecetaRecetario De(int id, string titulo, string categoria) => new(id, titulo, categoria, 1, [Leche]);
+        Hay((De(1, "Banana bread", "Reposteria"), null), (De(2, "Cheesegg", "Salados"), null), (De(3, "Ice latte", "Cafe"), null),
+            (De(4, "Smoothie", "Bebidas"), null), (De(5, "Sopa", "Nueva"), null));
+
+        Pintar().FindAll(".grupo, .receta-nombre").Select(Texto).Should().Equal(
+            "Bebida (2)", "Ice latte", "Smoothie", "Comida (2)", "Banana bread", "Cheesegg", "Otras (1)", "Sopa");
+    }
+
+    [Test]
     public void Detalle_ExplicaCadaIngrediente()
     {
         Hay((Receta(1, "Prueba", Leche, Hielos, UnSirope, Canela), 3.30m));

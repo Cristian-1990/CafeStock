@@ -48,10 +48,18 @@ public static partial class TextosEscandallo
     private static partial Regex Multipack();
 
     /// <summary>El Recetario manda la categoría sin tildes.</summary>
-    public static string Categoria(string categoria) => categoria switch
+    public static string Categoria(RecetaRecetario receta) => receta.Tipo switch
     {
-        "Cafe" => "Café",
-        "Reposteria" => "Repostería",
-        _ => categoria
+        CategoriaReceta.Cafe => "Café",
+        CategoriaReceta.Reposteria => "Repostería",
+        _ => receta.Categoria
+    };
+
+    /// <summary>En qué parte de la lista va cada receta.</summary>
+    public static string Grupo(CategoriaReceta tipo) => tipo switch
+    {
+        CategoriaReceta.Cafe or CategoriaReceta.Bebidas => "Bebida",
+        CategoriaReceta.Reposteria or CategoriaReceta.Salados => "Comida",
+        _ => "Otras"
     };
 }

@@ -22,6 +22,12 @@
     scroll-margin-top: 84px;
 }
 
+.grupo {
+    margin: 20px 0 8px;
+    font-size: 1.15rem;
+    color: var(--text-espresso);
+}
+
 .receta {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
