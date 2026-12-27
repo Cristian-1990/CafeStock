@@ -115,7 +115,7 @@ public class EscandalloRecetasTest
 
         var pagina = Pintar(1);
 
-        pagina.FindAll(".cifras dd").Select(Texto).Should().Equal("—", "3,30 €", "—");
+        pagina.FindAll(".cifras dd").Select(Texto).Should().Equal("—", "€", "—");
         pagina.FindAll(".ingredientes li").Select(Texto).Should().Equal(
             "Leche · 250 ml Leche entera 0,33 € Cambiar",
             "Hielos · 4 ud. No cuenta para el coste Cambiar",
@@ -162,10 +162,23 @@ public class EscandalloRecetasTest
         Hay((Receta(7, "Ice latte", Leche), null));
         var pagina = Pintar(7);
 
-        pagina.Find(".precio-venta input").Input("3,50");
-        pagina.Find(".precio-venta button").Click();
+        pagina.Find(".cifras input").Change("3,50");
 
         _escandallos.Verify(s => s.GuardarPrecioVentaAsync(7, 3.50m), Times.Once);
+    }
+
+    [Test]
+    public void PrecioDeVenta_SiSeBorra_AvisaYVuelveElQueHabia()
+    {
+        _escandallos.Setup(s => s.GuardarPrecioVentaAsync(7, 0)).ReturnsAsync(
+            Result.Failure<PrecioVentaReceta, DomainError>(EscandalloErrors.Validation(["mayor que 0"])));
+        Hay((Receta(7, "Ice latte", Leche), 3.30m));
+        var pagina = Pintar(7);
+
+        pagina.Find(".cifras input").Change("");
+
+        pagina.WaitForAssertion(() => pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,30"));
+        _contexto.Services.GetRequiredService<ISnackbar>().ShownSnackbars.Should().ContainSingle(a => a.Severity == Severity.Error);
     }
 
     [Test]
@@ -173,11 +186,11 @@ public class EscandalloRecetasTest
     {
         Hay((Receta(1, "Una", Leche), 3.30m), (Receta(2, "Otra", Leche), null));
         var pagina = Pintar(1);
-        pagina.Find(".precio-venta input").GetAttribute("value").Should().Be("3,30");
+        pagina.Find(".cifras input").GetAttribute("value").Should().Be("3,30");
 
         _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo("escandallo?receta=2");
 
-        pagina.WaitForAssertion(() => pagina.Find(".precio-venta input").GetAttribute("value").Should().BeNullOrEmpty());
+        pagina.WaitForAssertion(() => pagina.Find(".cifras input").GetAttribute("value").Should().BeNullOrEmpty());
     }
 
     // ---- Diálogo ----

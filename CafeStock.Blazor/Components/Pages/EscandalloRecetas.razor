@@ -82,21 +82,19 @@ else
 
                 <dl class="cifras">
                     <div><dt>Cuesta</dt><dd>@(elegida.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</dd></div>
-                    <div><dt>Se vende a</dt><dd>@(elegida.PrecioVenta is { } venta ? TextosEscandallo.Euros(venta) : "—")</dd></div>
+                    <div>
+                        <dt>Se vende a</dt>
+                        <dd>
+                            <MudNumericField @key="(elegida.Receta.Id, _preciosRechazados)" T="decimal?" Value="_precioVenta"
+                                             ValueChanged="@(precio => GuardarPrecioVentaAsync(elegida, precio))"
+                                             aria-label="Precio de venta por ración, con IVA" Placeholder="0,00"
+                                             Min="0" HideSpinButtons="true" Format="0.00" Margin="Margin.Dense"
+                                             Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
+                        </dd>
+                    </div>
                     <div><dt>Queda</dt><dd>@(elegida.Margen is { } margen ? TextosEscandallo.Euros(margen) : "—")</dd></div>
                 </dl>
-                <p class="nota">Por ración. Lo que cuesta y lo que queda van sin IVA; el precio de venta, con IVA.</p>
-
-                <div class="precio-venta">
-                    <MudNumericField @key="elegida.Receta.Id" T="decimal?" @bind-Value="_precioVenta" Label="Precio de venta, con IVA"
-                                     Min="0" HideSpinButtons="true" Immediate="true" Format="0.00"
-                                     Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Style="min-height:var(--touch-min);"
-                               Disabled="@(_guardando || _precioVenta is not > 0 || _precioVenta == elegida.PrecioVenta)"
-                               OnClick="@(() => GuardarPrecioVentaAsync(elegida.Receta.Id))">
-                        Guardar precio
-                    </MudButton>
-                </div>
+                <p class="nota">Por ración. Escribe el precio de venta con IVA y se guarda solo. Lo que cuesta y lo que queda van sin IVA.</p>
 
                 <h3>Ingredientes@(elegida.Receta.Raciones == 1 ? "" : $" para {elegida.Receta.Raciones} raciones")</h3>
                 <ul class="ingredientes">
@@ -133,6 +131,7 @@ else
     private string? _busqueda;
     private decimal? _precioVenta;
     private int? _recetaDelPrecio;
+    private int _preciosRechazados;
     private string? _irA;
     private string? _error;
     private bool _cargando = true;
@@ -195,19 +194,20 @@ else
         return _escandallos.Where(e => OrdenAlfabetico.Clave(e.Receta.Titulo).Contains(clave)).ToList();
     }
 
-    private async Task GuardarPrecioVentaAsync(int recetaId)
+    // Se guarda al salir de la casilla o con Intro. No bloquea los botones: el clic que saca de la casilla se perdería.
+    private async Task GuardarPrecioVentaAsync(Escandallo elegida, decimal? precio)
     {
-        if (_guardando || _precioVenta is not { } precio) return;
-        _guardando = true;
-        try
+        _precioVenta = precio;
+        if (precio == elegida.PrecioVenta) return;
+
+        var resultado = await EscandalloService.GuardarPrecioVentaAsync(elegida.Receta.Id, precio ?? 0);
+        Avisar(resultado.IsSuccess ? null : resultado.Error.Message, "Precio de venta guardado");
+        if (resultado.IsSuccess)
+            await CargarAsync();
+        else if (_recetaDelPrecio == elegida.Receta.Id)
         {
-            var resultado = await EscandalloService.GuardarPrecioVentaAsync(recetaId, precio);
-            Avisar(resultado.IsSuccess ? null : resultado.Error.Message, "Precio de venta guardado");
-            if (resultado.IsSuccess) await CargarAsync();
-        }
-        finally
-        {
-            _guardando = false;
+            _precioVenta = elegida.PrecioVenta;
+            _preciosRechazados++;   // casilla nueva: la vieja se quedaría con lo que se escribió
         }
     }
 
