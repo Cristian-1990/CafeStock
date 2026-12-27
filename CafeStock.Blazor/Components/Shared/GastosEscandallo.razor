@@ -1,45 +1,35 @@
 @using CafeStock.Back.Services.Escandallos
-@inject IEscandalloService EscandalloService
 
-@* Personal y local de una ración, calculados solos con los gastos generales (ver GastosGenerales). Va plegado y dentro de
-   un AuthorizeView de Admin (ver EscandalloRecetas): sale de los sueldos, y quien no es Admin ni siquiera llega a cargarlo. *@
+@* Lo que queda después de pagar el resto del personal y el local. Hacerla no sale aquí: ya va dentro de «Cuesta».
+   Solo para el Admin (sale de los sueldos): sus gastos los carga EscandalloRecetas, que ni los pide para los demás. *@
 <details class="gastos">
     <summary>Más gastos</summary>
-    @if (_gastos is null)
+    @if (Gastos is null)
     {
         <p>Falta poner los gastos de personal y local. Se ponen una sola vez, en la <a href="escandallo">primera página del escandallo</a>.</p>
     }
     else
     {
-        var reparto = CalculadoraEscandallo.Repartir(Escandallo, _gastos);
-        var falta = LoQueFalta(_gastos).ToList();
+        var reparto = CalculadoraEscandallo.Repartir(Escandallo, Gastos);
+        var falta = LoQueFalta(Gastos).ToList();
         <dl>
-            <div><dt>Personal</dt><dd>@Importe(reparto.Personal)</dd></div>
+            <div><dt>Resto del personal</dt><dd>@Importe(reparto.RestoPersonal)</dd></div>
             <div><dt>Local y máquinas</dt><dd>@Importe(reparto.Local)</dd></div>
             <div class="total"><dt>Queda de verdad</dt><dd>@Importe(reparto.Queda)</dd></div>
         </dl>
-        @if (reparto.Personal is not null)
-        {
-            <p>Personal: @Escandallo.Receta.MinutosElaboracion min para @(Escandallo.Receta.Raciones == 1 ? "1 ración" : $"{Escandallo.Receta.Raciones} raciones").</p>
-        }
-        @if (reparto.Local is not null)
-        {
-            <p>Local y máquinas: el @_gastos.PorcentajeLocal.ToString("0.##") % del precio, aproximado.</p>
-        }
         @if (falta.Count > 0)
         {
             <p>Falta: @string.Join("; ", falta).</p>
         }
+        <p>Resto del personal: cobrar, servir, limpiar… Es la media según el precio, menos lo que cuesta hacerla.</p>
+        <p>Local y máquinas: el @Gastos.PorcentajeLocal.ToString("0.##") % del precio, aproximado.</p>
         <p>Por ración y sin IVA.</p>
     }
 </details>
 
 @code {
     [Parameter, EditorRequired] public Escandallo Escandallo { get; set; } = default!;
-
-    private GastosMensuales? _gastos;
-
-    protected override async Task OnInitializedAsync() => _gastos = await EscandalloService.GetGastosAsync();
+    [Parameter, EditorRequired] public GastosMensuales? Gastos { get; set; }
 
     private static string Importe(decimal? importe) => importe is { } i ? TextosEscandallo.Euros(i) : "—";
 
@@ -49,6 +39,7 @@
         if (Escandallo.Receta.Raciones <= 0) yield return "las raciones, en el Recetario";
         if (CalculadoraEscandallo.CosteHora(gastos.Personal, gastos.HorasPagadas) is null)
             yield return "las horas de trabajo al mes, en los gastos de la primera página";
+        if (gastos.Ventas <= 0) yield return "las ventas del mes, en los gastos de la primera página";
         if (Escandallo.CosteRacion is null) yield return "ingredientes por enlazar o sin precio";
         if (Escandallo.PrecioVenta is not > 0) yield return "el precio de venta";
     }

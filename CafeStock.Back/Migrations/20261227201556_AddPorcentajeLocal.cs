@@ -10,13 +10,9 @@ namespace CafeStock.Back.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // A mano: EF proponía renombrar Ventas a PorcentajeLocal, y 11000 € de ventas pasarían a ser un 11000 %.
+            // A mano: EF propone renombrar Local a PorcentajeLocal, y 1500 € de local pasarían a ser un 1500 %.
             migrationBuilder.DropColumn(
                 name: "Local",
-                table: "GastosMensuales");
-
-            migrationBuilder.DropColumn(
-                name: "Ventas",
                 table: "GastosMensuales");
 
             migrationBuilder.AddColumn<decimal>(
@@ -36,13 +32,6 @@ namespace CafeStock.Back.Migrations
 
             migrationBuilder.AddColumn<decimal>(
                 name: "Local",
-                table: "GastosMensuales",
-                type: "TEXT",
-                nullable: false,
-                defaultValue: 0m);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "Ventas",
                 table: "GastosMensuales",
                 type: "TEXT",
                 nullable: false,

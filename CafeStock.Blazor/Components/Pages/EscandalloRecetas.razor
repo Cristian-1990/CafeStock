@@ -7,6 +7,7 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
+@inject IAuthorizationService Autorizacion
 
 <PageTitle>Escandallo</PageTitle>
 
@@ -67,7 +68,7 @@ else
             @if (inicio)
             {
                 <AuthorizeView Policy="@Politicas.Admin">
-                    <GastosGenerales/>
+                    <GastosGenerales @bind-Gastos="_gastos"/>
                 </AuthorizeView>
             }
             @if (visibles.Count == 0 && buscando)
@@ -92,7 +93,7 @@ else
                             <a @key="e.Receta.Id" id="@($"receta-{e.Receta.Id}")" class="receta" href="@($"escandallo?{EnGrupo}receta={e.Receta.Id}")"
                                aria-current="@(e == elegida ? "true" : null)">
                                 <span class="receta-nombre">@e.Receta.Titulo</span>
-                                <span class="receta-coste">@(e.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</span>
+                                <span class="receta-coste">@Importe(e.CosteRacion + (Hacerla(e) ?? 0))</span>
                                 <span class="nota">@TextosEscandallo.Categoria(e.Receta)</span>
                                 @Etiqueta(e)
                             </a>
@@ -119,8 +120,10 @@ else
                         @Etiqueta(elegida)
                     </div>
 
+                    @* Quien no es Admin no tiene «hacerla»: ve solo los ingredientes. *@
+                    var hacerla = Hacerla(elegida);
                     <dl class="cifras">
-                        <div><dt>Cuesta</dt><dd>@(elegida.CosteRacion is { } coste ? TextosEscandallo.Euros(coste) : "—")</dd></div>
+                        <div><dt>Cuesta</dt><dd>@Importe(elegida.CosteRacion + (hacerla ?? 0))</dd></div>
                         <div>
                             <dt>Se vende a</dt>
                             <dd>
@@ -131,8 +134,18 @@ else
                                                  Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined"/>
                             </dd>
                         </div>
-                        <div><dt>Queda</dt><dd>@(elegida.Margen is { } margen ? TextosEscandallo.Euros(margen) : "—")</dd></div>
+                        <div><dt>Queda</dt><dd>@Importe(elegida.Margen - (hacerla ?? 0))</dd></div>
                     </dl>
+                    <p class="nota desglose">
+                        @if (hacerla is null)
+                        {
+                            <text>En «Cuesta» solo cuentan los ingredientes.</text>
+                        }
+                        else
+                        {
+                            <text>Ingredientes: @Importe(elegida.CosteRacion). Hacerla: @Importe(hacerla) (@elegida.Receta.MinutosElaboracion min para @(elegida.Receta.Raciones == 1 ? "1 ración" : $"{elegida.Receta.Raciones} raciones")).</text>
+                        }
+                    </p>
                     <p class="nota">Por ración. Escribe el precio de venta con IVA y se guarda solo. Lo que cuesta y lo que queda van sin IVA.</p>
 
                     <h3>Ingredientes@(elegida.Receta.Raciones == 1 ? "" : $" para {elegida.Receta.Raciones} raciones")</h3>
@@ -157,7 +170,7 @@ else
                     </ul>
 
                     <AuthorizeView Policy="@Politicas.Admin">
-                        <GastosEscandallo Escandallo="elegida"/>
+                        <GastosEscandallo Escandallo="elegida" Gastos="_gastos"/>
                     </AuthorizeView>
                 }
             </section>
@@ -166,6 +179,7 @@ else
 }
 
 @code {
+    [CascadingParameter] private Task<AuthenticationState> EstadoAutenticacion { get; set; } = default!;
     [SupplyParameterFromQuery(Name = "receta")] public int? RecetaId { get; set; }
     [SupplyParameterFromQuery(Name = "grupo")] public string? GrupoElegido { get; set; }
 
@@ -186,6 +200,7 @@ else
     private IReadOnlyList<Escandallo> _escandallos = [];
     private IReadOnlyList<Producto> _productos = [];
     private IReadOnlyDictionary<int, string> _proveedores = new Dictionary<int, string>();
+    private GastosMensuales? _gastos;   // null también si quien mira no es Admin
     private int _pendientes;
     private string? _busqueda;
     private decimal? _precioVenta;
@@ -243,10 +258,17 @@ else
             _pendientes = _escandallos.SelectMany(e => e.Lineas).Where(l => l.Coste is null)
                 .Select(l => CalculadoraEscandallo.ClaveDe(l.Ingrediente.Nombre, l.Ingrediente.Unidad))
                 .Distinct().Count();
+            if ((await Autorizacion.AuthorizeAsync((await EstadoAutenticacion).User, Politicas.Admin)).Succeeded)
+                _gastos = await EscandalloService.GetGastosAsync();
             PonerPrecioDeLaReceta();
         }
         _cargando = false;
     }
+
+    private decimal? Hacerla(Escandallo escandallo) =>
+        _gastos is null ? null : CalculadoraEscandallo.Repartir(escandallo, _gastos).Hacerla;
+
+    private static string Importe(decimal? importe) => importe is { } i ? TextosEscandallo.Euros(i) : "—";
 
     // Solo al cambiar de receta: al enlazar un ingrediente no se pierde un precio a medio escribir.
     private void PonerPrecioDeLaReceta()

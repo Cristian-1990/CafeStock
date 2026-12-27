@@ -3,7 +3,7 @@
 @* Pide los gastos de la cafetería. No guarda nada: los devuelve y los guarda GastosGenerales. *@
 <MudDialog>
     <DialogContent>
-        <MudText Class="mb-4">Se ponen una sola vez y valen para todas las recetas.</MudText>
+        <MudText Class="mb-4">Se ponen una sola vez y valen para todas las recetas. Pon los de un mes normal.</MudText>
 
         <MudNumericField T="decimal?" @bind-Value="_personal" Label="Personal al mes" Min="0" HideSpinButtons="true" Immediate="true"
                          HelperText="Sueldos con la Seguridad Social. El tuyo también, si trabajas allí." Format="0.##"
@@ -17,6 +17,9 @@
                 <text>Una hora de trabajo cuesta @TextosEscandallo.Euros(costeHora). Cada receta paga sus minutos.</text>
             }
         </MudText>
+        <MudNumericField T="decimal?" @bind-Value="_ventas" Label="Ventas al mes" Min="0" HideSpinButtons="true" Immediate="true"
+                         HelperText="Lo que vende la cafetería en ese mes, sin IVA." Format="0.##"
+                         Adornment="Adornment.End" AdornmentText="€" Variant="Variant.Outlined" Class="mb-4"/>
         <MudNumericField T="decimal?" @bind-Value="_local" Label="Local y máquinas" Min="0" Max="100" HideSpinButtons="true" Immediate="true"
                          HelperText="Parte del precio de cada producto que se va en alquiler, luz, seguros y máquinas. Es aproximado: si no lo sabes, deja el 30."
                          Format="0.##" Adornment="Adornment.End" AdornmentText="%" Variant="Variant.Outlined"/>
@@ -37,17 +40,25 @@
 
     private decimal? _personal;
     private decimal? _horas;
+    private decimal? _ventas;
     private decimal? _local;
 
-    private bool PuedeAceptar => _personal > 0 && _horas > 0 && _local is >= 0 and <= 100;
+    private bool PuedeAceptar => _personal > 0 && _horas > 0 && _ventas > 0 && _local is >= 0 and <= 100;
 
-    protected override void OnInitialized() =>
-        (_personal, _horas, _local) = (Gastos?.Personal, Gastos?.HorasPagadas, (Gastos ?? new GastosMensuales()).PorcentajeLocal);
+    protected override void OnInitialized()
+    {
+        var gastos = Gastos ?? new GastosMensuales();
+        _personal = gastos.Personal > 0 ? gastos.Personal : null;
+        _horas = gastos.HorasPagadas;
+        _ventas = gastos.Ventas > 0 ? gastos.Ventas : null;
+        _local = gastos.PorcentajeLocal;
+    }
 
     private void Aceptar() => MudDialog.Close(DialogResult.Ok(new GastosMensuales
     {
         Personal = _personal!.Value,
         HorasPagadas = _horas,
+        Ventas = _ventas!.Value,
         PorcentajeLocal = _local!.Value
     }));
 }

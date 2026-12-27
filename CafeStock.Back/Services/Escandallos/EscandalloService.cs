@@ -77,6 +77,8 @@ public class EscandalloService : IEscandalloService
             errores.Add("El gasto de personal debe ser mayor que 0");
         if (gastos.HorasPagadas is not > 0)
             errores.Add("Las horas de trabajo del mes deben ser mayores que 0");
+        if (gastos.Ventas <= 0)
+            errores.Add("Las ventas del mes deben ser mayores que 0");
         if (gastos.PorcentajeLocal is < 0 or > 100)
             errores.Add("El local y las máquinas deben estar entre el 0 y el 100 %");
         if (errores.Count > 0)

@@ -71,20 +71,51 @@ public class EscandalloServiceTest
             EstadoLineaEscandallo.Calculada, EstadoLineaEscandallo.Calculada, EstadoLineaEscandallo.SinCoste);
     }
 
-    private static readonly GastosMensuales Gastos = new() { Personal = 4000m, HorasPagadas = 320m };   // 12,50 € la hora
+    // 12,50 € la hora, y de media el 40 % de lo que se cobra se va en personal
+    private static readonly GastosMensuales Gastos = new() { Personal = 4000m, HorasPagadas = 320m, Ventas = 10000m };
+
+    private async Task<(Escandallo Escandallo, RepartoGastos Reparto)> RepartirAsync(int? minutos, GastosMensuales? gastos = null)
+    {
+        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m }); // 3 € sin IVA: la media de personal son 1,20 €
+        var escandallo = await CalcularAsync(Receta(1, Leche, Cafe, Hielos) with { MinutosElaboracion = minutos });
+        return (escandallo, CalculadoraEscandallo.Repartir(escandallo, gastos ?? Gastos));
+    }
 
     [Test]
-    public async Task RepartirGastos_ElPersonalVaPorMinutosYElLocalPorPrecio()
+    public async Task RepartirGastos_CadaEuroSaleUnaSolaVez()
     {
-        Precios(new PrecioVentaReceta { RecetaId = 23, Precio = 3.30m }); // 3 € sin IVA
-        var escandallo = await CalcularAsync(Receta(1, Leche, Cafe, Hielos) with { MinutosElaboracion = 3 });
+        var (escandallo, reparto) = await RepartirAsync(minutos: 3);
 
-        var reparto = CalculadoraEscandallo.Repartir(escandallo, Gastos);
-
-        reparto.Personal.Should().BeApproximately(0.625m, 0.0001m);
+        reparto.Hacerla.Should().BeApproximately(0.625m, 0.0001m);
+        reparto.RestoPersonal.Should().BeApproximately(1.2m - 0.625m, 0.0001m);
         reparto.Local.Should().BeApproximately(0.9m, 0.0001m, "de entrada es el 30 %");
-        reparto.Queda.Should().BeApproximately(3m - 0.762m - 0.625m - 0.9m, 0.0001m);
-        CalculadoraEscandallo.Repartir(escandallo, Gastos with { PorcentajeLocal = 10m }).Local.Should().BeApproximately(0.3m, 0.0001m);
+        (escandallo.CosteRacion + reparto.Hacerla + reparto.RestoPersonal + reparto.Local + reparto.Queda)
+            .Should().BeApproximately(3m, 0.0001m, "todo suma lo que se cobra sin IVA");
+        escandallo.PorcentajeCoste.Should().BeApproximately(25.4m, 0.0001m, "el % de coste es solo de ingredientes");
+    }
+
+    [Test]
+    public async Task RepartirGastos_QuedaSoloBajaSiHacerlaSuperaLaMedia()
+    {
+        var sinMinutos = (await RepartirAsync(minutos: null)).Reparto;
+        var pocoTrabajo = (await RepartirAsync(minutos: 3)).Reparto;
+        var muchoTrabajo = (await RepartirAsync(minutos: 12)).Reparto;   // 2,50 €, 1,30 € más que la media
+
+        sinMinutos.Hacerla.Should().BeNull();
+        sinMinutos.RestoPersonal.Should().BeApproximately(1.2m, 0.0001m);
+        pocoTrabajo.Queda.Should().BeApproximately(sinMinutos.Queda!.Value, 0.0001m);
+        muchoTrabajo.RestoPersonal.Should().Be(0m);
+        muchoTrabajo.Queda.Should().BeApproximately(sinMinutos.Queda!.Value - 1.3m, 0.0001m);
+    }
+
+    [Test]
+    public async Task RepartirGastos_SinVentasDelMes_NoInventaElResto()
+    {
+        var reparto = (await RepartirAsync(3, Gastos with { Ventas = 0 })).Reparto;
+
+        reparto.Hacerla.Should().NotBeNull();
+        reparto.RestoPersonal.Should().BeNull();
+        reparto.Queda.Should().BeNull();
     }
 
     [TestCase(20, 12, 4000, 320, 0.3472, TestName = "20 min para 12 raciones")]
@@ -94,27 +125,28 @@ public class EscandalloServiceTest
     [TestCase(20, 0, 4000, 320, null, TestName = "Sin raciones")]
     [TestCase(20, 12, 4000, null, null, TestName = "Sin horas")]
     [TestCase(20, 12, 0, 320, null, TestName = "Sin personal")]
-    public async Task RepartirGastos_PersonalSinPrecioDeVenta(int? minutos, int raciones, int personal, int? horas, double? esperado)
+    public async Task RepartirGastos_HacerlaSinPrecioDeVenta(int? minutos, int raciones, int personal, int? horas, double? esperado)
     {
         var escandallo = await CalcularAsync(Receta(raciones, Leche) with { MinutosElaboracion = minutos });
 
-        var reparto = CalculadoraEscandallo.Repartir(escandallo, new GastosMensuales { Personal = personal, HorasPagadas = horas });
+        var reparto = CalculadoraEscandallo.Repartir(escandallo, new GastosMensuales { Personal = personal, HorasPagadas = horas, Ventas = 10000m });
 
-        if (esperado is { } e) reparto.Personal.Should().BeApproximately((decimal)e, 0.0001m);
-        else reparto.Personal.Should().BeNull("0 € parecería un dato bueno");
+        if (esperado is { } e) reparto.Hacerla.Should().BeApproximately((decimal)e, 0.0001m);
+        else reparto.Hacerla.Should().BeNull("0 € parecería un dato bueno");
         reparto.Local.Should().BeNull("sin precio de venta no hay porcentaje que aplicar");
         reparto.Queda.Should().BeNull();
     }
 
-    [TestCase(0, 320, 30)]
-    [TestCase(4000, 0, 30)]
-    [TestCase(4000, null, 30)]
-    [TestCase(4000, 320, -1)]
-    [TestCase(4000, 320, 101)]
-    public async Task GuardarGastos_NoValidos_NoLleganALaBase(int personal, int? horas, int local)
+    [TestCase(0, 320, 30, 100)]
+    [TestCase(4000, 0, 30, 100)]
+    [TestCase(4000, null, 30, 100)]
+    [TestCase(4000, 320, -1, 100)]
+    [TestCase(4000, 320, 101, 100)]
+    [TestCase(4000, 320, 30, 0)]
+    public async Task GuardarGastos_NoValidos_NoLleganALaBase(int personal, int? horas, int local, int ventas)
     {
         var resultado = await _service.GuardarGastosAsync(
-            new GastosMensuales { Personal = personal, HorasPagadas = horas, PorcentajeLocal = local });
+            new GastosMensuales { Personal = personal, HorasPagadas = horas, PorcentajeLocal = local, Ventas = ventas });
 
         resultado.Error.Should().BeOfType<EscandalloError.Validation>();
         _repository.Verify(r => r.GuardarGastosAsync(It.IsAny<GastosMensuales>()), Times.Never);

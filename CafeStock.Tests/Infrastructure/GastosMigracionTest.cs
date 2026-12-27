@@ -27,7 +27,7 @@ public class GastosMigracionTest
     }
 
     [Test]
-    public async Task Migrar_ConservaElPersonalYEmpiezaConEl30PorCientoDeLocal()
+    public async Task Migrar_ConservaElPersonalYLasVentasYEmpiezaConEl30PorCientoDeLocal()
     {
         var conexion = $"Data Source={_dbPath}";
         using (var contexto = new AppDbContext(conexion))
@@ -40,6 +40,6 @@ public class GastosMigracionTest
         await DatabaseInitializer.EnsureInitializedAsync(conexion);
 
         (await new EscandallosEfRepository(conexion).GetGastosAsync()).Should().Be(
-            new GastosMensuales { Personal = 4000.5m, HorasPagadas = null, PorcentajeLocal = 30m });
+            new GastosMensuales { Personal = 4000.5m, HorasPagadas = null, PorcentajeLocal = 30m, Ventas = 11000m });
     }
 }

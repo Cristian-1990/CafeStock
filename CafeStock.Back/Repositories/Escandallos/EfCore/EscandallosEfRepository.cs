@@ -116,6 +116,7 @@ public class EscandallosEfRepository : IEscandalloRepository
             entity.Personal = gastos.Personal;
             entity.HorasPagadas = gastos.HorasPagadas;
             entity.PorcentajeLocal = gastos.PorcentajeLocal;
+            entity.Ventas = gastos.Ventas;
 
             await context.SaveChangesAsync();
             return Result.Success<GastosMensuales, DomainError>(entity.ToGastosMensuales());

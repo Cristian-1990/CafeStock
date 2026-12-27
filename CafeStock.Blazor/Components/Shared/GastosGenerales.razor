@@ -10,14 +10,18 @@
 </MudButton>
 
 @code {
+    [Parameter, EditorRequired] public GastosMensuales? Gastos { get; set; }
+    [Parameter] public EventCallback<GastosMensuales?> GastosChanged { get; set; }
+
     private async Task CambiarAsync()
     {
         var dialogo = await DialogService.ShowAsync<GastosMensualesDialog>("Gastos de personal y local",
-            new DialogParameters<GastosMensualesDialog> { { d => d.Gastos, await EscandalloService.GetGastosAsync() } },
+            new DialogParameters<GastosMensualesDialog> { { d => d.Gastos, Gastos } },
             new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
         if (await dialogo.Result is not { Canceled: false, Data: GastosMensuales nuevos }) return;
 
         var resultado = await EscandalloService.GuardarGastosAsync(nuevos);
+        if (resultado.IsSuccess) await GastosChanged.InvokeAsync(resultado.Value);
         Snackbar.Add(resultado.IsSuccess ? "Gastos guardados para todas las recetas" : resultado.Error.Message,
             resultado.IsSuccess ? Severity.Success : Severity.Error);
     }
