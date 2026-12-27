@@ -116,6 +116,10 @@ else
                         </li>
                     }
                 </ul>
+
+                <AuthorizeView Policy="@Politicas.Admin">
+                    <GastosEscandallo Escandallo="elegida"/>
+                </AuthorizeView>
             }
         </section>
     </div>

@@ -1,4 +1,6 @@
 using Bunit;
+using Bunit.TestDoubles;
+using CafeStock.Back.Auth;
 using CafeStock.Back.Errors.Common;
 using CafeStock.Back.Errors.Escandallos;
 using CafeStock.Back.Models;
@@ -27,6 +29,7 @@ public class EscandalloRecetasTest
     private BunitContext _contexto = null!;
     private Mock<IEscandalloService> _escandallos = null!;
     private Mock<IProductoService> _productos = null!;
+    private BunitAuthorizationContext _sesion = null!;
 
     [SetUp]
     public void SetUp()
@@ -34,6 +37,9 @@ public class EscandalloRecetasTest
         _contexto = new BunitContext();
         _contexto.JSInterop.Mode = JSRuntimeMode.Loose;
         _contexto.Services.AddMudServices();
+        _sesion = _contexto.AddAuthorization();
+        _sesion.SetAuthorized("cris");
+        _sesion.SetPolicies(Politicas.Encargado);
         _escandallos = new Mock<IEscandalloService>();
         _productos = new Mock<IProductoService>();
         var proveedores = new Mock<IProveedorService>();
@@ -191,6 +197,30 @@ public class EscandalloRecetasTest
         _contexto.Services.GetRequiredService<NavigationManager>().NavigateTo("escandallo?receta=2");
 
         pagina.WaitForAssertion(() => pagina.Find(".cifras input").GetAttribute("value").Should().BeNullOrEmpty());
+    }
+
+    // ---- Personal y local ----
+
+    [Test]
+    public void Gastos_QuienNoEsAdmin_NiLosVeNiSeCargan()
+    {
+        Hay((Receta(1, "Ice latte", Leche), 3.30m));
+
+        Pintar(1).FindAll(".gastos").Should().BeEmpty();
+        _escandallos.Verify(s => s.GetGastosAsync(), Times.Never);
+    }
+
+    [Test]
+    public void Gastos_ElAdmin_LosVePlegadosConLoQueQueda()
+    {
+        _sesion.SetPolicies(Politicas.Encargado, Politicas.Admin);
+        _escandallos.Setup(s => s.GetGastosAsync()).ReturnsAsync(new GastosMensuales { Personal = 4000m, Local = 1500m, Ventas = 10000m });
+        Hay((Receta(1, "Ice latte", Leche), 3.30m));
+
+        var gastos = Pintar(1).Find(".gastos");
+
+        gastos.HasAttribute("open").Should().BeFalse();
+        gastos.QuerySelectorAll("dd").Select(Texto).Should().Equal("1,20 €", "0,45 €", "1,02 €");
     }
 
     // ---- Diálogo ----
